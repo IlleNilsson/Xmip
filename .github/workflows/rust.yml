@@ -38,15 +38,12 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      # Cargo.lock is not committed (.gitignore says why): it is resolved
-      # once, here, the estate's crates by path from the submodules checked
-      # out (ADR-0005, amendment 2026-11-28) and every third party from
-      # crates.io, and every cargo step of the job after reads that one
-      # resolution with --locked, so no step resolves the dependencies again
-      # and two steps never build two trees.
-      - name: Lock file
-        run: cargo generate-lockfile
-
+      # The workspace's Cargo.lock is committed with the root, moved to the
+      # latest releases by the landing that verified it (.gitignore says
+      # why; ADR-0016, amendment 2026-12-02). Every cargo step that resolves
+      # builds it with --locked, so this job builds what the landing
+      # verified, and a lock that no longer fits the manifests fails here
+      # rather than being resolved again; `cargo fmt` resolves nothing.
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 
@@ -78,15 +75,8 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      # Cargo.lock is not committed (.gitignore says why): it is resolved
-      # once, here, the estate's crates by path from the submodules checked
-      # out (ADR-0005, amendment 2026-11-28) and every third party from
-      # crates.io, and every cargo step of the job after reads that one
-      # resolution with --locked, so no step resolves the dependencies again
-      # and two steps never build two trees.
-      - name: Lock file
-        run: cargo generate-lockfile
-
+      # The committed lock, as in the job above: each site builds it with
+      # --locked.
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 

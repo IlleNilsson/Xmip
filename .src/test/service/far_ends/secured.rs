@@ -12,8 +12,9 @@
 //! access policy, an account — the Send Port names the one the far end
 //! holds.
 //!
-//! The vendors' are linked without TLS, as HTTP is, so their endpoint is
-//! `http://`.
+//! The vendors' crates stand their far ends in the clear, so their endpoint
+//! here is `http://`; they are linked with TLS, as HTTP is, and an
+//! `https://` endpoint is reached as `encrypted.rs` proves for HTTP.
 
 use super::{Standing, stood};
 
@@ -37,7 +38,7 @@ pub(super) fn every(all: &mut Vec<Standing>) {
     |drawn| stood(xmip_transport_aws_s3::S3Transport::loopback()
         .with_credentials("probe-key", &drawn)),
     "aws-s3://http://{far}",
-    ["region" = "eu-north-1", "bucket" = "probe", "access_key_id" = "probe-key"], false}
+    ["region" = "eu-north-1", "bucket" = "probe", "access_key_id" = "probe-key"], false, named}
     standing! {all, "transport-aws-sns", "aws-sns",
     |drawn| stood(xmip_transport_aws_sns::SnsTransport::loopback()
         .with_credentials("probe-key", &drawn)),
@@ -50,7 +51,7 @@ pub(super) fn every(all: &mut Vec<Standing>) {
     "aws-sqs://{far}", ["region" = "eu-north-1", "access_key_id" = "probe-key"], false}
     standing! {all, "transport-azure-blob", "azure-blob",
     |drawn| stood(xmip_transport_azure_blob::AzureBlobTransport::loopback().with_key(&drawn)),
-    "azure-blob://http://{far}", ["account" = "probe", "container" = "probe"], false}
+    "azure-blob://http://{far}", ["account" = "probe", "container" = "probe"], false, named}
     standing! {all, "transport-azure-event-grid", "azure-event-grid",
     |drawn| stood(xmip_transport_azure_event_grid::EventGridTransport::loopback()
         .with_key(&drawn)),
@@ -68,11 +69,11 @@ pub(super) fn every(all: &mut Vec<Standing>) {
     standing! {all, "transport-ftp", "ftp",
     |drawn| stood(xmip_transport_ftp::FtpTransport::loopback()
         .logging_in(xmip_transport::Login::new("xmip", &drawn))),
-    "ftp://xmip@{far}", [], false}
+    "ftp://xmip@{far}", [], false, named}
     standing! {all, "transport-google-cloud-storage", "google-cloud-storage",
     |drawn| stood(xmip_transport_google_cloud_storage::GcsTransport::loopback()
         .with_token(&drawn)),
-    "google-cloud-storage://http://{far}", ["bucket" = "probe"], false}
+    "google-cloud-storage://http://{far}", ["bucket" = "probe"], false, named}
     standing! {all, "transport-google-pub-sub", "google-pub-sub",
     |drawn| stood(xmip_transport_google_pub_sub::PubSubTransport::loopback()
         .with_token(&drawn)),
@@ -84,5 +85,5 @@ pub(super) fn every(all: &mut Vec<Standing>) {
     standing! {all, "transport-smb", "smb",
     |drawn| stood(xmip_transport_smb::SmbTransport::loopback()
         .admitting(xmip_transport::Login::new("probe", &drawn))),
-    "smb://{far}", ["share" = "xmip", "user" = "probe"], false}
+    "smb://{far}", ["share" = "xmip", "user" = "probe"], false, named}
 }

@@ -16,6 +16,10 @@
   (ADR-0005, amendment 2026-11-28)
 - Amended: 2026-11-28, decision 1 — an example mounts at `example/<leaf>`
   by its domain, and a workflow follows the declared language
+- Amended: 2026-12-02, decision 4 — the workspace's `Cargo.lock` is
+  committed with the root, moved to the latest releases by every landing
+  that verifies, and built with `--locked` by the root's workflow; a module
+  keeps none
 - Supersedes: `.gitmodules.planned`, `Invoke-SynchronizeSubmodules` in `Sync-XmipEstate.ps1`
 - Related: ADR-0010 (direction-neutral transport), ADR-0011 (naming), ADR-0015 (packaging),
   ADR-0018 (amendment 2026-11-20: the build profiles of the one workspace)
@@ -739,3 +743,67 @@ be told to the owner.
 Followed the same day: `architecture.toml`, repository-model.md
 (sections 1 and 7), the estate map (regenerated, an Example section of
 its own), `README.md` (*Layout*), and each example's README.
+
+## Amendment, 2026-12-02: the workspace's Cargo.lock is committed
+
+**Provenance.** The owner, 2026-12-02: *Yes, go ahead*, to committing the
+root workspace's `Cargo.lock` (open problem 246): the modules keep ignoring
+theirs, each landing runs `cargo update` and commits the updated lock with
+the root, so the latest release is still the floor, and CI builds with
+`--locked`. Every detail below that quotes no word of his was decided by
+the assistant while building, to be told to the owner.
+
+The amendment of 2026-11-20 left the workspace's one lock *still not
+committed*, for the reason every `.gitignore` gave: dependencies tracked
+`branch = "main"` under ADR-0005, and a library's lock is read by nothing
+that depends on it. The first stopped holding on 2026-11-28, when estate
+crates came to depend on each other by path (ADR-0005, amendment
+2026-11-28); the second holds for a module, which builds only in the
+estate, and not for the root, whose workspace has one lock. Without it,
+every clone and every run of the root's workflow resolved a lock of its
+own: on 2026-11-28 a fresh resolution held 68 third parties at versions
+the landed lock did not.
+
+- **The root commits its lock, and a module keeps none.** The root's
+  `.gitignore` no longer ignores `Cargo.lock` and says why, once.
+  `template/rust`'s, from which a Rust module's is made, ignores a module's
+  lock and points there. The copies made before keep the paragraph they
+  were made with: GitHub wrote each from the template as the repository
+  was made, and nothing writes them again (open problem 263).
+- **Each landing moves it to the latest releases before it verifies.**
+  `Publish-XmipChange` runs `cargo update` in the workspace with the estate
+  map and the decision index, before it reads what changed
+  (`Update-XmipGeneratedDocument -Lock`), so the root shows the lock
+  changed, every check, the root's Pester included, builds the lock the pin
+  commits with the root, and the latest release of every dependency stays
+  the floor (CONTRIBUTING). `-Pin` and `-NoVerify` leave it: each would
+  commit a lock nothing built. A `cargo update` that fails warns, as a
+  document that will not generate does, and the landing verifies and
+  commits the lock as it is.
+- **CI builds it with `--locked`.** The root's workflow,
+  `.github/workflows/rust.yml`, generates no lock: every cargo step that
+  resolves, and every site `Build-XmipService` builds, passes `--locked`,
+  so a lock that no longer fits the manifests fails the run rather than
+  being resolved again; `cargo fmt` resolves nothing. The shared workflow
+  every module's calls, `rust-verify.yml@v1` in `IlleNilsson/.github`, is
+  outside the estate's tree and unchanged (*What it costs*, amendment
+  2026-11-27).
+- **Build output is told by what holds it.** `Test-XmipBuildOutput` read a
+  `Cargo.lock` at every repository's root as build output, which would
+  have refused every landing that moved the root's (ADR-0060, amendment
+  2026-11-19); the workspace's, at the root of the repository whose
+  `Cargo.toml` declares `[workspace]`, is source, and any other is still
+  build output.
+- **A test computer is sent the lock as Git holds it.**
+  `Get-XmipEstateSent` added the ignored lock to what it sent (ADR-0028,
+  amendment 2026-11-24); Git holds it now, and the exception is gone.
+
+Held by `test/WorkspaceLock.Test.ps1`: the root's `Cargo.lock` is tracked,
+no ignore file of the root names it, and every root workflow passes
+`--locked` to every cargo command that resolves and to every site build.
+`test/Publish-XmipChange.Test.ps1` holds that a landing asks for the lock
+where it verifies and never under `-NoVerify` or `-Pin`, and that the
+workspace's lock is source where a module's is build output;
+`test/TestComputer.Test.ps1`, that the lock is sent as Git holds it.
+Followed the same day: `README.md` (*Build, test, land*) and CONTRIBUTING
+(*How work lands*).

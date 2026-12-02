@@ -2362,3 +2362,42 @@ the runtime's `configure::cluster::cluster_name`), as `Xmip-<cluster>`,
 is refused. *The command* above, `-Path <cluster file> -Cluster <name>`,
 reads as `-Path <cluster file>`, and the WSL command a refusal names
 carries no `-Cluster` either.
+
+## Amendment, 2026-12-02: HTTP is linked with TLS, and a Location chooses by its address
+
+**Provenance.** The owner, 2026-12-02: *Yes, go ahead*, to turning TLS on
+for HTTP in the assembled service, through Xmip's own TLS (open problem
+171). Every detail below that quotes no word of his was decided by the
+assistant while building, to be told to the owner.
+
+- **TLS is on for HTTP and for everything riding on it.** The amendment of
+  2026-11-24 linked http, as2, as4, peppol, msmq and webdav without TLS,
+  and that of 2026-11-25 the ten vendors' transports, so `https://`,
+  `as2s://`, `as4s://`, `msmqs://`, `webdavs://` and a vendor's `https://`
+  endpoint were refused, *TLS stays off for HTTP* above. It is struck. Each
+  of the sixteen root features, `transport-http`, `-as2`, `-as4`,
+  `-peppol`, `-msmq`, `-webdav`, `-aws-*`, `-azure-*` and `-google-*`, turns
+  on its crate's own `tls` feature, which turns on http's and through it
+  `xmip-core-library-tls`: Xmip's own TLS, its hybrid key exchange first
+  (ADR-0033), never the operating system's stack or another TLS crate. A
+  site that links any one of them links TLS with it. The http crate's own
+  default stays off, so a crate depending on http alone carries no TLS.
+- **Each Location chooses by its address.** An `http://` Location speaks
+  in the clear; `https://` and the secure schemes riding on it speak TLS,
+  the server's certificate checked for the host the address names against
+  the operating system's trust store, as every client of the library with
+  no trust store of its own (ADR-0033, amendment 2026-11-13).
+- **Sending alone.** A Receive Location riding on HTTP still terminates no
+  TLS (ADR-0033, amendment 2026-11-13): a secure scheme there is refused in
+  words, as before.
+- **Proven** by the root's service test `.src/test/service/encrypted.rs`: a
+  node's `https://` Send Location carries a dropped file to a far end
+  speaking HTTP/1.1 inside Xmip's TLS on loopback, presenting the test
+  authority's certificate for `127.0.0.1` (`xmip_runtime::fixture::Authority`),
+  which the node trusts alone through `SSL_CERT_FILE`, the file the
+  operating system's trust store is read from in its place where it is set
+  (`rustls-native-certs`); the far end takes the file whole. No test held
+  the service to refusing a secure scheme; what said it did is corrected:
+  the root's `Cargo.toml`, `architecture.toml`'s `linked-transports` and so
+  the estate map, `README.md` and the vendors' far ends
+  (`far_ends/secured.rs`), whose far ends stand in the clear.

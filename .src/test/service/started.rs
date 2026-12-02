@@ -191,6 +191,14 @@ cfg_select! {
 /// A console of its own that nobody sees, and on Windows a process group of
 /// its own, so the console stop reaches the service alone.
 pub(crate) fn spawned(configuration: &Path, directory: &Path) -> Child {
+    command(configuration, directory)
+        .spawn()
+        .expect("xmip-service starts")
+}
+
+/// `xmip-service` on `configuration`, as [`spawned`] starts it, for a test
+/// that sets more of its environment before it starts it.
+pub(crate) fn command(configuration: &Path, directory: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_xmip-service"));
     command
         .args(["--configuration", configuration.to_str().expect("UTF-8")])
@@ -208,7 +216,7 @@ pub(crate) fn spawned(configuration: &Path, directory: &Path) -> Child {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
-    command.spawn().expect("xmip-service starts")
+    command
 }
 
 /// Ends the service where the test failed before it did, so a failing test

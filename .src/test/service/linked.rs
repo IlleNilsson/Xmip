@@ -6,7 +6,9 @@
 //! of the file its document is dropped as, so one file dropped in is sent
 //! over every transport that carries any bytes at once, a protocol that
 //! carries a shape of its own sent a file of its own beside it, and each
-//! far end takes what it was sent whole. A far end that hands what it took
+//! far end takes what it was sent whole — under the name the file was
+//! dropped as, where its technology names what it writes
+//! (`Standing::named`). A far end that hands what it took
 //! only once its connection is let go is joined after the node stops: a
 //! node keeps its connections in its pool while it runs. A transport whose
 //! far end is on a link of the kernel's, CAN's or Ethernet's, is carried
@@ -37,7 +39,7 @@ use super::far_ends::{self, BOUND, Standing};
 #[cfg(feature = "transport-pop3")]
 use super::far_ends::{DOCUMENT, drawn};
 use super::folder::{dropped, named, quoted};
-use super::{Ending, exited, heard, lines, node_scope, spawned, stop, test_cluster};
+use super::{Ending, command, exited, heard, lines, node_scope, stop, test_cluster};
 #[cfg(feature = "transport-pop3")]
 use super::{told, watched};
 
@@ -109,11 +111,23 @@ fn set(directory: &Path, secrets: &[(String, String)]) {
     }
 }
 
-/// The node configured in `directory`, started, once it accepts work.
-fn started(directory: &Path, text: &str) -> (std::process::Child, Ending, mpsc::Receiver<String>) {
+/// The node configured in `directory`, started, once it accepts work; its
+/// TLS clients trusting the certificates in `trusted` alone where it is
+/// given: the file `SSL_CERT_FILE` names, which a client reads in place of
+/// the operating system's trust store (`rustls-native-certs`), so a test
+/// adds nothing to the machine's store.
+fn started(
+    directory: &Path,
+    text: &str,
+    trusted: Option<&Path>,
+) -> (std::process::Child, Ending, mpsc::Receiver<String>) {
     let path = xmip_runtime::fixture::configuration_folder(directory).join("node.xmip");
     xmip_runtime::fixture::write_signed(&path, text);
-    let mut child = spawned(&path, directory);
+    let mut command = command(&path, directory);
+    if let Some(trusted) = trusted {
+        command.env("SSL_CERT_FILE", trusted);
+    }
+    let mut child = command.spawn().expect("xmip-service starts");
     let ending = Ending(Some(child.id()));
     let said = lines(&mut child);
     heard(
@@ -124,37 +138,59 @@ fn started(directory: &Path, text: &str) -> (std::process::Child, Ending, mpsc::
     (child, ending, said)
 }
 
-/// What `name`'s far end took, or why it took nothing whole of `document`.
+/// What `name`'s far end took, or why it took nothing whole of `document`,
+/// or took it under another name than `file`, where its far end names what
+/// it took (`Standing::named`).
 fn judged(
     name: &str,
     document: &str,
+    file: Option<&str>,
     taken: xmip_transport::Result<xmip_transport::Taken>,
 ) -> Option<String> {
-    match taken {
-        Ok(taken) if taken.bytes == document.as_bytes() => None,
-        Ok(taken) => Some(format!(
-            "{name}: took {:?}",
-            String::from_utf8_lossy(&taken.bytes)
+    let taken = match taken {
+        Ok(taken) => taken,
+        Err(failed) => return Some(format!("{name}: {failed}")),
+    };
+    if taken.bytes != document.as_bytes() {
+        let took = String::from_utf8_lossy(&taken.bytes);
+        return Some(format!("{name}: took {took:?}"));
+    }
+    match file {
+        Some(file) if !taken.origin_uri.ends_with(&format!("/{file}")) => Some(format!(
+            "{name}: took it as {}, not as {file}",
+            taken.origin_uri
         )),
-        Err(failed) => Some(format!("{name}: {failed}")),
+        _ => None,
     }
 }
 
 #[test]
 fn a_file_dropped_in_is_sent_over_every_linked_transport_to_its_own_far_end() {
-    carried("service-linked", far_ends::every);
+    carried("service-linked", None, far_ends::every);
 }
 
 /// One node in a folder named for `test`, a Send Port for each of what
 /// `standing` stands in it, and every document dropped in: each far end
-/// takes what it was sent, whole (`namespaced.rs` drives it too).
-pub(crate) fn carried(test: &str, standing: impl FnOnce(&Path) -> Vec<Standing>) {
+/// takes what it was sent, whole, and under the name it was dropped as
+/// where it names what it took (`namespaced.rs` and `encrypted.rs` drive it
+/// too). Where `trusted` is given, PEM, the node's TLS clients trust those
+/// certificates alone ([`started`]).
+pub(crate) fn carried(
+    test: &str,
+    trusted: Option<&str>,
+    standing: impl FnOnce(&Path) -> Vec<Standing>,
+) {
     let directory = xmip_file::temporary::Folder::new(test);
     let inbox = directory.join("in");
     std::fs::create_dir_all(&inbox).expect("a drop folder");
+    let trust = directory.join("trusted.pem");
+    if let Some(trusted) = trusted {
+        std::fs::write(&trust, trusted).expect("the certificates trusted");
+    }
     let standing = standing(&directory);
+    let configured = configuration(&directory, &inbox, &standing);
     let (child, mut ending, said) =
-        started(&directory, &configuration(&directory, &inbox, &standing));
+        started(&directory, &configured, trusted.map(|_| trust.as_path()));
     let secrets: Vec<_> = standing
         .iter()
         .filter_map(|one| one.secret.clone())
@@ -167,9 +203,10 @@ pub(crate) fn carried(test: &str, standing: impl FnOnce(&Path) -> Vec<Standing>)
     for one in standing {
         if one.at_close { &mut last } else { &mut first }.push(one.name);
         files.insert(one.file(), one.document);
+        let named = one.named.then(|| one.file());
         let took = took.clone();
         std::thread::spawn(move || {
-            let _ = took.send((one.name, one.document, one.far.take_one()));
+            let _ = took.send((one.name, one.document, named, one.far.take_one()));
         });
     }
     for (file, document) in files {
@@ -180,12 +217,12 @@ pub(crate) fn carried(test: &str, standing: impl FnOnce(&Path) -> Vec<Standing>)
     let heard_from = |waited: &mut Vec<&str>, failed: &mut Vec<String>| {
         while !waited.is_empty() {
             let left = deadline.saturating_duration_since(Instant::now());
-            let Ok((name, document, taken)) = taking.recv_timeout(left) else {
+            let Ok((name, document, named, taken)) = taking.recv_timeout(left) else {
                 failed.extend(waited.drain(..).map(|name| format!("{name}: nothing")));
                 return;
             };
             waited.retain(|waiting| *waiting != name);
-            failed.extend(judged(name, document, taken));
+            failed.extend(judged(name, document, named.as_deref(), taken));
         }
     };
     heard_from(&mut first, &mut failed);
@@ -246,7 +283,7 @@ fn a_pop3_receive_location_collects_a_maildrop_through_the_node() {
         quoted(&super::endpoint(&directory)),
         super::operating(),
     );
-    let (child, mut ending, said) = started(&directory, &text);
+    let (child, mut ending, said) = started(&directory, &text, None);
     set(&directory, &[("linked.pop3".to_string(), password)]);
     let (changed, _watch) = watched(&out);
     let sent = || {

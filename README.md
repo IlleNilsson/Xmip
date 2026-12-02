@@ -423,8 +423,9 @@ service. Xmip is developed in Sweden and is source-available, which is
 relevant where data sovereignty is regulated. Its AS4 and Peppol transports
 are protocol software for the operator of a certified access point, which is
 what European e-invoicing runs on; certification itself belongs to the
-operator. The assembled service runs both, without TLS until a site can
-choose it for HTTP, and 84 transports more: 86 of the 88 declared, among
+operator. The assembled service runs both, sending over HTTPS in Xmip's
+own TLS where a Location's address asks for it, and 84 transports more: 86
+of the 88 declared, among
 them MLLP for HL7, SMTP, WebSocket, Kafka, MQTT, AMQP, IBM MQ, OPC UA,
 Modbus, BACnet, CoAP, a serial line, M-Bus, wireless M-Bus through a USB
 receiver stick, HART, IO-Link, CAN, CANopen,
@@ -1048,9 +1049,9 @@ does the rest the same on Linux and macOS with `rsync`, `tar` and `git`,
 and its first probe refuses a computer lacking one, naming it; a holder
 there holds a run's copy and slot until its last process ends (ADR-0028,
 amendment 2026-11-27). The estate is sent as a difference of
-what Git would hold, tracked files and untracked ones no ignore file
-excludes, and the workspace's `Cargo.lock`, so it builds what this computer
-resolved, into a mirror there, copied into a tree of its own that is one Git
+what Git would hold, tracked files, the workspace's `Cargo.lock` among them,
+so it builds what this computer resolved, and untracked ones no ignore file
+excludes, into a mirror there, copied into a tree of its own that is one Git
 repository of what the estate holds, and that computer's own
 `Start-XmipTest` runs the suite detached in it; what it says is shown here
 with every control character taken out. One run works in a copy at a time,
@@ -1118,7 +1119,14 @@ is measured on (`doc/governance/rust-style.md` sections 5b and 5c).
 Before any of it, `Publish-XmipChange` regenerates the estate map and the
 decision index from the working tree (`New-XmipEstateMap -Save`,
 `New-XmipDecisionIndex -Save`), so `test/` holds them against the tree being
-landed and the pin commits them with it. Before its parts it says how long
+landed and the pin commits them with it. Where it verifies, it moves the
+workspace's `Cargo.lock` to the latest release of every dependency
+(`cargo update`) first too, so every check builds the lock the pin commits
+with the root, and the latest release stays the floor; `-Pin` and
+`-NoVerify` leave the lock as it is, since each would commit one nothing
+built. The root's workflow builds that lock with `--locked` (ADR-0016,
+amendment 2026-12-02). A module keeps no lock: it builds only in the
+workspace. Before its parts it says how long
 the last landing's parts and timing programs took, such as `Rust, .NET,
 Pester side by side, then the timing programs alone; about 14 minutes left,
 as the last landing took`, and while they run, each minute, which are still
@@ -1128,7 +1136,9 @@ Then, before anything is verified or committed, a landing that would commit
 build output in any repository, the platform repository's own included, is
 REFUSED, naming each repository and its first five such files; `-Pin` is
 refused the same way. Build output is `target/`, `bin/`, `.vs/`, `Cargo.lock`
-or `packages.lock.json` at a repository's root; anywhere, an `obj` folder, a
+or `packages.lock.json` at a repository's root, but the workspace's own
+`Cargo.lock`, at the root of the repository whose `Cargo.toml` declares the
+`[workspace]`, which Git holds; anywhere, an `obj` folder, a
 `bin` folder holding `Debug/` or `Release/`, a `target` folder holding the
 `CACHEDIR.TAG` cargo writes, and a file ending `.dll`, `.exe`, `.pdb`, `.so`,
 `.dylib`, `.rlib` or `.nupkg`. A deletion lands: that is how such a file

@@ -6,18 +6,18 @@ target/
 # two lines above kept them out of the repository from the day they landed.
 !deploy/profile/target/
 
-# Cargo.lock is not committed.
+# Cargo.lock is committed here, and in no module: the reason, once.
 #
-# Every Xmip module is a library, and a library's lock file is never read by
-# anything that depends on it. More decisively: dependencies track `branch =
-# "main"` under ADR-0005, and a committed lock pins a commit — which re-derives
-# by hand exactly what tracking main exists to avoid, and churns in every
-# module on every update.
-#
-# This is reversed at first release, when dependencies move from a branch to
-# pinned versions and the assembly becomes something worth reproducing byte for
-# byte.
-Cargo.lock
+# The estate is one Cargo workspace with one lock, this repository's, the
+# root's (ADR-0016, amendment 2026-11-20). Every landing that verifies moves
+# it to the latest release of every dependency, `cargo update`, so the
+# latest release stays the floor, builds and tests against it, and commits
+# it with the root; the root's workflow builds it with --locked, so a clone
+# and a runner build what the landing verified (ADR-0016, amendment
+# 2026-12-02). A module keeps none: it builds only inside this workspace
+# (ADR-0016, amendment 2026-11-27), where cargo writes the lock here, so a
+# lock in a module is what a build outside the workspace left, and each
+# module's .gitignore, written from template/rust's, ignores it.
 
 # Rust compiler intermediate artifacts
 *.rlib

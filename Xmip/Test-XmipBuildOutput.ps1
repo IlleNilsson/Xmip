@@ -21,7 +21,8 @@
 # Cargo.lock and packages.lock.json; anywhere an obj folder, .NET's, which the
 # source walk skips by name too (Get-XmipSourceFile); a bin folder holding
 # Debug/ or Release/, in that case, since Rust's src/bin is source; and a
-# compiled library, program, symbol file or package.
+# compiled library, program, symbol file or package. The workspace's own
+# Cargo.lock is no build output: Git holds it ($script:XmipWorkspaceManifest).
 [string] $script:XmipBuildOutputPath = (
     '^(target|bin|\.vs)/|^(Cargo\.lock|packages\.lock\.json)$|(^|/)obj/' +
     '|(^|/)bin/(?-i:Debug|Release)/|\.(dll|exe|pdb|so|dylib|rlib|nupkg)$'
@@ -29,6 +30,10 @@
 
 # What cargo writes in every build directory it makes, whatever its name.
 [string] $script:XmipCacheTag = 'CACHEDIR.TAG'
+
+# A repository whose Cargo.toml declares the workspace: its Cargo.lock is the
+# workspace's one lock, committed with it (ADR-0016, amendment 2026-12-02).
+[string] $script:XmipWorkspaceManifest = '(?m)^\[workspace\]\s*$'
 
 
 function Test-XmipBuildOutput {
@@ -43,7 +48,10 @@ function Test-XmipBuildOutput {
             by the path, and a target folder by what it holds, the CACHEDIR.TAG
             cargo writes in it. deploy/profile/target holds a deployment
             target's profiles, which are source, and a name match once lost
-            them.
+            them. A Cargo.lock is told the same way, by what holds it: at the
+            root of the repository whose Cargo.toml declares the workspace it
+            is the workspace's lock, which Git holds, and anywhere else what a
+            build outside the workspace left.
 
         .PARAMETER At
             The repository's working tree.
@@ -71,6 +79,14 @@ function Test-XmipBuildOutput {
 
     if ($State.Contains('D')) {
         return $false
+    }
+
+    if ($Path -ceq 'Cargo.lock') {
+        [string] $manifest = Join-Path -Path $At -ChildPath 'Cargo.toml'
+        [bool] $workspace = (Test-Path -LiteralPath $manifest) -and
+            [bool] (Select-String -LiteralPath $manifest -Pattern $script:XmipWorkspaceManifest)
+
+        return -not $workspace
     }
 
     if ($Path -match $script:XmipBuildOutputPath) {

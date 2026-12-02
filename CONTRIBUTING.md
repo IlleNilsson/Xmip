@@ -203,7 +203,12 @@ features, leaves first, and tested with every feature it declares, every
 unchanged consumer linted at once in one workspace-wide `cargo clippy
 --all-features`, and the root crate whenever a module lands; .NET, every
 changed or consuming project; Pester, the root's `test/` when the root
-changed. Then each changed crate's timing program runs alone in the
+changed. Before all of it, a landing that verifies moves the workspace's
+`Cargo.lock` to the latest release of every dependency (`cargo update`),
+so every check builds the lock it commits with the root, and the root's
+workflow builds that lock with `--locked`; a module keeps no lock, since it
+builds only in the workspace (ADR-0016, amendment 2026-12-02). Then each
+changed crate's timing program runs alone in the
 optimized `measured` build (ADR-0018, amendment 2026-11-20); the System Tests
 are never run. `README.md`, *Build, test, land*, lists the commands. The first
 failure stops the run with nothing pushed. Only then does it push what an

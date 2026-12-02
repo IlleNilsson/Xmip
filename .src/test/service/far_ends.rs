@@ -39,6 +39,15 @@
 //!
 //! A Bluetooth Send Location's far end is a transport on the second of two
 //! virtual controllers, the node's on the first (`controller.rs`), Linux's.
+//!
+//! A Send Location of a technology that names what it writes — ftp, smb,
+//! nfs, webdav and the object stores, aws-s3, azure-blob and
+//! google-cloud-storage — writes the document under the name its file was
+//! dropped as (`transport::file_name`; ADR-0024, amendment 2026-12-02), so
+//! its far end is held to the name as well as the bytes
+//! ([`Standing::named`]). Until 2026-12-02 six of them wrote it under their
+//! endpoint's address, every Message over the one before, and a far end that
+//! took the bytes whole whatever the name did not see it (open problem 172).
 
 use std::path::Path;
 use std::time::Duration;
@@ -49,9 +58,12 @@ mod announced;
 mod controller;
 #[cfg(feature = "transport-lorawan")]
 mod gateway;
+mod standing;
 #[cfg(feature = "transport-sqlite")]
 mod table;
 mod terminal;
+
+pub(crate) use standing::Standing;
 
 /// What a far end takes where its protocol carries any bytes: one XML
 /// document, short and plain, as every linked protocol carries it whole —
@@ -68,78 +80,6 @@ pub(crate) const BOUND: Duration = Duration::from_secs(20);
 /// key is and every other secret here may be.
 pub(crate) fn drawn() -> String {
     xmip_codec::base64::encode(&xmip_codec::random::array::<32>())
-}
-
-/// One linked transport's far end, and the Send Port that reaches it.
-pub(crate) struct Standing {
-    /// The Send Port's name, the transport's own.
-    pub(crate) name: &'static str,
-    pub(crate) far: Box<dyn FarEnd>,
-    /// The Send Location's address.
-    pub(crate) address: String,
-    /// Its settings, each a name and its value as TOML writes it.
-    pub(crate) settings: Vec<(&'static str, String)>,
-    /// Whether the far end hands what it took only once its connection is
-    /// let go, which a node keeps in its pool until it stops.
-    pub(crate) at_close: bool,
-    /// What it is sent, and its far end takes: [`DOCUMENT`], or what its
-    /// protocol carries whole where it carries a shape of its own.
-    pub(crate) document: &'static str,
-    /// The secret its Send Port names, and the value it holds, which its
-    /// far end checks, where it checks one (`secured.rs`).
-    pub(crate) secret: Option<(String, String)>,
-}
-
-impl Standing {
-    /// `far`, reached at `address` with `settings`, each `{far}` in them its
-    /// address.
-    pub(crate) fn new(
-        name: &'static str,
-        far: Box<dyn FarEnd>,
-        address: &str,
-        settings: &[(&'static str, &str)],
-        at_close: bool,
-    ) -> Self {
-        let reached = |text: &str| text.replace("{far}", far.address());
-        let address = reached(address);
-        let settings = settings
-            .iter()
-            .map(|(key, value)| (*key, reached(value)))
-            .collect();
-        Self {
-            name,
-            far,
-            address,
-            settings,
-            at_close,
-            document: DOCUMENT,
-            secret: None,
-        }
-    }
-
-    /// Sent `document` in place of [`DOCUMENT`].
-    const fn sent(mut self, document: &'static str) -> Self {
-        self.document = document;
-        self
-    }
-
-    /// Its far end checking `value`, which its Send Port presents as the
-    /// secret `linked.<name>`.
-    fn secured(mut self, value: &str) -> Self {
-        self.secret = Some((format!("linked.{}", self.name), value.to_string()));
-        self
-    }
-
-    /// The file its document is dropped into the node as, which its
-    /// Subscription takes by name: `probe.xml` for [`DOCUMENT`], which
-    /// every far end taking it shares, and its own name else.
-    pub(crate) fn file(&self) -> String {
-        if self.document == DOCUMENT {
-            "probe.xml".to_string()
-        } else {
-            format!("{}.probe", self.name)
-        }
-    }
 }
 
 /// `loopback`'s far end, waiting [`BOUND`]; none where this machine cannot
@@ -161,8 +101,10 @@ fn stood<T: Loopback + Configured>(loopback: T) -> Option<Box<dyn FarEnd>> {
 /// The far end `$loopback` stands where this build links `$feature`, its
 /// Send Port `$name` at `$address` with the settings listed, each value a
 /// TOML text or integer, written as it is listed; sent `$document` where
-/// one is named, [`DOCUMENT`] else. A far end written `|$drawn| $loopback`
-/// checks a value drawn for it ([`drawn`]), its Send Port's secret.
+/// one is named, [`DOCUMENT`] else, and held to the name it took it under
+/// where `named` closes the list ([`Standing::named`]). A far end written
+/// `|$drawn| $loopback` checks a value drawn for it ([`drawn`]), its Send
+/// Port's secret.
 macro_rules! standing {
     ($all:ident, $feature:literal, $name:literal, |$drawn:ident| $loopback:expr,
      $($rest:tt)*) => {
@@ -174,17 +116,27 @@ macro_rules! standing {
         }
     };
     ($all:ident, $feature:literal, $name:literal, $loopback:expr, $address:literal,
+     [$($key:literal = $value:literal),*], $at_close:literal, named) => {
+        standing! {@stood $all, $feature, $name, $loopback, $address, [$($key = $value),*],
+        $at_close, |one| crate::far_ends::Standing { named: true, ..one }}
+    };
+    ($all:ident, $feature:literal, $name:literal, $loopback:expr, $address:literal,
      [$($key:literal = $value:literal),*], $at_close:literal) => {
         standing! {$all, $feature, $name, $loopback, $address, [$($key = $value),*],
         $at_close, crate::far_ends::DOCUMENT}
     };
     ($all:ident, $feature:literal, $name:literal, $loopback:expr, $address:literal,
      [$($key:literal = $value:literal),*], $at_close:literal, $document:expr) => {
+        standing! {@stood $all, $feature, $name, $loopback, $address, [$($key = $value),*],
+        $at_close, |one| one.sent($document)}
+    };
+    (@stood $all:ident, $feature:literal, $name:literal, $loopback:expr, $address:literal,
+     [$($key:literal = $value:literal),*], $at_close:literal, |$one:ident| $made:expr) => {
         #[cfg(feature = $feature)]
         if let Some(far) = $loopback {
             let settings: &[(&'static str, &str)] = &[$(($key, stringify!($value))),*];
-            let one = crate::far_ends::Standing::new($name, far, $address, settings, $at_close);
-            $all.push(one.sent($document));
+            let $one = crate::far_ends::Standing::new($name, far, $address, settings, $at_close);
+            $all.push($made);
         }
     };
 }
@@ -320,7 +272,7 @@ pub(crate) fn every(
     "nats-jetstream://{far}", ["subject" = "probe"], false}
     standing! {all, "transport-nfs", "nfs",
     stood(xmip_transport_nfs::NfsTransport::loopback()),
-    "nfs://{far}", ["export" = "/probe"], false}
+    "nfs://{far}", ["export" = "/probe"], false, named}
     standing! {all, "transport-opc-ua", "opc-ua",
     stood(xmip_transport_opc_ua::OpcUaTransport::loopback()),
     "opc.tcp://{far}/xmip#ns=2;s=Probe", [], false}
@@ -371,7 +323,7 @@ pub(crate) fn every(
     "unix://{far}", [], false}
     standing! {all, "transport-webdav", "webdav",
     stood(xmip_transport_webdav::WebDavTransport::loopback()),
-    "webdav://{far}/probe.bin", [], false}
+    "webdav://{far}", [], false, named}
     standing! {all, "transport-websocket", "websocket",
     stood(xmip_transport_websocket::WebSocketTransport::loopback()),
     "ws://{far}/probe", [], false}

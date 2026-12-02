@@ -22,11 +22,12 @@ Describe 'RocksDB is linked from the one library kept for its version' {
         [string] $version = $native.Version
 
         # The workspace's lock, the one cargo resolves every crate by (ADR-0016,
-        # amendment 2026-11-20). A submodule's own lock, which no build has read
-        # since, is neither held by Git nor sent to a test computer, which this
-        # read until 2026-11-24 (open problem 145).
+        # amendment 2026-11-20), which Git holds (amendment 2026-12-02). A
+        # submodule's own lock, which no build has read since, is neither held
+        # by Git nor sent to a test computer, which this read until 2026-11-24
+        # (open problem 145).
         [string] $lock = Join-Path -Path $script:Root -ChildPath 'Cargo.lock'
-        $lock | Should -Exist -Because 'cargo writes the workspace''s lock at its first build'
+        $lock | Should -Exist -Because 'Git holds the workspace''s lock at the root'
         [string] $entry = 'name = "librocksdb-sys"\s*\r?\nversion = "[^+"]+\+([^"]+)"'
         [string[]] $resolved = @(
             [regex]::Matches((Get-Content -Raw -LiteralPath $lock), $entry) |

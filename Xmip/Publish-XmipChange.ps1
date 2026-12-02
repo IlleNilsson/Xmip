@@ -23,9 +23,8 @@ using namespace System.Collections.Generic
     root's test/, side by side), Submit-XmipModule (landing one) and
     Publish-XmipPin.
 
-    `xmip-git` and `xgit` are aliases for the second. The estate talks about
-    "Xmip-Git"; PowerShell requires an approved verb. An alias is how both are
-    satisfied, and it is what aliases are for.
+    `xmip-git` and `xgit` are aliases for the second; the foot of this file
+    says why.
 
     Neither asks the caller to know anything git would not have asked. The
     dependency order is read out of the manifests, because it is already written
@@ -71,10 +70,11 @@ function Publish-XmipChange {
             asked, file by file, before anything is verified; a deletion
             lands, as build output leaves (Test-XmipBuildOutput).
 
-            **Generated documents first.** The estate map and the decision
-            index are regenerated from the working tree before anything is
-            read or verified, so test/ holds them against the tree being
-            landed and the pin commits them with it.
+            **Generated documents first.** The estate map, the decision index
+            and, where the landing verifies, the workspace's Cargo.lock at the
+            latest releases (`cargo update`) are regenerated before anything
+            is read or verified, so every check holds them as landed and the
+            pin commits them with it (ADR-0016, amendment 2026-12-02).
 
             **Progress as it goes.** Before its parts it says how long the last
             landing's parts and timing programs took, such as `Rust, .NET,
@@ -175,8 +175,8 @@ function Publish-XmipChange {
     # and before anything is verified, so test/ compares them with the tree
     # being landed and the pin commits them with it. A source change used to
     # fail EstateMap.Test.ps1 on every landing until someone saved the map;
-    # four landings did on 2026-10-13.
-    Update-XmipGeneratedDocument -RepositoryRoot $RepositoryRoot
+    # four landings did on 2026-10-13. The lock where the landing verifies.
+    Update-XmipGeneratedDocument -RepositoryRoot $RepositoryRoot -Lock:(-not ($Pin -or $NoVerify))
 
     # Not $all. PowerShell variable names are case-insensitive, so that name
     # overwrites the -All switch parameter and the next call hands an array to

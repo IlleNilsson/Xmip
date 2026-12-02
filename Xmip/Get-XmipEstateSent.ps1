@@ -17,10 +17,6 @@ using namespace System.Collections.Generic
 #>
 
 
-# The one file sent that Git does not hold: the workspace's Cargo.lock, which
-# the root's .gitignore keeps out of Git until the first release, so the
-# computer builds the versions this one resolved, never its own resolution.
-[string] $script:XmipWorkspaceLock = 'Cargo.lock'
 function Get-XmipEstateSent {
     <#
         .SYNOPSIS
@@ -40,8 +36,9 @@ function Get-XmipEstateSent {
             found was sent). One listing for the whole estate and one question
             for each repository holding an untracked file: a listing per
             repository took twenty seconds. A submodule's .git, a file naming
-            where its repository is on this machine, is never sent; the
-            workspace's Cargo.lock always is ($script:XmipWorkspaceLock).
+            where its repository is on this machine, is never sent. The
+            workspace's Cargo.lock is Git's (ADR-0016, amendment 2026-12-02),
+            so the computer builds the versions this one resolved.
 
         .PARAMETER Root
             The estate's root.
@@ -76,7 +73,6 @@ function Get-XmipEstateSent {
         [void] $held.Add($path)
     }
 
-    [void] $held.Add($script:XmipWorkspaceLock)
     [string[]] $sorted = @($held)
     [Array]::Sort($sorted, [StringComparer]::Ordinal)
 

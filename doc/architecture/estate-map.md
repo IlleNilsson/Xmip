@@ -164,16 +164,19 @@ code, and an IEEE 802.15.4 interface through net's `ieee802154`, an
 `ieee802154::Radio`. One node of the root's service test (`linked.rs`) sends
 one file dropped into it over every one of them at once, each to the far end
 its own crate stands (ADR-0051), and every far end takes it whole, a Unix
-domain socket's on Linux and macOS alone; a Send Location that announces or
-answers in one datagram, mDNS a service, SSDP a device and DHCP a lease, is
-sent a document its protocol carries whole, and its far end is what hears it,
-a browser, a control point and a client; serial, hart, io-link and m-bus write
-to a device on a pseudo-terminal, which a node opens by its path as it opens a
-port, answering as the protocol's own crate answers on the SDK's bus in
-process, and wireless-m-bus to a receiver stick there, IMST's Wireless M-Bus
-Gateway host controller interface in SLIP frames, answering as its own crate's
-stick in process answers with a meter on its air, on Linux and macOS alone;
-the kernel's links are proven by the same node, in a user and network
+domain socket's on Linux and macOS alone, and the far end of a technology that
+names what it writes — ftp, smb, nfs, webdav, aws-s3, azure-blob and
+google-cloud-storage — under the name the file was dropped as
+(`transport::file_name`; ADR-0024, amendment 2026-12-02); a Send Location that
+announces or answers in one datagram, mDNS a service, SSDP a device and DHCP a
+lease, is sent a document its protocol carries whole, and its far end is what
+hears it, a browser, a control point and a client; serial, hart, io-link and
+m-bus write to a device on a pseudo-terminal, which a node opens by its path
+as it opens a port, answering as the protocol's own crate answers on the SDK's
+bus in process, and wireless-m-bus to a receiver stick there, IMST's Wireless
+M-Bus Gateway host controller interface in SLIP frames, answering as its own
+crate's stick in process answers with a meter on its air, on Linux and macOS
+alone; the kernel's links are proven by the same node, in a user and network
 namespace the service test (`namespaced.rs`) runs itself again in, where it
 makes a virtual CAN interface for each CAN technology and a veth pair for each
 Ethernet one with no administrator, each far end its own crate's end on the
@@ -203,11 +206,14 @@ the kernel's HCI commands itself, and the node's Send Location connects from
 the first, on Linux alone, where `/dev/vhci` is the user's and `bluetoothd`
 powers the controllers; file is carried by every other test of the service,
 and sftp by the System Tests' far ends. The HTTP technologies, and the
-vendors' riding on HTTP, are linked without TLS, as http's crate leaves it
-off, so https, as2s, as4s, msmqs and webdavs, and a vendor's https://
-endpoint, are refused. Not linked: aws and azure, what their vendors'
-transports speak and no transports. Records: ADR-0015 (amendments 2026-11-24,
-2026-11-25 and 2026-11-27), ADR-0019 (amendment 2026-10-29), ADR-0051
+vendors' riding on HTTP, are linked with TLS, Xmip's own, each through its own
+`tls` feature, so a Send Location reaches https://, as2s, as4s, msmqs and
+webdavs, and a vendor's https:// endpoint, as its address chooses, which the
+service test `encrypted.rs` proves over https:// to a far end in Xmip's TLS; a
+Receive Location riding on HTTP terminates no TLS yet. Not linked: aws and
+azure, what their vendors' transports speak and no transports. Records:
+ADR-0015 (amendments 2026-11-24, 2026-11-25, 2026-11-27 and 2026-12-02),
+ADR-0019 (amendment 2026-10-29), ADR-0024 (amendment 2026-12-02), ADR-0051
 (amendment 2026-11-27), ADR-0064 (amendment 2026-10-28).
 
 #### `module-loading`
@@ -544,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 430053 lines of production
+Where each repository mounts and what it holds: 430424 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -574,20 +580,20 @@ hold no source to count.
 ├── module/
 │   ├── core/
 │   │   ├── capability/
-│   │   │   ├── transport                       9931
+│   │   │   ├── transport                      10038
 │   │   │   │   ├── amqp                        2923
 │   │   │   │   ├── opc-ua                      2551
 │   │   │   │   ├── db2                         2526
 │   │   │   │   ├── lorawan                     2483
 │   │   │   │   ├── bluetooth                   2356
 │   │   │   │   ├── http                        2273
-│   │   │   │   ├── nfs                         2213
-│   │   │   │   ├── smb                         2204
+│   │   │   │   ├── nfs                         2235
+│   │   │   │   ├── smb                         2224
 │   │   │   │   ├── kafka                       2091
 │   │   │   │   ├── ibm-mq                      2002
 │   │   │   │   ├── serial                      1968
-│   │   │   │   ├── ftp                         1879
-│   │   │   │   ├── sftp                        1859
+│   │   │   │   ├── ftp                         1884
+│   │   │   │   ├── sftp                        1864
 │   │   │   │   ├── mssql                       1691
 │   │   │   │   ├── snmp                        1500
 │   │   │   │   ├── wireless-m-bus              1454
@@ -601,31 +607,31 @@ hold no source to count.
 │   │   │   │   ├── imap                        1232
 │   │   │   │   ├── mqtt                        1220
 │   │   │   │   ├── canopen                     1207
-│   │   │   │   ├── webdav                      1175
+│   │   │   │   ├── webdav                      1206
 │   │   │   │   ├── dicom                       1167
 │   │   │   │   ├── iec-61850                   1148
 │   │   │   │   ├── nats                        1091
 │   │   │   │   ├── m-bus                       1034
 │   │   │   │   ├── ethercat                    1032
+│   │   │   │   ├── aws-s3                      1021
 │   │   │   │   ├── aws-sns                     1017
 │   │   │   │   ├── as2                         1015
+│   │   │   │   ├── azure-blob                  1015
 │   │   │   │   ├── pop3                        1001
-│   │   │   │   ├── aws-s3                      1000
-│   │   │   │   ├── azure-blob                   992
 │   │   │   │   ├── ethernet-ip                  983
 │   │   │   │   ├── hart                         968
 │   │   │   │   ├── aws-kinesis                  964
+│   │   │   │   ├── google-cloud-storage         960
 │   │   │   │   ├── j1939                        955
 │   │   │   │   ├── uds                          948
 │   │   │   │   ├── azure-event-grid             944
 │   │   │   │   ├── azure-service-bus            940
-│   │   │   │   ├── google-cloud-storage         936
 │   │   │   │   ├── google-pub-sub               922
 │   │   │   │   ├── redis-streams                914
 │   │   │   │   ├── aws-sqs                      911
-│   │   │   │   ├── file                         890
 │   │   │   │   ├── profinet                     888
 │   │   │   │   ├── cotp                         883
+│   │   │   │   ├── file                         882
 │   │   │   │   ├── wireless-hart                874
 │   │   │   │   ├── zigbee                       864
 │   │   │   │   ├── dhcp                         863
@@ -688,7 +694,7 @@ hold no source to count.
 │   │   │   │   ├── password                      81
 │   │   │   │   ├── basic                         76
 │   │   │   │   └── mutual-tls                    74
-│   │   │   ├── process                         2777
+│   │   │   ├── process                         2863
 │   │   │   │   └── bpmn                        3498
 │   │   │   ├── prepare                         2422
 │   │   │   │   ├── rpgp                         255
@@ -817,10 +823,10 @@ hold no source to count.
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/
-│   │       ├── operate                        53392  C# 32754 · Rust 20638
+│   │       ├── operate                        53433  C# 32795 · Rust 20638
 │   │       ├── cli                            12412
 │   │       ├── gui                             8398
-│   │       │   └── vscode                      3439
+│   │       │   └── vscode                      3422
 │   │       ├── observe                         8256
 │   │       │   ├── otlp                         591
 │   │       │   └── prometheus                   332
@@ -874,7 +880,7 @@ hold no source to count.
 │   │   ├── stream                               382
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            53976
+│       ├── runtime                            53988
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
@@ -884,7 +890,7 @@ hold no source to count.
 │       └── cluster                             5217
 └── test/
     └── core/
-        ├── system-test                        19139
+        ├── system-test                        19138
         └── module                                83
 ```
 

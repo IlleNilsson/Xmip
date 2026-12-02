@@ -514,8 +514,12 @@ authorize-location = ["authorize", "dep:xmip-authorize-location"]
 # TLS where its Location says `tls = true`, with the node's
 # `[provision.receive]` certificate. HTTP and what rides on it — as2, as4,
 # peppol, msmq, webdav, and the vendors' aws-*, azure-* and google-* — are
-# linked without TLS, as http's crate leaves it off by default, so their
-# secure schemes and an https:// endpoint are refused. The vendors' present
+# linked with TLS, Xmip's own (xmip-core-library-tls), each through its own
+# `tls` feature, so a site linking any one of them can send to https://
+# and the secure schemes, as2s://, as4s://, msmqs:// and webdavs://, and
+# each Location chooses by its address (`.src/test/service/encrypted.rs`;
+# ADR-0015, amendment 2026-12-02). A Receive Location riding on HTTP still
+# terminates no TLS (ADR-0033, amendment 2026-11-13). The vendors' present
 # the secret their Location names, a password secret holding an access key's
 # secret, a shared key or a bearer token (ADR-0015, amendment 2026-11-25).
 # sftp takes files
@@ -542,16 +546,25 @@ authorize-location = ["authorize", "dep:xmip-authorize-location"]
 # amendment 2026-11-27).
 transport-activemq = ["dep:xmip-transport-activemq"]
 transport-amqp = ["dep:xmip-transport-amqp"]
-transport-as2 = ["dep:xmip-transport-as2"]
-transport-as4 = ["dep:xmip-transport-as4"]
-transport-aws-kinesis = ["dep:xmip-transport-aws-kinesis"]
-transport-aws-s3 = ["dep:xmip-transport-aws-s3"]
-transport-aws-sns = ["dep:xmip-transport-aws-sns"]
-transport-aws-sqs = ["dep:xmip-transport-aws-sqs"]
-transport-azure-blob = ["dep:xmip-transport-azure-blob"]
-transport-azure-event-grid = ["dep:xmip-transport-azure-event-grid"]
-transport-azure-event-hubs = ["dep:xmip-transport-azure-event-hubs"]
-transport-azure-service-bus = ["dep:xmip-transport-azure-service-bus"]
+transport-as2 = ["dep:xmip-transport-as2", "xmip-transport-as2/tls"]
+transport-as4 = ["dep:xmip-transport-as4", "xmip-transport-as4/tls"]
+transport-aws-kinesis = ["dep:xmip-transport-aws-kinesis", "xmip-transport-aws-kinesis/tls"]
+transport-aws-s3 = ["dep:xmip-transport-aws-s3", "xmip-transport-aws-s3/tls"]
+transport-aws-sns = ["dep:xmip-transport-aws-sns", "xmip-transport-aws-sns/tls"]
+transport-aws-sqs = ["dep:xmip-transport-aws-sqs", "xmip-transport-aws-sqs/tls"]
+transport-azure-blob = ["dep:xmip-transport-azure-blob", "xmip-transport-azure-blob/tls"]
+transport-azure-event-grid = [
+    "dep:xmip-transport-azure-event-grid",
+    "xmip-transport-azure-event-grid/tls",
+]
+transport-azure-event-hubs = [
+    "dep:xmip-transport-azure-event-hubs",
+    "xmip-transport-azure-event-hubs/tls",
+]
+transport-azure-service-bus = [
+    "dep:xmip-transport-azure-service-bus",
+    "xmip-transport-azure-service-bus/tls",
+]
 transport-bacnet = ["dep:xmip-transport-bacnet"]
 transport-bluetooth = ["dep:xmip-transport-bluetooth"]
 transport-can-bus = ["dep:xmip-transport-can-bus", "xmip-transport-can-bus/socketcan"]
@@ -569,10 +582,16 @@ transport-ethernet = ["dep:xmip-transport-ethernet", "xmip-transport-ethernet/pa
 transport-ethernet-ip = ["dep:xmip-transport-ethernet-ip"]
 transport-file = ["dep:xmip-transport-file"]
 transport-ftp = ["dep:xmip-transport-ftp", "xmip-transport-ftp/tls"]
-transport-google-cloud-storage = ["dep:xmip-transport-google-cloud-storage"]
-transport-google-pub-sub = ["dep:xmip-transport-google-pub-sub"]
+transport-google-cloud-storage = [
+    "dep:xmip-transport-google-cloud-storage",
+    "xmip-transport-google-cloud-storage/tls",
+]
+transport-google-pub-sub = [
+    "dep:xmip-transport-google-pub-sub",
+    "xmip-transport-google-pub-sub/tls",
+]
 transport-hart = ["dep:xmip-transport-hart"]
-transport-http = ["dep:xmip-transport-http"]
+transport-http = ["dep:xmip-transport-http", "xmip-transport-http/tls"]
 transport-ibm-mq = ["dep:xmip-transport-ibm-mq"]
 transport-iec-60870-5-104 = ["dep:xmip-transport-iec-60870-5-104"]
 transport-iec-61850 = ["dep:xmip-transport-iec-61850"]
@@ -592,7 +611,7 @@ transport-mdns = ["dep:xmip-transport-mdns"]
 transport-mllp =["dep:xmip-transport-mllp"]
 transport-modbus = ["dep:xmip-transport-modbus"]
 transport-mqtt = ["dep:xmip-transport-mqtt"]
-transport-msmq = ["dep:xmip-transport-msmq"]
+transport-msmq = ["dep:xmip-transport-msmq", "xmip-transport-msmq/tls"]
 transport-mssql = ["dep:xmip-transport-mssql"]
 transport-mysql = ["dep:xmip-transport-mysql"]
 transport-named-pipe = ["dep:xmip-transport-named-pipe"]
@@ -602,7 +621,7 @@ transport-nfs = ["dep:xmip-transport-nfs"]
 transport-obd-ii = ["dep:xmip-transport-obd-ii", "xmip-transport-can-bus/socketcan"]
 transport-opc-ua = ["dep:xmip-transport-opc-ua"]
 transport-oracle = ["dep:xmip-transport-oracle"]
-transport-peppol = ["dep:xmip-transport-peppol"]
+transport-peppol = ["dep:xmip-transport-peppol", "xmip-transport-peppol/tls"]
 transport-pop3 = ["dep:xmip-transport-pop3"]
 transport-postgresql = ["dep:xmip-transport-postgresql"]
 transport-profinet = ["dep:xmip-transport-profinet", "xmip-transport-ethernet/packet"]
@@ -624,7 +643,7 @@ transport-thread = ["dep:xmip-transport-thread"]
 transport-udp = ["dep:xmip-transport-udp"]
 transport-uds = ["dep:xmip-transport-uds", "xmip-transport-can-bus/socketcan"]
 transport-unix-socket = ["dep:xmip-transport-unix-socket"]
-transport-webdav = ["dep:xmip-transport-webdav"]
+transport-webdav = ["dep:xmip-transport-webdav", "xmip-transport-webdav/tls"]
 transport-websocket = ["dep:xmip-transport-websocket"]
 transport-wireless-hart = ["dep:xmip-transport-wireless-hart"]
 # Wireless M-Bus reaches a receiver stick on a serial port, through IMST's

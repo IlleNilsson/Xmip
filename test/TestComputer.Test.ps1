@@ -186,16 +186,16 @@ Describe 'The estate travels as a difference' {
             Set-Content -LiteralPath $full -Value 'x'
         }
 
-        # The workspace's lock is ignored and still sent: the computer builds
-        # what this one resolved. A submodule's is ignored and never read.
-        Set-Content -LiteralPath (Join-Path $estate '.gitignore') -Value 'ignored.txt', 'logs/',
-            'Cargo.lock'
+        # The workspace's lock is Git's and sent, so the computer builds what
+        # this one resolved (ADR-0016, amendment 2026-12-02). A submodule's is
+        # ignored and never read.
+        Set-Content -LiteralPath (Join-Path $estate '.gitignore') -Value 'ignored.txt', 'logs/'
         Set-Content -LiteralPath (Join-Path $one '.gitignore') -Value '*.env', 'Cargo.lock'
         & git -C $estate init -q 2>$null
         & git -C $one init -q 2>$null
         # This clone's own exclude, which no copy of the estate carries.
         Add-Content -LiteralPath (Join-Path $estate '.git/info/exclude') -Value 'local/'
-        & git -C $estate add .gitignore src/lib.rs deploy/profile/target/p.toml 2>$null
+        & git -C $estate add .gitignore Cargo.lock src/lib.rs deploy/profile/target/p.toml 2>$null
         & git -C $one add .gitignore Cargo.toml 2>$null
 
         InModuleScope Xmip -Parameters @{ Estate = $estate } {

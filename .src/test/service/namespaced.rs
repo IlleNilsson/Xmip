@@ -41,7 +41,7 @@ fn a_file_dropped_in_is_sent_over_every_kernel_link_to_its_far_end() {
         return;
     }
     made();
-    carried("service-kernel", |_| far_ends::kernel::kernel());
+    carried("service-kernel", None, |_| far_ends::kernel::kernel());
 }
 
 /// This test run again inside its namespace, its outcome this one's; where

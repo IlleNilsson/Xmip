@@ -47,6 +47,9 @@
 //!   pseudo-terminal (`far_ends.rs`), and every far end takes it whole; a
 //!   POP3 Location collects a maildrop's mail (ADR-0015, amendments
 //!   2026-11-24 and 2026-11-25).
+//! - `encrypted.rs`: an https Send Location reaches a far end that speaks
+//!   HTTP inside Xmip's TLS, with the test authority's certificate, which
+//!   the node trusts alone (ADR-0015, amendment 2026-12-02).
 //! - `namespaced.rs`: on Linux, the same over every transport on a link of
 //!   the kernel's, CAN's and Ethernet's, the test run again in a user and
 //!   network namespace of its own where it makes their interfaces.
@@ -96,6 +99,8 @@ mod aired;
 mod approved;
 mod authority;
 mod door;
+#[cfg(feature = "transport-http")]
+mod encrypted;
 mod failover;
 mod far_ends;
 mod linked;

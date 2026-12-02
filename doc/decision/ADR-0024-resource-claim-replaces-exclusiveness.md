@@ -17,6 +17,8 @@
   beside it
 - Amended: 2026-11-22 — a claim names its node and that start of it, and a
   start lets go only of what its node's earlier starts left
+- Amended: 2026-12-02 — every Send Location that writes a named thing names
+  it as the file family does
 - Supersedes: ADR-0017 (Exclusiveness)
 - Related: ADR-0010 (contract and transport boundaries), ADR-0012 (the module boundary),
   ADR-0018 (amendment 2026-10-01: a Host Service claims Journeys through the
@@ -1239,3 +1241,81 @@ Provenance: the owner's choice above. The membership row's process as the
 start, drawing it before phase 9, `NodeStart`, `~` and the hexadecimal
 digits, and reading a claim of the old form as an earlier start's are the
 assistant's, 2026-11-22, for the owner to confirm or strike.
+
+## Amendment, 2026-12-02: every Send Location that writes a named thing names it as the file family does
+
+**Provenance.** Open problem 172, found 2026-11-24 and wider 2026-11-25
+and 2026-11-28: six Send Locations wrote every Message to one fixed
+target, so each later Message overwrote the one before. aws-s3,
+google-cloud-storage and azure-blob put the object under the endpoint's
+URL as its key, SMB and NFS named the file after the server's address,
+and a WebDAV Send Location's address named one member. The amendments of
+2026-10-20 and 2026-10-21 named a file Send Location's file by the
+Message, and `transport::file_name` was called by file, FTP and SFTP
+alone; the service test's far ends took the bytes whole whatever the
+name, so nothing caught it. The owner, 2026-12-02: *Yes, go ahead*.
+
+**What stands.**
+
+- **Each of the six names what it writes as the file family does**,
+  through the one naming: the name the Message was received under,
+  `file.name`; where it carries none, the Send Location's `name` pattern,
+  `{message}` in it the Message's identifier; or the identifier alone. A
+  name naming a path is refused in words, permanently, and nothing is
+  written, as the amendment of 2026-10-20 says.
+- **The `name` setting is declared once**, in the transport capability
+  (`transport::file_name::PATTERN`), and every technology that names what
+  it writes takes it into its declaration: file, whose declaration wrote
+  it itself until now and builds the capability with it since, FTP and
+  SFTP, which took none until now, and S3, Google Cloud Storage, Azure
+  Blob, SMB, NFS and WebDAV. A Location's
+  pattern is read once (`transport::file_name::Naming::read`), and every
+  surface has it from the declaration, as the amendment of 2026-10-21
+  says; none holds a word of its own about it.
+- **A Send Location of the six, and of FTP and SFTP, names the empty
+  target** (`transport::destination::OWN`; ADR-0064, amendment
+  2026-11-10): its address names the endpoint, the server — FTP's with the
+  directory it changes to — or, for WebDAV, the collection, and its
+  settings where a Message goes — the bucket or container, the share, the
+  export. The object stores' `prefix`, a Receive Location's
+  until now, is a Send Location's too: each name is put under it, so a
+  Receive Location of the same prefix takes what the Send Location wrote.
+- **Where the name goes is written once** (`Naming::placed`): in the
+  folder, or under the prefix, the send's target names — `in/order.edi`,
+  as a test or a tool names one — and in the Location's own where it
+  names none; for bytes a test or a tool holds, the target's last segment
+  is the name it gave. The file family has one naming and one split: FTP
+  and SFTP name by it too, and their own splits, which kept a target's
+  last segment and dropped its folder, are deleted; a folder a target
+  names is kept, a path from where the send lands — FTP's Location's
+  directory on its own server, where the login lands otherwise — which
+  must exist there.
+- **A name is escaped by the escaping the estate has.** An object's key
+  and a WebDAV member's path are percent-encoded on the wire, a segment's
+  every byte outside RFC 3986's unreserved set escaped and the `/`
+  between segments kept (`codec::percent`), so `order 7.edi` is the member
+  `order%207.edi`; SMB and NFS carry the name as it is, which `file_name`
+  holds to one file of the share or export, no `/`, `\` or `:`, and
+  anything else a server refuses it refuses in its own status.
+- **The far ends hold the name.** The root's service test (`linked.rs`)
+  holds the far end of every technology that names what it writes — ftp
+  and the six — to the name the file was dropped as, beside the bytes
+  (`Standing::named`).
+
+Proved by `xmip-core-transport`'s tests (a Location's pattern read through
+a declaration and refused on a Receive Location; a name placed in the
+folder a target names or in the Location's own; held bytes to the empty
+target or to a folder refused) and by each of the six's: two Messages
+received under different names, sent to one Location's own target, land
+as two objects or files under their own names, one carrying none under
+the pattern, and held bytes sent to the Location's own target are refused
+before a request is made — WebDAV's with a name percent-encoded; by FTP's
+and SFTP's: the same, and a folder a target names kept, bare and under
+the scheme; and by the service test `linked.rs`.
+
+Provenance: the ruling is the owner's, 2026-12-02. Declaring the pattern
+once in the capability, `Naming`, a Send Location's `prefix`, the empty
+target for WebDAV's collection and FTP's and SFTP's server, the folder a
+test's or a tool's target names, and FTP's reading of it from where the
+send lands are the assistant's, 2026-12-02, for the owner to confirm or
+strike.

@@ -3209,34 +3209,6 @@ per crate or project and test, but a Pester failure, the root's or a
 module's, is named only in the part's log, the run's record carrying its
 last lines.
 
-## 171. No feature turns on TLS for HTTP in the assembled service
-
-Found 2026-11-24 the same day: HTTP and what rides on it (AS2, AS4, Peppol,
-MSMQ, WebDAV) are linked without TLS, as HTTP was, and turning TLS on for
-one turns it on for all, so https, as2s, as4s, msmqs and webdavs are
-refused in the service. Real AS4 and Peppol access points use HTTPS.
-Since 2026-11-25 the ten vendors' transports ride on HTTP too and are
-linked without TLS, so an `https://` endpoint, which every vendor's own
-service is, is refused until this is solved (ADR-0015, amendment
-2026-11-25).
-
-## 172. An SMB, NFS or object store Send Location names every file after its server
-
-Found 2026-11-24 the same day: neither uses the name the Message carries,
-as file and SFTP do, so each file lands under one name, the server's
-address, over the last. Wider 2026-11-25, once aws-s3, azure-blob and
-google-cloud-storage were linked: each puts its object under its
-endpoint's URL as its key, the same way. Needed: each names it as the file
-family does, by the Message's `file.name` or the Location's pattern
-(`transport::file_name`); the service test's far ends take the bytes whole
-whatever the key, so they do not catch it.
-
-Wider 2026-11-28, from an outside review checked against the code: WebDAV
-does the same, so six Send Locations write every Message to one fixed
-target (aws-s3, google-cloud-storage, azure-blob, SMB, NFS and WebDAV);
-`transport::file_name` (`transport/.src/file_name.rs`) is called by file,
-FTP and SFTP alone. Each later Message overwrites the one before.
-
 ## 173. `--listening` reports a UDP Location's port as TCP
 
 Found 2026-11-24 the same day, older than it: noted in `listening.rs` and
@@ -3949,22 +3921,6 @@ Needed: one local name per estate crate across the estate, its `use` sites
 following, and the workspace's plan (`Get-XmipWorkspacePlan`) refusing a
 second.
 
-## 246. The reason the estate commits no Cargo.lock is retired
-
-Found 2026-11-28 with problem 245: the root's `.gitignore` and the copy of
-it in 285 module repositories keep `Cargo.lock` out because *dependencies
-track `branch = "main"` under ADR-0005*, which no longer holds: estate
-crates depend on each other by path. The other reason given, that a
-library's lock is read by nothing that depends on it, holds for a module,
-which builds only in the estate, and not for the root, whose workspace has
-one lock. Measured the same day on a copy of the tree with no lock and an
-empty `CARGO_HOME`: it resolves (60 s) and checks (8 min), RocksDB at the
-version `.cargo/config.toml` keeps, 11.8.1, so `test/NativeLibrary.Test.ps1`
-holds; and 68 third parties at versions the landed lock does not hold, 2
-packages it does not hold at all. Needed: the owner's word on committing
-the workspace's lock, and the reason written once, in the root's
-`.gitignore`, the modules' copies following it.
-
 ## 247. A crate published to crates.io cannot take an estate crate by path alone
 
 Found 2026-11-28 with problem 245: `cargo publish` refuses a dependency
@@ -4029,20 +3985,6 @@ this problem. Needed: a layout that runs every line of a cluster of that
 shape clear — the processing band or the operation band placed where no
 line from the one to a column passes the other, or a line routed round
 what it does not join — and the test running again.
-
-## 251. A Work Process unit generated from a design writes names into TOML and Rust unescaped
-
-Found 2026-11-28 from an outside review checked against the code:
-`process::generate` (`process/.src/generate.rs`) writes the module name
-into `Cargo.toml` and the unit's TOML as typed, the BPMN process id into a
-Rust string literal, the TOML and a doc comment, and the design's file name
-into a comment, each unescaped. The only check is that the name is not
-blank (`gui/vscode/.src/process_design.rs`, `extension/src/process.ts`), so
-a quote or a newline in a name breaks the generated crate or changes what
-it says, and a name cargo refuses passes. Needed: every value written
-through the TOML codec's quoting and Rust's debug quoting, a name cargo
-refuses refused in words before anything is written, and a test that
-generates from such names.
 
 ## 252. Identifying a Stream's format reads the whole Stream
 
@@ -4148,6 +4090,97 @@ until its next beat, ten seconds where `costs.rs` sets the beat so, and
 `costs::a_standby_following_an_idle_primary_on_is_handed_a_frame_at_once`
 failed once under load on pluto for it. Needed: what a standby took synced
 once no frame has come for `SYNC`, not on the next frame's arrival.
+
+## 258. An SMB Send Location refuses Windows' forbidden characters only at the server
+
+Found 2026-12-02 resolving 172: `transport::file_name` holds a name to one
+file of its place — not empty, `.` or `..`, and no `/`, `\` or `:` — and an
+SMB Send Location carries the name as it is (`smb/src/lib.rs`,
+`SmbTransport::send_from`), so a name with a character Windows forbids in a
+file name, `*`, `?`, `"`, `<`, `>` or `|`, reaches the server once a
+session is set up, and the server refuses it in its own status, not in
+Xmip's words. The estate has no check of a Windows file name. Needed: an
+SMB name held to what a share takes and refused in words before anything
+is sent, written once where a second technology writing to a Windows file
+system can call it.
+
+## 259. The System Tests roll no Message to a Send Location that names what it writes beyond SFTP
+
+Found 2026-12-02 resolving 172: the System Test package stands far ends for
+Send Ports over SFTP alone (`test/core/system-test/src/far_end.rs`), and
+its rounds of aws-s3, azure-blob, google-cloud-storage, smb, nfs and webdav
+(`src/exchange.rs`, `Looped`) send bytes they hold, named by the round
+itself, so no roll carries a Message through a node to one of those Send
+Locations and holds the name it lands under. The root's service test
+(`.src/test/service/linked.rs`) does, one file per technology, which is
+what holds the naming today. Needed: far ends for those Send Ports in the
+System Tests, each Message judged by the name it lands under beside its
+bytes.
+
+## 260. A run on another computer builds the operator library on this one first
+
+Found 2026-12-02 verifying 172 on pluto: `Start-XmipTest -Suite
+Core.Internal -ComputerName pluto`, from a clone that had built nothing,
+ran `cargo build --lib` of `xmip-core-operate` here, the library the
+PowerShell module loads (open problem 253), for 5 min 39 s at normal
+priority, before it sent the difference to pluto, which builds everything
+again. A run on another computer should build nothing on this one: the
+owner works on it meanwhile. Needed: a remote run that builds nothing
+here — what it needs of the operator library taken without a build on
+this computer, or built on the test computer — and a test that a remote
+run starts no cargo here.
+
+## 261. Two clones sending to one folder of a test computer overwrite each other without a word
+
+Found 2026-12-02 verifying 172 on pluto: two clones whose test-computer
+files (`.local-work/test-computer/pluto.toml`) name one `folder` share the
+copy there. Each keeps its own list of what it last sent (`sent.tsv`) and
+sends the difference against it (`Send-XmipTestComputerEstate`), so the
+second clone's send overwrites the first's copy, and the first clone's
+next send is taken against a base that is no longer there: a run built a
+mix of the two, and failed on code neither clone had changed (a module
+naming files the copy did not hold). Nothing said a send had found
+another clone's copy. Needed: a send noticing a copy last sent by another
+clone — the copy naming the clone that sent it — and sending whole, or
+refusing in words.
+
+## 262. An SFTP Location does not follow the directory its address names
+
+Found 2026-12-02 resolving 172: an SFTP Location's address names a
+directory, `sftp://user@host:22/dir`, which its declaration calls where a
+Receive Location takes files from and a Send Location puts them, but only
+the address's authority is read (`SftpTransport::authority`): a receive
+lists `.` and a send opens its name where the login lands
+(`sftp/src/subsystem.rs`, `Sftp::list` and `Sftp::put`). The README says
+so; nothing else does. Needed: the directory followed on both sides, as
+FTP changes to its own (`CWD`), and a test with a directory under the
+login's.
+
+## 263. A module's .gitignore says why no lock is committed in words no longer true
+
+Found 2026-12-02 resolving problem 246: 288 repositories' `.gitignore`, a
+copy GitHub wrote from the Rust template as each was made (284 of them
+still byte for byte), keep `Cargo.lock` out because *dependencies track
+`branch = "main"` under ADR-0005* and say it is *reversed at first
+release*. Neither holds: estate crates depend on each other by path, and
+the root commits the workspace's lock (ADR-0016, amendment 2026-12-02).
+The template's copy now points to the root's `.gitignore`; nothing writes a
+module's again, as `Sync-XmipEstate -Workflow` writes its workflow from
+the template (`Write-XmipWorkflow`). Needed: the owner's word on a writer
+that keeps each Rust module's `.gitignore` its template's, a commit in
+each of 288 repositories when it first runs, or on leaving the copies as
+they are.
+
+## 264. A test computer runs on a changed lock without the crates it names
+
+Found 2026-12-02 landing the committed workspace lock (problem 246): the
+send to a test computer carries `Cargo.lock`, and a build there fetches
+only what its own platform builds, so `test/Offline.Test.ps1`'s `cargo
+metadata --offline` failed on pluto until `cargo fetch` was run there by
+hand, every platform's crates of the new versions missing. Each landing's
+`cargo update` changes the lock again. Needed: a send whose lock changed
+fetching on the test computer before the suite starts, as it builds the
+runtime library there (`Install-XmipTestComputerLibrary`).
 
 # Suggested order
 
@@ -5631,3 +5664,69 @@ Storage server asks whether the caller is listed (`listed_as`,
 is a node at all, so any refused certificate starts the round of handshakes
 (`standby/proven.rs`, `standby/finding.rs`), with no bound on how often.
 The node check is to come first.
+
+## 172. An SMB, NFS or object store Send Location names every file after its server — **Resolved**
+
+*Resolved 2026-12-02:* aws-s3, google-cloud-storage, azure-blob, SMB, NFS and WebDAV name what they write as the file family does, through the one naming (`transport::file_name::Naming::placed`): the Message's `file.name`, else the Send Location's `name` pattern, the one setting declared in the capability (`transport::file_name::PATTERN`) and taken by file and the six, else the identifier; each Send Location names the empty target, its bucket, container, share, export or collection, the object stores' `prefix` now a Send Location's too, and an object key or a WebDAV member's path is percent-encoded on the wire (`codec::percent`) (ADR-0024, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go ahead*). FTP and SFTP name by the same `Naming` since the same day, taking the same `name` pattern, their own splits deleted and a folder a target names kept, so the file family has one naming and one split. Held by each technology's tests — two Messages to one Location land under their own names, one carrying none under the pattern, and for FTP and SFTP a folder a target names kept — and by the service test `linked.rs`, whose far ends of ftp and the six are held to the name the file was dropped as, not just the bytes. Found beside it and open: 258 to 262.
+
+Found 2026-11-24 the same day: neither uses the name the Message carries,
+as file and SFTP do, so each file lands under one name, the server's
+address, over the last. Wider 2026-11-25, once aws-s3, azure-blob and
+google-cloud-storage were linked: each puts its object under its
+endpoint's URL as its key, the same way. Needed: each names it as the file
+family does, by the Message's `file.name` or the Location's pattern
+(`transport::file_name`); the service test's far ends take the bytes whole
+whatever the key, so they do not catch it.
+
+Wider 2026-11-28, from an outside review checked against the code: WebDAV
+does the same, so six Send Locations write every Message to one fixed
+target (aws-s3, google-cloud-storage, azure-blob, SMB, NFS and WebDAV);
+`transport::file_name` (`transport/.src/file_name.rs`) is called by file,
+FTP and SFTP alone. Each later Message overwrites the one before.
+
+## 171. No feature turns on TLS for HTTP in the assembled service — **Resolved**
+
+*Resolved 2026-12-02:* ADR-0015, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go ahead*. Each of the sixteen root features for HTTP and what rides on it — http, as2, as4, peppol, msmq, webdav and the ten vendors' — turns on its crate's `tls`, and through http's `xmip-core-library-tls`, Xmip's own TLS, so `xmip-service` sends to `https://`, `as2s://`, `as4s://`, `msmqs://`, `webdavs://` and a vendor's `https://` endpoint, each Location choosing by its address; a Receive Location riding on HTTP still terminates none (ADR-0033, amendment 2026-11-13). Held by the root's service test `encrypted.rs`: an `https://` Send Location carries a file through a node to a far end speaking HTTP inside Xmip's TLS with the test authority's certificate, which the node trusts alone.
+
+Found 2026-11-24 the same day: HTTP and what rides on it (AS2, AS4, Peppol,
+MSMQ, WebDAV) are linked without TLS, as HTTP was, and turning TLS on for
+one turns it on for all, so https, as2s, as4s, msmqs and webdavs are
+refused in the service. Real AS4 and Peppol access points use HTTPS.
+Since 2026-11-25 the ten vendors' transports ride on HTTP too and are
+linked without TLS, so an `https://` endpoint, which every vendor's own
+service is, is refused until this is solved (ADR-0015, amendment
+2026-11-25).
+
+## 246. The reason the estate commits no Cargo.lock is retired — **Resolved**
+
+*Resolved 2026-12-02:* ADR-0016, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go ahead*. The root commits the workspace's `Cargo.lock`, its `.gitignore` saying why once and the Rust template's pointing there; every landing that verifies moves it to the latest releases (`cargo update`, `Update-XmipGeneratedDocument -Lock`) before it reads what changed, so its checks build the lock the pin commits with the root, and `-Pin` and `-NoVerify` leave it; the root's workflow builds it with `--locked`; the workspace's lock is no build output to the landing (`Test-XmipBuildOutput`), and a test computer is sent it as Git holds it. Held by `test/WorkspaceLock.Test.ps1`, `test/Publish-XmipChange.Test.ps1` and `test/TestComputer.Test.ps1`. The modules' copies of the old reason are problem 263.
+
+Found 2026-11-28 with problem 245: the root's `.gitignore` and the copy of
+it in 285 module repositories keep `Cargo.lock` out because *dependencies
+track `branch = "main"` under ADR-0005*, which no longer holds: estate
+crates depend on each other by path. The other reason given, that a
+library's lock is read by nothing that depends on it, holds for a module,
+which builds only in the estate, and not for the root, whose workspace has
+one lock. Measured the same day on a copy of the tree with no lock and an
+empty `CARGO_HOME`: it resolves (60 s) and checks (8 min), RocksDB at the
+version `.cargo/config.toml` keeps, 11.8.1, so `test/NativeLibrary.Test.ps1`
+holds; and 68 third parties at versions the landed lock does not hold, 2
+packages it does not hold at all. Needed: the owner's word on committing
+the workspace's lock, and the reason written once, in the root's
+`.gitignore`, the modules' copies following it.
+
+## 251. A Work Process unit generated from a design writes names into TOML and Rust unescaped — **Resolved**
+
+*Resolved 2026-12-02:* the owner, 2026-12-02: *Yes, go ahead*. `process::generate` writes every value of `Cargo.toml` and the module entry through the TOML codec's basic string (`codec::toml::quote`), the unit's name into its Rust literal by Rust's debug quoting, and a value in a comment of either the same way, a backtick in the library's doc comment as `\u{60}`, so no character a developer typed ends a string or a comment; a crate is named by the module's ASCII letters and digits, lowercase, each run of anything else between them one hyphen and none at either end (`generate::crate_name`: `Order "flow"` is `order-flow`); `generate::unit` refuses, in words and before anything is generated, a module name whose crate `cargo new` refuses (`generate::refusal`: blank, holding no letter or digit, beginning with a digit, a Rust keyword, `test`, or a name Windows keeps for a device, measured against cargo 1.100), and the language server and the VS Code extension rely on it, checking nothing of their own. Held by the generator's tests, which read every TOML file back through `toml` and the design's file through the codec from names with spaces, quotes, backslashes, line breaks, controls, a direction override and characters beyond ASCII; by the runtime's example unit `approval_unit`, generated from a design, file and module so named and built by cargo; and by `process_design.rs`'s and `process.test.ts`'s refusals.
+
+Found 2026-11-28 from an outside review checked against the code:
+`process::generate` (`process/.src/generate.rs`) writes the module name
+into `Cargo.toml` and the unit's TOML as typed, the BPMN process id into a
+Rust string literal, the TOML and a doc comment, and the design's file name
+into a comment, each unescaped. The only check is that the name is not
+blank (`gui/vscode/.src/process_design.rs`, `extension/src/process.ts`), so
+a quote or a newline in a name breaks the generated crate or changes what
+it says, and a name cargo refuses passes. Needed: every value written
+through the TOML codec's quoting and Rust's debug quoting, a name cargo
+refuses refused in words before anything is written, and a test that
+generates from such names.

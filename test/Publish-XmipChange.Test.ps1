@@ -182,6 +182,27 @@ Describe 'Test-XmipBuildOutput' {
             }
         }
     }
+
+    It 'takes the workspace''s Cargo.lock as source, and a module''s as build output' {
+        # ADR-0016, amendment 2026-12-02: the root's lock is committed, and a
+        # landing that moved it would otherwise be refused at its first step.
+        [string] $root = Join-Path -Path $TestDrive -ChildPath 'workspace'
+        [string] $module = Join-Path -Path $root -ChildPath 'module/one'
+        $null = New-Item -ItemType Directory -Path $module -Force
+        Set-Content -LiteralPath (Join-Path $root 'Cargo.toml') -Value '[workspace]', 'members = []'
+        Set-Content -LiteralPath (Join-Path $module 'Cargo.toml') -Value '[package]', 'name = "one"'
+
+        InModuleScope Xmip -Parameters @{ Root = $root; Module = $module } {
+            param([string] $Root, [string] $Module)
+
+            foreach ($state in '??', ' M', 'A ') {
+                Test-XmipBuildOutput -At $Root -Path 'Cargo.lock' -State $state |
+                    Should -BeFalse -Because 'the workspace''s lock is committed with the root'
+                Test-XmipBuildOutput -At $Module -Path 'Cargo.lock' -State $state |
+                    Should -BeTrue -Because 'a module builds only in the workspace'
+            }
+        }
+    }
 }
 
 Describe 'A landing commits no build output, and refuses before anything lands' {
@@ -290,6 +311,22 @@ Describe 'A landing commits no build output, and refuses before anything lands' 
         { Publish-XmipChange -RepositoryRoot $root -Message 'land' 6>$null } | Should -Not -Throw
 
         Should -Invoke -ModuleName Xmip Test-XmipChangeTree -Times 1 -Exactly
+    }
+
+    It 'moves the workspace''s lock where it verifies, never under -NoVerify or -Pin' {
+        # ADR-0016, amendment 2026-12-02: every check builds the lock the pin
+        # commits, and neither path that verifies nothing commits one moved.
+        [string] $root = New-XmipLandingFixture -Name 'locked'
+        Set-Content -LiteralPath "$root/module/a/src/lib.rs" -Value 'pub fn two() {}'
+        Mock -ModuleName Xmip Publish-XmipPin { }
+
+        Publish-XmipChange -RepositoryRoot $root -Message 'land' 6>$null
+        Publish-XmipChange -RepositoryRoot $root -Message 'land' -NoVerify 6>$null
+        Publish-XmipChange -RepositoryRoot $root -Pin 6>$null
+
+        [hashtable] $asked = @{ ModuleName = 'Xmip'; CommandName = 'Update-XmipGeneratedDocument' }
+        Should -Invoke @asked -Times 1 -Exactly -ParameterFilter { $Lock }
+        Should -Invoke @asked -Times 2 -Exactly -ParameterFilter { -not $Lock }
     }
 }
 
