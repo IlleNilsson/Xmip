@@ -544,7 +544,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 428556 lines of production
+Where each repository mounts and what it holds: 429775 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -805,9 +805,9 @@ hold no source to count.
 │   │   │   │       aws-s3  azure-blob  file  google-cloud-storage  sql
 │   │   │   └── migrate                            8
 │   │   ├── library/
-│   │   │   ├── net                             9488
+│   │   │   ├── net                             9818
 │   │   │   ├── codec                           5955
-│   │   │   ├── tls                             4181
+│   │   │   ├── tls                             4297
 │   │   │   ├── mariadb                         1785
 │   │   │   ├── ssh                             1744
 │   │   │   ├── sql                             1304
@@ -849,7 +849,7 @@ hold no source to count.
 │   │       ├── declaration                      140
 │   │       └── diagnose                           9
 │   ├── foundation/
-│   │   ├── abi                                 8420  C# 4662 · Rust 3378 · PowerShell 380
+│   │   ├── abi                                 8423  C# 4662 · Rust 3381 · PowerShell 380
 │   │   ├── core                                4694
 │   │   ├── message                             2094
 │   │   │   ├── avro                             300
@@ -874,14 +874,14 @@ hold no source to count.
 │   │   ├── stream                               382
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            53675
-│       ├── persist                            25828
+│       ├── runtime                            53975
+│       ├── persist                            26171
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
 │       │       declared, not built 1
 │       │       postgresql
 │       ├── configure                           5813
-│       └── cluster                             5090
+│       └── cluster                             5217
 └── test/
     └── core/
         ├── system-test                        19139

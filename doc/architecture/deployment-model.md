@@ -409,7 +409,12 @@ network allows; separate listeners always*. By default they share the
 node's one address on a port each — *for a beginner setup we can't demand
 multiple IP addresses, port segmentation have to due* — and `[sync]`,
 `[alive]` and `[storage]` are shaped as `[operate]` is
-([decided, not built](estate-map.md#node-listeners)).
+([decided, not built](estate-map.md#node-listeners)). Xmip Storage's
+listener and the sync listener are bounded as an operate listener is, by
+the same implementation (`net::accepting`, `tls::bounded`): `[tuning]
+storage_connections`, `storage_handshakes` and `storage_handshake`, and
+`sync_connections`, `sync_handshakes` and `sync_handshake` (ADR-0031,
+amendment 2026-12-02).
 
 **An act is written to Xmip Storage** — decided by the owner, 2026-10-13:
 *pause, resume, retry, dismiss and replay are written to Storage with who

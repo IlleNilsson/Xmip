@@ -237,3 +237,52 @@ nothing a Linux node could open.
   example design still opens from beside a node's configuration and turns
   (`a_unit_generated_from_a_design_opens_from_beside_its_configuration_and_turns`),
   on Windows and on Linux.
+
+## Amendment, 2026-12-02: every module a node opens is started and stopped, and its table agrees with its descriptor
+
+**Provenance.** Found by the outside review of 2026-11-28, checked against
+the code, and built on the owner's word, 2026-12-02: *If you agree do what
+Codex review found*.
+
+The amendment of 2026-09-28 has a node open every `[[modules]]` entry it
+starts, and `xmip_module.h` section 8 has every table configured once,
+started, and called on its trait only between `start` and `stop`. The
+loader kept that for a contract alone.
+
+- **A Work Process unit's module is started and stopped.** `library.rs`
+  opened it and took its flows, whose `declared` and `advance` were then
+  called on a module neither configured nor started, and destroyed without
+  a `stop`; the lifecycle calls of a generated unit do nothing, so nothing
+  failed. Now every module a node opens is held as
+  `ffi::lifecycle::Started`, whatever its trait: configured once and
+  started as it opens, and stopped as it is let go, before its own drop
+  destroys it and unloads its library. A Work Process unit's module is
+  started once however many flows are taken from it
+  (`ffi::loaded_work_process::UnitModule`), and stopped once, when the last
+  is let go. Work Process units are not exempt: section 8 holds for every
+  table, and the header says so in sections 8 and 13, the specification in
+  sections 3 and 10.
+- **A partial start is unwound.** A module that refused `configure` is
+  destroyed, never started; one asked to `start` is stopped before it is
+  destroyed whatever it answered, which conformance rule 7 has a module
+  take, so what it began before refusing is wound down; and a refusal by
+  any module lets every module the node started go, stopped, the contract
+  branch and the Work Process branch alike.
+- **The table's head is judged once, for every trait.** Whether a table's
+  own `trait_major` and `trait_minor` are its descriptor's was asked by
+  `LoadedContract::of` alone; `LoadedFlow::of` called `declared` without
+  asking. `ffi::lifecycle::head`, beside the lifecycle the same head
+  carries, is the one judgment, its refusal naming both versions, and
+  `LoadedModule::open` applies it to a module of any trait as it takes it,
+  before anything on the table is called; each trait's file asks it again
+  before it casts the table, and the contract's own copy is deleted.
+- **Held by** `xmip-core-runtime`'s tests over `ffi::strict_unit`, a module
+  they link that records `configure`, `start`, `declared`, `advance`,
+  `stop` and `destroy` in order and refuses a call out of section 8's
+  order: `library::tests::started`, each module started once and a unit
+  stopped once its last flow is let go, a module refusing `start` or
+  `configure` leaving none started, a disagreeing table never configured;
+  and
+  `ffi::loaded_work_process::tests::a_table_that_disagrees_with_its_descriptor_is_refused_before_any_call`,
+  a table a major and a minor apart refused naming both, with neither
+  `declared` nor `advance` called.

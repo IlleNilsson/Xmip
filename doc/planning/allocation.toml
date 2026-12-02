@@ -2635,3 +2635,22 @@ amendment of 2026-09-09) survived and the older one did not."""
 #   module/core/capability/expression/src/{eval,expression,lexer,lib}.rs
 #   and rust-toolchain.toml, the predicate grammar xmip-core-path-predicate
 #   held before the repository was renamed, deleted
+
+# Code placed once on 2026-12-02, every listener of Xmip's own parts
+# bounded by one implementation (the outside review of 2026-11-28, on unbounded
+# accepts; ADR-0031, amendment 2026-12-02):
+#   module/platform/runtime/src/plane/limits.rs Limits, Handshaking,
+#   Backoff and handshaken, and their tests, deleted; the file keeps the
+#   operate plane's defaults, OPERATE
+#     -> module/core/library/net/src/accepting/counts.rs Limits, Counts,
+#     Counted, Taken and Refused; module/core/library/net/src/accepting/
+#     backoff.rs Backoff, behind net::accepting::each; and
+#     module/core/library/tls/src/bounded.rs handshaken over
+#     peer::completed
+#   module/platform/runtime/tests/plane/bounded.rs silent and closed, and
+#   the dribbling peer
+#     -> module/core/library/net/src/fixture/holding.rs silent, closed and
+#     Dribbling, which persist's and the cluster's tests take too
+#   module/platform/persist/.src/storage/server.rs accept, and Watched
+#     -> .src/storage/server/accepting.rs accept, on net::accepting::each,
+#     and LISTENER; .src/storage/server/watched.rs Watched

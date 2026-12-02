@@ -1117,3 +1117,78 @@ told the machine it runs on, the network's range or the other machines.
 
 **Provenance.** The owner's answer above; the rule is the coordinator's,
 2026-11-25, for the owner to strike.
+
+## Amendment, 2026-12-02: every listener of Xmip's own parts is bounded, by one implementation
+
+The outside review of 2026-11-28, on unbounded accepts, checked against the code:
+Xmip Storage's listener (`persist`'s `storage/server.rs`, `accept`) started
+a thread for every connection it accepted before TLS said who called.
+`tls::server` starts no handshake, so the handshake ran inside the request
+loop, whose read is tried again every 50 ms for as long as the server runs:
+a peer that sent nothing, with no certificate, held a thread for good, and
+enough of them the node. A failed accept was asked again at once, a loop
+holding a processor on a machine out of handles. The sync listener
+(`xmip-core-cluster`'s `sync/serving.rs`) had the same defect, its
+handshake bounded read by read, so a peer sending a byte inside each read's
+wait held its thread for good. Only the operate listener was bounded
+(ADR-0009, amendment 2026-11-07), by a copy of its own in the runtime.
+
+1. **The mechanics are the estate's one, in the lowest layer that owns
+   them.** `net::accepting` holds the accept — `each`, every connection
+   taken in turn until the listener stops, an accept that failed asked
+   again after a pause doubling from 1 ms to 100 ms — and what a listener
+   takes at once, `Counts` within its `Limits`: the connections, how many
+   of them may be in their handshake, and how long a handshake may take in
+   all. `take` counts a connection and its handshake until each is
+   dropped, and refuses one past either count, saying which and whether it
+   is the first since one was taken. `tls::bounded::handshaken` drives a
+   server's handshake to its end within one deadline, each read and write
+   waiting only what is left, and ends it as its listener stops. The
+   runtime's copies — `plane::limits`' `Handshaking`, `Backoff` and
+   `handshaken` — are deleted; `plane::limits` keeps the operate plane's
+   defaults (`OPERATE`), and a web host's secure listener accepts through
+   `each`. The peers a test holds a listener up with, silent or dribbling a
+   ClientHello a byte at a time, are `net::fixture::holding`'s.
+2. **Each plane keeps its own policy:** its limits, its keys and what it
+   tells. The operate listener and the sync listener tell the first of a
+   run of refusals to the node's audit, each naming its keys. Xmip Storage
+   has no audit; it says so while it refuses (`StorageServer::refusing`),
+   and its node publishes it at `<node>/storage`, where it says what its
+   Storage is.
+3. **Xmip Storage's listener** is held to `[tuning] storage_connections`
+   (1,024), `storage_handshakes` (64) and `storage_handshake` (five
+   seconds), per cluster and per node, handed to `StorageServer::limit` as
+   the node serves (`persist::storage::LISTENER`, the defaults). A
+   handshake is finished within its deadline before a request is read; a
+   stop ends one in progress at its next look, every 50 ms, and joins every
+   connection's thread. The defaults: a node holds a connection for each of
+   its threads asking at once — its receive, send and work pools, two a
+   hardware thread each — and so does every node of the cluster; it opens
+   them one at a time as its threads need them; and five seconds is a
+   node's own wait on a Storage node (`storage_timeout`).
+4. **The sync listener** is held to `[tuning] sync_connections` (256, each
+   other member linking once) and `sync_handshakes` (32, an operate
+   listener's), and `sync_handshake` (five seconds) bounds a handshake it
+   answers in all; a node linking to another still waits it on each read.
+5. **Not built:** a web host's secure listener still starts a thread for
+   every connection's handshake with no count, and bounds that handshake
+   read by read (`secured::proven`), as ADR-0009's amendment of 2026-11-07
+   says. Its counts need a setting the host hands it over the C ABI, since
+   a web host reads no `[tuning]`, and its handshake runs over the
+   recording `tls::possession` makes of it (open problem 254).
+
+Shown by `xmip-core-library-net`'s `accepting` tests (the counts, the
+accept's pause), `xmip-core-library-tls`'s `bounded` tests (a dribbled
+hello cut at its deadline in all, a stop ending a handshake in progress),
+`xmip-core-persist`'s `storage/server/tests/bounded.rs` on a server of its
+own (silent and slow peers past either count closed and said, a dribbled
+handshake cut at its deadline, a node served while silent peers fill the
+handshakes and are cut, a failed accept paused, a stop joining every
+connection it took, those in their handshake too, before any deadline),
+the runtime's `tests/plane/bounded.rs` and `tuning` tests, and the
+cluster's `tests/sync.rs`.
+
+**Provenance.** The review's finding, confirmed against the code; the
+owner, 2026-12-02: *If you agree do what Codex review found*. The keys,
+their defaults and the wording are the assistant's, for the owner to
+overrule.

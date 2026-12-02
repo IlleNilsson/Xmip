@@ -710,8 +710,9 @@ be told to the owner.
   `-python`, each declaring its language (`c`, `go`, `java`, `python`).
   The C++ contract of `xmip-core-contract-cpp`, `src/contract.cpp`, came in
   beside `src/contract.c` by a merge of the two unrelated histories, taking
-  the C history whole and the C++ file with its own; the C++ repository
-  stays on GitHub as it is (open problem 240). The Go, Java and Python
+  the C history whole and the C++ file with its own; the C++ repository,
+  emptied, is deleted from GitHub (2026-12-02; the owner: *Deleting the
+  emptied xmip-core-contract-cpp from GitHub*). The Go, Java and Python
   examples embed their language's runtime in the process that loads them
   (cgo, JNI, CPython), which ADR-0018, amendment 2026-10-05, keeps out of
   Xmip's own modules; each README says so first.

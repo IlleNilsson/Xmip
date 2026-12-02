@@ -3775,13 +3775,6 @@ diagnosis, the first piece of each (BizTalk's bindings read into an Xmip
 Application, in the Suggested order's phase D, for migration), and
 migration's domain.
 
-## 240. xmip-core-contract-cpp is on GitHub and declared nowhere
-
-Found 2026-11-28: its C++ contract and history are merged into
-`xmip-core-contract-c_cpp`, and the repository stays on GitHub as it was,
-the owner deciding on it later, so `Sync-XmipEstate` reports it unexpected.
-Needed: the owner's word, kept or deleted on GitHub.
-
 ## 241. The VS Code extension falls short of the UI rules
 
 Found 2026-11-28 holding every surface with a user interface against
@@ -4088,6 +4081,75 @@ the library *does not export xmip_cluster_said_v1*. Needed: the library
 PowerShell loads built by every landing with the surfaces, or the module
 refusing a library older than its source in words, naming the command that
 rebuilds it.
+
+## 254. A web host's secure listener takes every connection, its handshake bounded read by read
+
+Found 2026-12-02 while every other listener of Xmip's own parts was bounded
+(the outside review of 2026-11-28, on unbounded accepts; ADR-0031, amendment
+2026-12-02): `SecureListener` (`runtime/src/secure_listener.rs`,
+`accept_all`) starts a thread for every connection's handshake with no
+count, and `secured::proven` bounds that handshake by a read timeout of
+`HANDSHAKE_WITHIN`, ten seconds, on each read, so a browser-facing host
+holds a thread for every peer that connects and says nothing, for ten
+seconds each, and for good for one sending a byte inside each read's wait
+(ADR-0009, amendment 2026-11-07: *not built*). Its accept pauses after a
+failure since 2026-11-07 (`net::accepting::each` since 2026-12-02). The
+operate listener's, Xmip Storage's and the sync listener's mechanics fit
+(`net::accepting::Counts`, `tls::bounded`), and two things more are needed:
+counts the host hands its listener — a web host has no `[tuning]`, so
+`xmip_operate.h` section 21's listen and `Xmip.Abi` take them, with
+defaults — and the handshake bounded in all over the recording
+`tls::possession::handshaken` makes of it, which reads the socket itself.
+
+## 255. A probe does not judge a table that disagrees with its descriptor
+
+Found 2026-12-02 while a node came to refuse such a module as it opens it,
+before any call on its table, whatever its trait (the outside review of
+2026-11-28, on table versions; ADR-0057, amendment 2026-12-02):
+`runtime/src/ffi/probed.rs` says a module's trait and version without
+judging them, as a probe has no capability asking, so a library whose
+table's `trait_major` or `trait_minor` differs from its descriptor's is
+said to be fine by every surface and refused by the node that loads it.
+The judgment is `ffi::lifecycle::head`; it refuses a missing table too,
+which a probe cannot (the ABI's conforming example carries none). Needed:
+the probe judging the table's version against its descriptor wherever the
+module carries a table, in the node's words.
+
+## 256. A Location or Port says whether it takes large Messages
+
+Decided 2026-12-02, built once the rounds before it have landed (the owner,
+2026-12-02: *What if we would have a switch, like Allow Large Message. Such
+a switch would allow large messages*; *Put that change, with your
+recommendations in the work queue. Do not forget to update all related
+tools, operations, VS Code extension or what not*). Problems 38 and 50
+leave a Message larger than the memory budget meeting a ceiling where a
+step needs it whole. A switch, `allow_large_message`, off by default, on a
+Receive Location, a Receive Port and a Send Port, a Send Location taking its
+Port's:
+
+- **Off**: a Message over the node's ceiling is refused in words before its
+  sender is acknowledged (problems 38 and 50).
+- **On**: the Location or Port is refused at start unless every step it
+  configures streams, its transport, Preparation Steps, Contract and paths,
+  as `runtime-model.md` section 15 already asks of an outgoing Contract;
+  Transfer and Light depth (section 7) fit as they are, Context only with
+  streaming steps.
+- **A lane of its own**: large Messages take a byte budget and a pool of
+  their own on a node, so one never waits ahead of the small ones; each a
+  `[tuning]` default, per cluster and per node.
+- **Routing by capability**: a Message over the ceiling matches only a
+  destination that takes large Messages, a Send Port with the switch, a
+  Send Port Group whose every Port has it; otherwise it is a Dead Message
+  saying why, never a send that fails halfway.
+- **No latency switch**: latency stays the Executing role (ADR-0018 clause
+  10a, amendment 2026-10-01), so a node doing all three on one computer
+  still takes large Messages; the LowLatency System Test runs with large
+  traffic beside it and holds its budget.
+- **Every surface, with a tooltip**: the Cluster TOML's schema and the
+  language server, the C ABI, the CLI, PowerShell, Desktop, Mobile and the
+  web view, the VS Code extension's designer and Wizard, the operator views
+  showing which endpoints take large Messages; the System Tests: a large
+  Message through a switched Location, a start refused, a Dead Message.
 
 # Suggested order
 
@@ -5546,3 +5608,12 @@ developer who copies an example's code into a module of their own takes AGPL
 code into it, while the boundary the module compiles in is Apache-2.0 so a
 module stays its author's (ADR-0075 clause 6; ADR-0061, amendment
 2026-11-24). Needed: the owner's word on an example's license.
+
+## 240. xmip-core-contract-cpp is on GitHub and declared nowhere — **Resolved**
+
+*Resolved 2026-12-02:* the repository is deleted from GitHub, its last commit, 4384f297, being in `xmip-core-contract-c_cpp`'s history (the owner, 2026-12-02: *Deleting the emptied xmip-core-contract-cpp from GitHub*).
+
+Found 2026-11-28: its C++ contract and history are merged into
+`xmip-core-contract-c_cpp`, and the repository stays on GitHub as it was,
+the owner deciding on it later, so `Sync-XmipEstate` reports it unexpected.
+Needed: the owner's word, kept or deleted on GitHub.

@@ -576,3 +576,15 @@ left for the owner to rule on: the probe takes the header's, which section
 provider is `core`, and a core module may name one
 (`xmip-core-transport-http`). The owner is told, and his ruling stands
 over it.
+
+## Amendment, 2026-12-02: the table's head is judged for every trait, and every module is started
+
+The comparison of a table's own `XmipVtableHeader` with its descriptor,
+which the amendment of 2026-09-19 describes, was made for a contract alone,
+in `ffi/loaded_contract.rs`. It is the loader's now, once,
+`ffi::lifecycle::head`, applied as a module of any trait opens, before
+anything on its table is called. And the lifecycle the amendment of
+2026-09-28 has a node drive of a contract — `configure`, `start`, and
+`stop` before the library goes — is driven of every module it opens, a
+Work Process unit's too (ADR-0025, amendment of this date; the owner,
+2026-12-02: *If you agree do what Codex review found*).
