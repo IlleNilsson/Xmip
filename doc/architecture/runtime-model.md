@@ -223,7 +223,10 @@ the hand-over; and the former primary follows it on from where it stopped
 once back. Only a Storage node listed follows, by the certificate it
 proves (the owner, 2026-11-23: *That has to be sorted, nothing can be
 left*, and 2026-11-24: *Do as you propose*; ADR-0056, amendments
-2026-11-23 and 2026-11-24). One killed loses what it had not handed on, which
+2026-11-23 and 2026-11-24), a caller looked for among them only once it
+proved a node, and those listed asked again for one none presented at most
+once a `[tuning] storage_silence` (the owner, 2026-12-02: *Yes, go ahead*;
+ADR-0056, amendment 2026-12-02). One killed loses what it had not handed on, which
 the owner accepted on 2026-10-01. A Storage node's
 stop ends each connection at its next question, the one in hand answered,
 so a node that keeps asking it never holds the stop (ADR-0056, amendment

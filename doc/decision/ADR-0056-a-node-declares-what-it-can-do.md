@@ -2402,3 +2402,60 @@ run file, written by `Start-XmipTest` from the Reference Environment and
 `XMIP_SYSTEM_TEST_CLUSTER_FILE`, and `-Cluster` is gone from every command.
 The names the owner types stand in the Reference Environment, and a test
 still finds a node by what it declares or by its place.
+
+## Amendment, 2026-12-02: only a node is looked for among the Storage nodes listed, and asking them again is bounded
+
+Open problem 160, found 2026-11-24 and wider 2026-11-28 from the outside
+review checked against the code: refusing a `follow` whose certificate no
+Storage node listed presented, the primary asked every one listed again, a
+handshake with each, multiplying a caller's effort by their number; and the
+Storage server asked whether the caller was listed (`listed_as`) before it
+asked whether it was a node at all, so every refused `follow`, a person's
+included, started that round, with no bound on how often. This amends the
+amendment of 2026-11-24, *only a Storage node listed follows*, whose
+admission is otherwise as it was.
+
+1. **The node first.** Who a caller of the cluster is stays decided as it
+   was: a certificate that does not reach the cluster's anchors is refused
+   by the TLS handshake before a request is read, and one that does is a
+   node's where it authenticates a server, a person's otherwise (ADR-0034;
+   `tls::peer::authenticates_servers`). Only a caller of a node's standing
+   is looked for among the Storage nodes listed
+   (`persist`'s `storage/server/admitted.rs`, `storage_node`); a person's
+   `follow` is refused in words saying it is no node, and has the primary
+   ask nobody.
+2. **Asked again at most once at a time, and once a silence.** A node
+   whose leaf no Storage node presented when last asked has each asked
+   again, as one renews its certificate: one round at a time, and none
+   within `[tuning] storage_silence` of the last one's end, counted on the
+   monotonic reading of the Clock the node was handed (ADR-0068,
+   amendment 2026-11-15; `standby/proven.rs`, `AskedAgain`). The
+   silence, because a primary
+   asks every one listed what it is that often anyway and keeps the leaf
+   each presents, so a round sooner would learn at most a silence earlier
+   what that asking learns; it is a deployment's assumption already, set
+   per cluster and per node, and no key is added. A `follow` refused
+   meanwhile is refused in words as none of the Storage nodes listed,
+   asking nobody.
+3. **What it costs.** A caller that is no node costs a handshake and a
+   refusal, never one with each Storage node listed; a node of another
+   role asking to follow, however often, costs at most one round of them a
+   silence, beside the primary's own. A Storage node listed whose
+   certificate changed is admitted by the next round, a refusal's or its
+   primary's own, so it may wait up to a silence more to follow, asking
+   again each beat until then.
+
+Shown by `xmip-core-persist`'s `storage/standby/tests/admitted.rs`, on a
+primary served alone, promoted by hand and settling nothing, the third
+Storage node listed a listener that counts each connection and closes it:
+a certificate of another authority and a person's start no round, twenty
+refused `follow`s from a node of another role start one, and the Storage
+node listed found by it follows on, asking none; and by
+`standby/proven.rs`'s own tests, on a stepped clock with no sleep: one
+round at a time, none within the interval, one again once it passed or
+the one under way ended, and one that panicked holding none back. The
+file reads no `Instant`, held by `test/Clock.Test.ps1`.
+
+**Provenance.** The finding, confirmed against the code; the owner,
+2026-12-02: *Yes, go ahead*. The interval and the wording are the
+assistant's, for the owner to overrule.

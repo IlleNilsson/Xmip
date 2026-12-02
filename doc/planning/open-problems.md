@@ -3163,20 +3163,6 @@ Found 2026-11-24 the same day: an unsynced SQLite commit can checkpoint
 for 2.3 to 3.1 ms, so a stopping primary's giving up of its positions
 takes about 5 ms where it takes 0.2 ms otherwise.
 
-## 160. A follow from an unknown certificate makes the primary handshake with every listed node
-
-Found 2026-11-24 the same day: refusing a follow whose certificate matches
-no listed Storage node, the primary refreshes what it has seen by a
-handshake with each listed node, multiplying a caller's effort by the
-number of listed nodes. It is to be bounded.
-
-Wider 2026-11-28, from an outside review checked against the code: the
-Storage server asks whether the caller is listed (`listed_as`,
-`persist/.src/storage/server/admitted.rs`) before it checks that the caller
-is a node at all, so any refused certificate starts the round of handshakes
-(`standby/proven.rs`, `standby/finding.rs`), with no bound on how often.
-The node check is to come first.
-
 ## 161. A failover test lost files once under the whole parallel run on Linux
 
 Found 2026-11-24 the same day: `failover::every_file_dropped_arrives_once…`
@@ -4150,6 +4136,18 @@ Port's:
   web view, the VS Code extension's designer and Wizard, the operator views
   showing which endpoints take large Messages; the System Tests: a large
   Message through a switched Location, a start refused, a Dead Message.
+
+## 257. A standby is said ready only at the frame after its last write
+
+Found 2026-12-02 bounding Xmip Storage's follows (problem 160): a standby
+syncs what it took, and is said ready where that caught it up, only as a
+later frame arrives at least `SYNC`, 10 ms, after its last sync
+(`persist/.src/storage/standby/follow.rs`, `take`). A primary that wrote
+once and then fell quiet leaves its standby *catching up, 0 writes to go*
+until its next beat, ten seconds where `costs.rs` sets the beat so, and
+`costs::a_standby_following_an_idle_primary_on_is_handed_a_frame_at_once`
+failed once under load on pluto for it. Needed: what a standby took synced
+once no frame has come for `SYNC`, not on the next frame's arrival.
 
 # Suggested order
 
@@ -5617,3 +5615,19 @@ Found 2026-11-28: its C++ contract and history are merged into
 `xmip-core-contract-c_cpp`, and the repository stays on GitHub as it was,
 the owner deciding on it later, so `Sync-XmipEstate` reports it unexpected.
 Needed: the owner's word, kept or deleted on GitHub.
+
+## 160. A follow from an unknown certificate makes the primary handshake with every listed node — **Resolved**
+
+*Resolved 2026-12-02 (ADR-0056, amendment 2026-12-02; the owner, 2026-12-02: "Yes, go ahead"):* only a caller that proved a node is looked for among the Storage nodes listed (`storage/server/admitted.rs`): a certificate of another authority is refused by its handshake and a person's in words, neither asking anyone; and a node whose leaf none presented has them asked again one round at a time and none within `[tuning] storage_silence` of the last (`standby/proven.rs`, `AskedAgain`), a `follow` refused meanwhile refused as not listed, asking none; held by persist's `standby/tests/admitted.rs`, which counts the rounds.
+
+Found 2026-11-24 the same day: refusing a follow whose certificate matches
+no listed Storage node, the primary refreshes what it has seen by a
+handshake with each listed node, multiplying a caller's effort by the
+number of listed nodes. It is to be bounded.
+
+Wider 2026-11-28, from an outside review checked against the code: the
+Storage server asks whether the caller is listed (`listed_as`,
+`persist/.src/storage/server/admitted.rs`) before it checks that the caller
+is a node at all, so any refused certificate starts the round of handshakes
+(`standby/proven.rs`, `standby/finding.rs`), with no bound on how often.
+The node check is to come first.

@@ -100,6 +100,7 @@ BeforeAll {
         'module/platform/runtime/src/send_step/under_claim.rs'
         'module/core/operation/observe/otlp/src/exporter.rs'
         'module/core/capability/transport/http/src/event_wire.rs'
+        'module/platform/persist/.src/storage/standby/proven.rs'
     )
 
     # A test's own file: an integration test, the root's test tree, a

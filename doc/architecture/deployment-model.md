@@ -733,7 +733,10 @@ once, the former primary not asked once it acknowledged that epoch, and
 the former primary follows it on from where it stopped once it is back;
 only a Storage node listed follows, by the certificate it proves (the
 owner, 2026-11-23 and 2026-11-24; ADR-0056, amendments 2026-11-23 and
-2026-11-24). A stays the choice for a database server.
+2026-11-24), a caller looked for among them only once it proved a node,
+and those listed asked again for one none presented at most once at a
+time and once a `[tuning] storage_silence` (the owner, 2026-12-02; ADR-0056,
+amendment 2026-12-02). A stays the choice for a database server.
 
 **Rejected: option B**, an embedded engine on a shared disk. RocksDB is not
 supported on network file systems.
