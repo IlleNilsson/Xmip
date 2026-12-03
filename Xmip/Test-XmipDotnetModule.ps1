@@ -243,7 +243,8 @@ function Test-XmipDotnetModule {
     foreach ($csproj in $suite) {
         Write-Host "   dotnet test $($csproj.Name)..." -ForegroundColor DarkGray
 
-        [string[]] $testing = @('test', $csproj.FullName, '--verbosity', 'quiet', '--nologo')
+        # Minimal: quiet named a failed test and not why (2026-12-03).
+        [string[]] $testing = @('test', $csproj.FullName, '--verbosity', 'minimal', '--nologo')
 
         $tested = Invoke-XmipTool -Tool dotnet -Argument $testing
 

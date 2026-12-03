@@ -6133,6 +6133,7 @@ version = "0.1.0"
 dependencies = [
  "xmip-core",
  "xmip-core-contract",
+ "xmip-core-library-codec",
  "xmip-core-message",
  "xmip-core-stream",
 ]
@@ -7579,6 +7580,8 @@ dependencies = [
  "xmip-core-node",
  "xmip-core-observe",
  "xmip-core-party",
+ "xmip-core-path",
+ "xmip-core-path-dot",
  "xmip-core-persist",
  "xmip-core-persist-rocksdb",
  "xmip-core-persist-sqlite",
@@ -7590,6 +7593,7 @@ dependencies = [
  "xmip-core-resilience",
  "xmip-core-resilience-retry",
  "xmip-core-route",
+ "xmip-core-route-content",
  "xmip-core-route-party",
  "xmip-core-runtime",
  "xmip-core-schedule",

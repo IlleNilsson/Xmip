@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 431815 lines of production
+Where each repository mounts and what it holds: 432786 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -733,10 +733,10 @@ hold no source to count.
 │   │   │   │   ├── keychain                     107
 │   │   │   │       declared, not built 5
 │   │   │   │       aws-kms  azure-key-vault  keyring  pkcs11  vault
-│   │   │   ├── contract                         979
-│   │   │   │   ├── json-schema                 1165
+│   │   │   ├── contract                         987
+│   │   │   │   ├── json-schema                 1163
 │   │   │   │   ├── graphql-schema               906
-│   │   │   │   ├── xml-schema                   860
+│   │   │   │   ├── xml-schema                   889
 │   │   │   │   ├── avro                         828
 │   │   │   │   ├── toon                         748
 │   │   │   │   ├── protobuf                     741
@@ -753,7 +753,7 @@ hold no source to count.
 │   │   │   │   ├── fhir                         324
 │   │   │   │   ├── asyncapi                     271
 │   │   │   │   ├── regex                        232
-│   │   │   │   └── csv                          165
+│   │   │   │   └── csv                          219
 │   │   │   ├── route                            754
 │   │   │   │   ├── metadata                     125
 │   │   │   │   ├── content                      108
@@ -787,7 +787,7 @@ hold no source to count.
 │   │   │   │   ├── rbac                         163
 │   │   │   │   ├── acl                          147
 │   │   │   │   └── party                        130
-│   │   │   ├── unit                             430
+│   │   │   ├── unit                             485
 │   │   │   ├── schedule                         264
 │   │   │   ├── receive                          178
 │   │   │   ├── demote                           175
@@ -812,7 +812,7 @@ hold no source to count.
 │   │   │   └── migrate                            8
 │   │   ├── library/
 │   │   │   ├── net                            10002
-│   │   │   ├── codec                           5994
+│   │   │   ├── codec                           6276
 │   │   │   ├── tls                             4297
 │   │   │   ├── mariadb                         1785
 │   │   │   ├── ssh                             1749
@@ -825,7 +825,7 @@ hold no source to count.
 │   │   └── operation/
 │   │       ├── operate                        53433  C# 32795 · Rust 20638
 │   │       ├── cli                            12412
-│   │       ├── gui                             8398
+│   │       ├── gui                             8404
 │   │       │   └── vscode                      3422
 │   │       ├── observe                         8256
 │   │       │   ├── otlp                         591
@@ -857,7 +857,7 @@ hold no source to count.
 │   ├── foundation/
 │   │   ├── abi                                 8423  C# 4662 · Rust 3381 · PowerShell 380
 │   │   ├── core                                4694
-│   │   ├── message                             2094
+│   │   ├── message                             2106
 │   │   │   ├── avro                             300
 │   │   │   ├── json                             257
 │   │   │   ├── xml                              180
@@ -877,10 +877,10 @@ hold no source to count.
 │   │   ├── node                                1385
 │   │   ├── context                             1149
 │   │   ├── journey                              751
-│   │   ├── stream                               382
+│   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            53988
+│       ├── runtime                            54459
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288

@@ -287,7 +287,11 @@ When deployed the sections regarding a node will be sliced to that node.*
   across all its Receive Locations, the chunks those carries hold, and the
   chunks its sends hold (`node_receive_threads_per_hardware_thread`,
   `receive_chunks_per_thread`, `send_chunks_per_thread`, built 2026-10-19,
-  `runtime-model.md` section 3; ADR-0018, amendment 2026-10-19),
+  `runtime-model.md` section 3; ADR-0018, amendment 2026-10-19), the
+  ceiling of one Message a step that must hold it whole takes, by default
+  the smaller of those byte budgets (`whole_chunks`, built 2026-12-02;
+  ADR-0018, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go
+  ahead*),
   the Storage client's timeouts and
   pass-over, and the longest a Storage node holds one node's wait on its
   queues (`storage_wait`, built 2026-11-12; ADR-0018, amendment

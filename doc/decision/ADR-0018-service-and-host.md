@@ -19,7 +19,7 @@
 - Subject: One Service per node, and it stays out of the message path
 - Name: The Service and the Host Services
 - Order: 5
-- Concepts: Budget, what a node holds beside its pools; turned away, a caller; Durable, a Publication
+- Concepts: Budget, what a node holds beside its pools; Ceiling, one Message held whole; turned away, a caller; Durable, a Publication
   answered before its sync; Host Service; Service, the Xmip Service
 
 The Xmip Service is the master and the only thing the operating system starts.
@@ -3388,3 +3388,84 @@ read twice, 29.1 KB; MSMQ's four mebibytes at its ceiling, 28.5 KB; a
 little over 16 MiB of lines each opening with a period, relayed by SMTP,
 32.9 KB; and 16 MiB written by Bluetooth in 132,105 UIH frames, 0.9 KB —
 where each gathered the whole Message before.
+
+## Amendment, 2026-12-02: nothing above the ceiling is held whole
+
+**Provenance.** Open problems 38 and 50. The owner, 2026-12-02: *I thought
+we solved larger messages than available memory. Streams, read in chunks
+and storage*; and, of the round that builds what stayed open, *Yes, go
+ahead*. A Message streams through a node in chunks since the amendment of
+2026-10-19 above; what stayed open was a step that must hold a Message
+whole — a bound schema, a path language over the whole document, a
+transport that gathers its body — which held it whole whatever its size,
+and a budget that let a charge above it go alone, held as the whole
+budget (a review of the estate, 2026-11-22, its finding 7).
+
+**Amends the amendment of 2026-10-19, *a node's budget beside each
+pool*:** a charge above a whole budget no longer goes alone held as the
+whole budget. A budget answers to a ceiling: a charge above it is
+refused, never held, and one up to it that is above the whole budget
+waits until it is alone and holds all it charges, never counted as less
+(`budget::Budget::hold`). The carries' budget answers to one carry at
+least, so a carry is never refused; the sends' budget to what a send whose
+transport gathers holds of a Message at the node's ceiling.
+
+1. **The ceiling** is `[tuning] whole_chunks`, set per cluster and per
+   node, in chunks — the unit the byte budgets it defaults to are counted
+   in and the Ledger reads a Stream in; one Message's, not per thread,
+   since it bounds one Message held whole. Left out, it is the node's byte
+   budget, the smaller of its two, its carries' and its sends', so one
+   Message held whole fits either (`budget::Ceiling::node`): 768 chunks,
+   about 49 MB, on a machine of 24 hardware threads by default. Its words
+   are the estate's one sentence of a size over its ceiling
+   (`codec::ceiling`).
+2. **At a Receive Location** the ceiling is the Location's own, the node's
+   as it starts (`ReceiveGate::ceiling`), and arrival reads the kept
+   Stream whole only up to it (`stream::Stream::whole_within`: above it a
+   whole read is refused without reading, `Unread::too_large`). In the
+   assembled service the step that holds a Message whole at arrival is
+   routing reading a property through a path into the content
+   (`route-content`); a message identifier reading its envelope is one
+   wherever a program links it, and a Contract with a schema bound and a
+   Transformation will be, once they run at a Location.
+   Whichever first asks for the Stream whole above the ceiling is refused,
+   and the arrival with it (`outcome::Refused::Ceiling`), before its
+   sender is told: the receive cycle ends Refused, so the sender is not
+   acknowledged and answers for its Stream still, its far end told the
+   content is refused (`transport::Refusal::Unacceptable`), and it is
+   audited as a refusal, with the Location and why
+   (`Receiving::audit_refused`). The check is placed once, where a Stream
+   is read whole; a Location with no such step takes a Message of any size.
+3. **At a Send Location whose transport gathers** a Message above the
+   node's ceiling fails in words as its send's outcome, never tried again
+   and nothing held for it (`NodeBudget::hold_send`): its Journey waits
+   Failed for an operator's Retry or Dismiss, as other send failures do. A
+   transport that streams holds a few chunks of any Message.
+4. **Open problem 256 lifts it** for a Location that takes large
+   Messages: the ceiling is each Location's to hold, not only the node's.
+5. **What streams the same day** (open problem 50): CSV validated a record
+   at a time through the Foundation's streamed record walk, whose piece
+   cut now reads a quote as the walk does; bare XML held well-formed a
+   piece at a time (`codec::xml::well_formed`), refusing what the tree
+   refuses in the same words at the same byte, the namespace rules placed
+   once for both (`codec::xml::namespaces`).
+
+Proved by `xmip-core-runtime`'s `budget` and `tuning` tests and
+`tests/ledger/held_whole.rs`: a Message at its Location's ceiling routed
+through a path into its content and one a byte over refused before its
+sender is told, its far end told it is refused, the refusal audited; one
+far over the ceiling taken where no step holds it whole, and a 64 MiB one
+refused unread where one does, holding a few chunks; a send that gathers
+taking a Message at the ceiling and failing one a byte over in words; no
+budget holding more than its ceiling. And by `xmip-core-unit`'s
+`tests/bounded.rs`: CSV, XML and JSON Streams of 1,200,000 records each
+validated holding under a mebibyte.
+
+What it does not do: a Work Process's turn reads a Message with no
+ceiling; the Messages concurrent receives hold whole are each bounded by
+the ceiling, not together by the receive budget, since a whole read held
+from it would wait on the carries that hold it; a contract's `identify`
+reads a Stream whole; and a refused far end is told the content is
+refused, not that it is too large. Each is recorded in open problem 38.
+The key's name and default are the assistant's drafting, for the owner to
+overrule.

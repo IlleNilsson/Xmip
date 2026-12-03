@@ -1150,6 +1150,7 @@ You have a word. This gives you the decision that governs it.
 | Blazor, .NET, the GUI | [The operator surfaces](ADR-0014-operator-surfaces.md) |
 | Budget, what a node holds beside its pools | [The Service and the Host Services](ADR-0018-service-and-host.md) |
 | build time | [The runtime stays in Rust](ADR-0074-the-runtime-stays-in-rust.md) |
+| Ceiling, one Message held whole | [The Service and the Host Services](ADR-0018-service-and-host.md) |
 | Certificates, mutual-TLS | [Certificates on Receive and Send](ADR-0033-certificates-on-receive-and-send.md) |
 | Change notification, a drop directory told | [A claim at the endpoint](ADR-0024-resource-claim-replaces-exclusiveness.md) |
 | Claim, claimable | [A claim at the endpoint](ADR-0024-resource-claim-replaces-exclusiveness.md) |

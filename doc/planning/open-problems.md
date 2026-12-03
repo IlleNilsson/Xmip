@@ -1570,14 +1570,35 @@ What remains:
   receive's bound (ADR-0057, amendment 2026-10-19).
 - **A budget is no ceiling for one Message over it, nor for what is
   parsed** (a review of the estate, 2026-11-22, its finding 7, confirmed in
-  the source). A charge above the budget's most is held as the most, alone
-  (`budget::Budget::hold`), so a large Message takes more than the budget
-  says; and a bound JSON Schema's validation loads the whole Stream and
+  the source). A charge above the budget's most was held as the most, alone
+  (`budget::Budget::hold`), so a large Message took more than the budget
+  said; and a bound JSON Schema's validation loads the whole Stream and
   parses it into a document beside it (the `json-schema` contract
   capability), as other validators and path languages keep whole
-  documents. What a Message over the allowance meets, a refusal, a read
-  from disk or a path bounded apart, is open; not measured: the peak
-  memory of concurrent large Streams through validation and promotion.
+  documents. *Repaired 2026-12-02* (the owner, 2026-12-02: *I thought we
+  solved larger messages than available memory. Streams, read in chunks
+  and storage*; *Yes, go ahead*; `runtime-model.md` section 3, *Nothing
+  above the ceiling is held whole*; ADR-0018, amendment 2026-12-02): what a
+  Message over the allowance meets is a refusal in words. A step that must
+  hold a Message whole takes it only up to the node's ceiling, `[tuning]
+  whole_chunks`, by default the smaller of its byte budgets
+  (`budget::Ceiling`). At a Receive Location the kept Stream is read whole
+  to its ceiling and no further (`ReceiveGate::ceiling`,
+  `stream::Stream::whole_within`), so the first step asking for more is
+  refused, and the arrival with it, before its sender is told, audited as a
+  refusal; a send whose transport gathers fails in words for good, its
+  Journey Failed for Retry or Dismiss (`NodeBudget::hold_send`); and
+  `Budget::hold` refuses a charge above the ceiling it answers to, holding
+  one up to it alone and whole, never counted as less
+  (`tests/ledger/held_whole.rs`, `budget`'s tests). What remains:
+  a Work Process's turn reads a Message from the Ledger with no ceiling, so a unit
+  reading it whole holds it whole; the Messages held whole at once by
+  concurrent receives are each bounded by the ceiling, not together by the
+  receive budget, which holds a carry's chunks — a whole read held from it
+  would wait on the carries that hold it — and that peak is not measured;
+  a contract's `identify` still reads a Stream whole; and the far end of a
+  refused arrival is told the content is refused, not that it is too large
+  (`transport::Refusal` has no such word).
 
 ## 42. The setup packages are written and not yet built
 
@@ -1770,17 +1791,28 @@ what one holds grows with the payload. Recorded as the owner's rule asks
 | --- | --- | --- |
 | `json-schema`, bare | a piece and one string | streamed since 2026-10-22: well-formedness read through `serde_json`'s reader and discarded |
 | `json-schema`, bound | the document | the schema's keywords look across it (`required`, `oneOf`); a streamed evaluation is a validator of its own |
-| `xml-schema`, `schematron`, `wsdl` | the document, as the estate's one XML reader's tree (`codec::xml::tree`); a bound `schematron` also as `sxd-document`'s model, filled from it for the `XPath` engine (2026-11-13) | the XML Schema subset and Schematron's XPath read a tree; well-formedness alone could stream through the same reader streamed (`codec::xml::streamed`), which holds a document to the order the tree does |
-| `csv`, `fixed-width` | the text | the record walk takes a slice; `message::record`'s streamed walk (2026-10-22) is what a streamed check reads through |
+| `xml-schema`, bare | a piece, and the namespaces the open elements declare | streamed since 2026-12-02: well-formedness read through the reader streamed (`codec::xml::streamed`) by `codec::xml::well_formed`, which refuses what the tree refuses in the same words at the same byte, the namespace rules in one place for both (`codec::xml::namespaces`); a refusal placed by line and column read again from the Stream's start |
+| `xml-schema`, bound, `schematron`, `wsdl` | the document, as the estate's one XML reader's tree (`codec::xml::tree`); a bound `schematron` also as `sxd-document`'s model, filled from it for the `XPath` engine (2026-11-13) | the XML Schema subset and Schematron's XPath read a tree |
+| `csv` | a piece and the record that straddles it | streamed since 2026-12-02: the records read through `message::record`'s streamed walk, each placed by the line it opens on; its piece cut now reads a quote as the walk does, where every quote toggled and a quote inside a field cut a later quoted field in two |
+| `fixed-width` | the text | the record walk takes a slice; `message::record`'s streamed walk is what a streamed check reads through |
 | `edi-edifact`, `edi-x12`, `hl7-v2` | the text and its segments | the envelope checks count segments across the interchange; a streamed reader keeps the counts and one segment |
 | `yaml`, `toml`, `avro`, `protobuf`, `fhir`, `openapi`, `asyncapi`, `graphql-schema`, `sql`, `toon`, `regex` | the text or the bytes | each parser reads a slice |
 | path languages (`xpath`, `jsonpath`, `dot`, `json-pointer`, `fhirpath`, `index`, `regex`) | the form they parse, once per Message | a path reads a parsed form shared by every path of the Message; a promotion that stops early (a Content Selector's `stream-prefix`) is a reader of its own |
 | `edi` and `hl7-v2` paths | the text, and one segment as a read walks it; a write the whole interchange or message | a read walks the whole text by the one segment walk (`message::segment`, 2026-11-15) through its syntax and cuts only the segment it points at, so a malformed one is refused as before (`edi` 2026-11-14, `hl7-v2` 2026-11-15); a write edits the tree it writes back |
 
-Each is bounded by the payload and by nothing else, and each holds it once
-however many gates read it (`Stream::load`, `path::Content`). The order is
-the owner's to decide; the cheapest first are CSV through the streamed
-walk and bare XML through `codec::xml::streamed`.
+Each holds it once however many gates read it (`Stream::load`,
+`path::Content`). CSV and bare XML stream since 2026-12-02, the cheapest
+first, as the owner decided that day (*Yes, go ahead*), each held in
+bounded memory over a Stream of 1,200,000 records (`xmip-core-unit`'s
+`tests/bounded.rs`, what the test program allocated counted). Every row
+that holds the document is bounded since by the node's ceiling, not by
+the payload: at a Receive Location its Stream is read whole only up to
+the Location's ceiling, `[tuning] whole_chunks`, and a step asking for
+more is refused in words before the sender is told (problem 38,
+*Repaired 2026-12-02*; `runtime-model.md` section 3). What remains: the
+other rows read their payload whole up to it; a contract's `identify`
+reads it whole, CSV's and XML's too; and the order of the rest is the
+owner's to decide.
 
 ## 51. A module is updated only on the end user's request, and no surface asks yet
 
@@ -4109,7 +4141,11 @@ a switch would allow large messages*; *Put that change, with your
 recommendations in the work queue. Do not forget to update all related
 tools, operations, VS Code extension or what not*). Problems 38 and 50
 leave a Message larger than the memory budget meeting a ceiling where a
-step needs it whole. A switch, `allow_large_message`, off by default, on a
+step needs it whole — built 2026-12-02: the node's `[tuning]
+whole_chunks`, each Receive Location's own as it starts
+(`ReceiveGate::ceiling`), which this switch lifts for a Location, and a
+gathering send's at the node's budget for sends (`NodeBudget::hold_send`).
+A switch, `allow_large_message`, off by default, on a
 Receive Location, a Receive Port and a Send Port, a Send Location taking its
 Port's:
 

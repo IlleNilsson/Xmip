@@ -873,7 +873,7 @@ dependency = ["xmip-core-library-codec"]
     specification = "Apache Avro 1.11 schema, binary encoding and object container file"
     [xmip.core.contract.csv]
     maturity = "scaffolded"
-    dependency = ["xmip-core-stream", "xmip-core-message", "xmip-core"]
+    dependency = ["xmip-core-stream", "xmip-core-message", "xmip-core-library-codec", "xmip-core"]
     [xmip.core.contract.fhir]
     maturity = "scaffolded"
     dependency = ["xmip-core-stream", "xmip-core"]

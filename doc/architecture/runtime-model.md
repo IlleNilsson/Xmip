@@ -740,10 +740,36 @@ and the node has places, waiting for a place where the node has none, and
 what it does not take stays at its far end (section 5). A carry holds its
 place until it is told, and its bytes while it carries, let go of before
 its turn to tell, so an arrival waiting to tell never holds back one
-carrying. A holder with no room waits for one: nothing is dropped, refused
-or taken from a far end, and a charge above a whole budget waits until it
-is alone and holds all of it, so nothing is too large to go. Every budget
-is a default only, set per cluster and node as every `[tuning]` value is.
+carrying. A holder with no room waits for one: nothing is dropped or taken
+from a far end. Every budget is a default only, set per cluster and node as
+every `[tuning]` value is.
+
+**Nothing above the ceiling is held whole** (built 2026-12-02, open
+problems 38 and 50; the owner, 2026-12-02: *Yes, go ahead*, after *I
+thought we solved larger messages than available memory. Streams, read in
+chunks and storage*). A Message streams through a node in chunks whatever
+its size; only a step that must hold it whole — a bound JSON Schema, XML
+Schema or Schematron, a path language over the whole document, a
+transport that gathers its body — needs it in memory at once. Such a step
+takes a Message only up to the node's **ceiling**, `[tuning]
+whole_chunks`, in chunks as the budgets are counted, by default the
+smaller of the node's two byte budgets, so one Message held whole fits
+either (`xmip-core-runtime`'s `budget::Ceiling`). At a Receive Location,
+its own ceiling, the node's as it starts (`ReceiveGate::ceiling`), is the
+most its Stream is read whole to (`stream::Stream::whole_within`): the
+first step asking for it whole above that is refused, and the arrival
+with it, in words, before its sender is told — the sender keeps its
+responsibility, its far end told the content is refused — and audited as
+a refusal (section 5). A Location with no such step takes a Message of any
+size. At a Send Location whose transport gathers, the send fails in
+words, for good, and the Journey waits Failed for an operator's Retry or
+Dismiss (section 10). A budget answers to a ceiling too: a charge above it
+is refused, never held, and one up to it that is above the whole budget
+waits until it is alone and holds all it charges. Until 2026-12-02 a
+charge above a whole budget went alone held as the whole budget, so a
+Message larger than the budget was held whole and counted as less, and
+every step read a Message whole whatever its size. Open problem 256 lifts
+the ceiling for a Location that takes large Messages.
 
 **Executing keeps the hops in one process.** A node declaring the executing
 role runs receiving, processing and sending in one Host Service for low
@@ -828,7 +854,14 @@ at a time and never whole; four departures at a far end's pace read an
 Message as large as the byte budget went one after another; two Receive
 Locations of 32 threads on a node of 16 places never had more than 16
 arrivals taken and untold; and 32 Streams of 4 MiB, 128 MiB whole, held
-2.3 MB at most under a receive byte budget of 4.1 MB.
+2.3 MB at most under a receive byte budget of 4.1 MB. And, built
+2026-12-02 (`tests/ledger/held_whole.rs`): a Message at its Receive
+Location's ceiling routed through a path into its content, and one a byte
+over refused in words before its sender is told, its far end told it is
+refused and the refusal audited; a Message far over the ceiling taken where
+no step holds it whole, and a 64 MiB one refused unread where one does,
+holding a few chunks; and a send that gathers taking a Message at the
+ceiling and failing one a byte over in words.
 
 ## 4. Actors and Communication Domains
 
@@ -1019,6 +1052,19 @@ levels*). Holding a Stream to a Contract at a Location or Port is
 [decided, not built](estate-map.md#arrival-validation): a node refuses to start a
 Location that names a Contract until it is.
 
+**A step that must hold the Message whole holds it only up to the
+Location's ceiling** (built 2026-12-02; section 3, *Nothing above the
+ceiling is held whole*). Routing reading a property through a path into
+the content is such a step today, and so is message identification reading
+an envelope where a program links it; so will be a Contract with a schema
+bound and a Transformation, once they run at a Location. The Stream kept in the Ledger is read whole to
+the Location's ceiling and no further: the first such step asking for more
+refuses the Stream in words, never having read it whole, and the receive
+cycle ends refused — the sender is not acknowledged and answers for its
+Stream still, its far end told the content is refused — audited as a
+refusal with the Location and why. One where no step holds the Message
+whole takes it at any size, a chunk at a time.
+
 **The sender is acknowledged after the whole receive cycle** (the owner: *On
 arrival each Stream is written to the node's Ledger and then when the Receive
 cycle is complete, Promote, Validate and what not then the sender is
@@ -1138,8 +1184,9 @@ caller held the turn as long as a read waits, for good where the Location
 sets no `timeout` (open problem 69).
 
 Refusals before Publication are audited receive failures. From Message
-creation on the Stream is kept; a Message failing Validation is kept and
-answered where the protocol can; no Journey exists (ADR-0013 clauses 1 to 3).
+creation on the Stream is kept; a Message failing Validation, or above the
+ceiling of a step that holds it whole, is kept and answered where the
+protocol can; no Journey exists (ADR-0013 clauses 1 to 3).
 
 **Where it is configured.** A Receive Port (section 6), a Receive
 Location's processing depth (section 7), and retention
@@ -1192,7 +1239,8 @@ parallel stream realizes it through its shape as far as the depth and the
 work need, and no further: Transfer realizes nothing, a huge file that only
 moves; Light reads the metadata alone, a huge Stream that has to be moved;
 Context realizes the content as far as Promote, Work or Demote reaches, a
-big Message to process.
+big Message to process. A step that realizes it whole does so only up to
+the node's ceiling (section 3, *Nothing above the ceiling is held whole*).
 
 ## 8. Preparation Steps
 
@@ -1867,9 +1915,16 @@ waits for its due time.
   the chunk lent and the piece written on, measured at a little over five
   chunks for a 64 MiB Message and counted as six (`budget::STREAM_CHUNKS`). A send with no room waits for one before the
   transport's I/O, its claim renewed, and its claim is asked again after
-  the wait; a Message larger than the whole budget waits until it is alone.
-  So sends that gather large Messages go one after another rather than
-  growing the node.
+  the wait; a Message larger than the whole budget and within the node's
+  ceiling waits until it is alone. So sends that gather large Messages go
+  one after another rather than growing the node. **Corrected 2026-12-02**
+  (section 3, *Nothing above the ceiling is held whole*): a transport that
+  gathers takes a Message only up to the node's ceiling, `[tuning]
+  whole_chunks`; above it the send fails in words as its outcome, never
+  tried again, nothing held for it, and the Journey waits Failed for an
+  operator's Retry or Dismiss (`NodeBudget::hold_send`). Until then a
+  Message above the whole budget was gathered whole, counted as the
+  budget.
 
 **Decided 2026-10-19** (the owner; `open-problems.md` problem 39, ADR-0024,
 amendment 2026-10-19): **a sent file not yet in place is its node's.** A
