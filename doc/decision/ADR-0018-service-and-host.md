@@ -3319,3 +3319,72 @@ declares `executing, storage` publishes both, though storage serves no
 stage, and one whose slice declares none publishes none, though it
 receives, routes and sends; a node sending only declares sending and
 publishes no Subscription).
+
+## Amendment, 2026-12-02: the technologies that could stream a send stream it
+
+The owner, 2026-12-02: *I thought we solved larger messages than available
+memory. Streams, read in chunks and storage*, and on the work: *Yes, go
+ahead*. The amendment of 2026-10-19 (*a node's budget beside each pool*)
+let a transport stream its send and charged it six chunks where it did, the
+whole Message where it gathered; open problem 38 recorded what remained, the
+technologies that could stream and gathered: the HTTP ones, because
+`net::http` wrote a request whole, its length counted from it; SMTP, to
+dot-stuff its `DATA` whole; Bluetooth, which wrote a Stream's UIH frames once
+it was gathered.
+
+**Decided.** Each streams its send through `transport::Outgoing` — the
+Message read from Xmip Storage a chunk at a time, its length known before
+its first byte — and says `Streamed` in its `Transport::sending`, with why.
+Where a protocol needs a digest or a CRC of the body before or after it, the
+technology reads the Stream twice from Xmip Storage, an `Outgoing` opening
+from its start, rather than hold it. A technology over HTTP that signs or
+encrypts the whole message keeps gathering where streaming it would mean a
+signature over a stream.
+
+- **HTTP frames a request by its body's length and writes the body as it is
+  read.** `net::http::Streamed` is a body's length and what writes it on,
+  held to that length; a request's head goes framed by it, and the body
+  after it, on HTTP/1.1 (`exchange_kept`) and in HTTP/2's `DATA` as the
+  windows allow (`http2::Client::send_from`), each piece released to the
+  connection as it is written. Bytes in memory are the same path. The http
+  technology's `endpoint::Connections::exchange_from` sends an
+  `endpoint::Body` over it — a `transport::Outgoing`, read from its start
+  by every attempt, so a kept connection that fails on reuse carries the
+  request again — and `exchange` is it over the bytes a request holds.
+- **Streaming now:** http; WebDAV; Azure Blob, Shared Key signing the
+  length and not the bytes (`azure::shared_key::Signer::sign_sized`);
+  Google Cloud Storage; S3, which reads its Message twice, once to hash it
+  for Signature Version 4 (`aws::sigv4::payload_hash`, over
+  `codec::digest::Sha256` as a writer) and once as it is sent
+  (`Signer::sign_hashed`); MSMQ, the SRMP envelope before the attachment and
+  the closing delimiter after it (`codec::mime::leading` and `closing`, the
+  one multipart writer); SMTP, its `DATA` stuffed a piece at a time
+  (`transport::stuffed::Stuffing`, a line straddling two pieces carried
+  across them), a Message that could not be read whole cutting its session
+  off before the terminator; and Bluetooth, each UIH frame carrying the next
+  N1 bytes as the Stream is read, one that could not be read whole leaving
+  its data link undisconnected. Eighteen technologies stream a send.
+- **Gathering still, each saying why:** AS2, AS4 and Peppol, whose message
+  is signed — AS2's encrypted too — whole; and the messaging services over
+  HTTP, Kinesis, SNS, SQS, Event Grid, Event Hubs, Service Bus and Pub/Sub,
+  whose body travels inside an envelope the service bounds.
+
+The byte budget follows `sending` as before: departure charges every send
+six chunks of reading (`budget::STREAM_CHUNKS`) and one whose transport
+gathers the whole Message besides (`departure.rs`, `budget::Budget::send`),
+unchanged; what changed is what eight technologies say.
+
+Proved by each technology's `tests/bounded.rs`, a program of one test, what
+the process allocated counted (`xcore::held`), the Message made as it is
+read (`transport::made`) and its far end in the process digesting what
+arrives as it comes (`http::fixture::drained`, `fixture::sent`); and by
+`net`'s tests of a body longer than any buffer, over HTTP/1.1 and over
+HTTP/2 past its frame size and window, and the capability's of a line
+straddling two pieces and a period opening one. Measured on pluto, each
+the most the test process held above what it held before, its far end
+included: 16 MiB posted by http, 25.8 KB; put by WebDAV, 26.5 KB; put by
+Azure Blob, 27.8 KB; uploaded to Google Cloud Storage, 27.3 KB; put by S3,
+read twice, 29.1 KB; MSMQ's four mebibytes at its ceiling, 28.5 KB; a
+little over 16 MiB of lines each opening with a period, relayed by SMTP,
+32.9 KB; and 16 MiB written by Bluetooth in 132,105 UIH frames, 0.9 KB —
+where each gathered the whole Message before.

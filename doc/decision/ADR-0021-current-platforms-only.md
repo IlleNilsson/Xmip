@@ -597,6 +597,70 @@ previews included, until Xmip's first release (amendment 2026-11-07); the
 raise, the check of PowerShell/DSC#1793 and the tests are the assistant's,
 at the coordinator's order.
 
+## Amendment, 2026-12-02: the crates the manifests held back
+
+CONTRIBUTING's rule, *While Xmip is designed, everything is the latest
+release*, applied to the crates on 2026-12-02. The workspace's lock moves to
+the latest compatible release of everything at a landing (ADR-0016,
+amendment 2026-12-02), and `cargo update --verbose` named eight it could not
+reach because a manifest asked for an older one. Each manifest now names
+the latest release, and the code follows each one's changelog:
+
+| Crate | From | To | What changed in the estate | Source |
+| --- | --- | --- | --- | --- |
+| rsa | 0.9.10 | 0.10.0 | `RsaPrivateKey` and `RsaPublicKey` are `PrivateKey` and `PublicKey`, the old names deprecated aliases a build denying warnings refuses; PKCS #1 v1.5 is the opt-in `pkcs1v15` feature and the `sha2` feature is gone, `rsa::sha2` always there; a key's integers are `BoxedUint`, so the ssh library reads an `ssh-rsa` key's integers each as wide as its own bytes, as rsa reads a DER key's, and the tests write `n_bytes` and `e_bytes`; `Oaep` is generic over its digest, `Oaep::<Sha1>::new()`; a random source is rand_core 0.10's `TryCryptoRng`, so MySQL's own source over `codec::random` is a `TryRng` that never fails, and its far end blinds the decryption with that source (`decrypt_blinded`) | RustCrypto/RSA, CHANGELOG 0.10.0 (2026-11-08) |
+| rand | 0.8.8 | 0.10.4 | the tests that make an RSA key: `rngs::OsRng` is `rngs::SysRng` | rust-random/rand, CHANGELOG 0.9.0 and 0.10.0 |
+| sha1 | 0.10.7 | 0.11.0 | nothing: the digest type MySQL's OAEP takes, on digest 0.11 as rsa 0.10 is | RustCrypto/hashes, sha1 CHANGELOG 0.11.0 (2026-03-27) |
+| rusqlite | 0.41.1 | 0.43.0 | nothing: SQLite 3.54.1 bundled; empty or comment-only SQL is refused, and every statement the three SQLite crates prepare is a constant | rusqlite releases 0.42.0 and 0.43.0 |
+| nix | 0.31.4 | 0.32.0 | nothing: `accept`, `accept4` and `vmsplice` changed, none called here | nix-rust/nix, CHANGELOG 0.32.0 |
+| windows-sys | 0.61.2 | 0.101.0 | nothing in code: the bindings regenerated on the previous metadata baseline; the nine crates calling Windows move together, so one version is still compiled | microsoft/windows-rs, release 101 (2026-11-30) |
+| rustls | =0.23.46 | =0.23.47 | the exact pin moves, below | rustls, release notes 0.23.47 (2026-12-02) |
+
+**Behavior that moved with rsa 0.10.** An RSA public key is taken from 1024
+to 8192 bits; 0.9 took any size up to 4096. That is the `ssh-rsa` key a
+client or a host presents (`xmip-core-library-ssh`, the ssh-key gate, SFTP)
+and the SAML identity provider's key: a key under 1024 bits is refused now,
+and one of 4097 to 8192 bits is taken.
+
+**Two stay below their latest, held by a third party.** rand 0.8 in
+`xmip-core-prepare-rpgp`: pgp 0.21.1, rpgp's newest release, takes rand
+^0.8.6 and draws its session keys from the generator the module hands it,
+so the module's rand is that version until pgp moves (its manifest says
+so). generic-array 0.14.7, which no manifest names: crypto-common 0.1.7
+pins `=0.14.7`, and that digest generation is still pgp's, so rsa 0.9,
+sha1 0.10 and their kin stay in the lock beside the new ones through pgp
+alone.
+
+**The TLS library's exact pin.** `xmip-core-library-tls` pins rustls
+exactly because the possession proof writes its binding into every 32-byte
+random rustls draws on an armed thread, which holds only while rustls draws
+in the order `possession::tests` pins; the pin moves only with those tests
+passing on the new version (ADR-0009, amendment 2026-11-02, which names
+0.23.45, the version then; ADR-0033's amendment of 2026-11-10 names 0.23.46,
+the version then). 0.23.47 makes a TLS 1.3 server check that early data's
+end closes its record, refuses a QUIC ticket's early data size of zero, and
+fails a TLS 1.2 write past its key's limit; its source changes no draw of
+a random and no resumption. The reason for an exact pin still holds; the
+version it names moves to 0.23.47, the library's README and source with it.
+
+Verified on pluto, Linux, on 2026-12-03 (`Start-XmipTest -Suite
+Core.Internal` over the nineteen modules and the root): the workspace
+linted with every feature, warnings denied, clean but for a crate name
+without backticks in a comment of mysql's, fixed and that module run again
+clean; 1,138 tests passed with the default features, the possession
+proof's six among them, TLS 1.3, 1.3 retried and 1.2 bound and proven on
+rustls 0.23.47; every crate built alone. On Windows, the runtime library
+built on the owner's computer with windows-sys 0.101 compiled in xmip-core,
+net, the runtime, secret and the Windows Event Log, and xmip-core, net,
+transform, the Windows Event Log, serial and ssh were checked and linted
+for `x86_64-pc-windows-msvc`, every feature and target, on pluto.
+secret-dpapi and the command line were not compiled for Windows: their
+builds compile aws-lc's C for the target, which only MSVC's tools do.
+
+**Provenance.** The rule is the owner's (amendment 2026-11-02;
+CONTRIBUTING); the raise, each changelog read and the checks are the
+assistant's, at the coordinator's order, 2026-12-02.
+
 ## Alternatives considered
 
 **Support the previous major of each platform.** The conventional choice, and

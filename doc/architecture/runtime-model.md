@@ -1824,6 +1824,17 @@ waits for its due time.
   technology declares which, with why (`transport::Sending`, no default).
   Until now departure read each Message whole before its transport sent
   it, since `Transport::send` took a byte slice.
+  *Widened 2026-12-02* (open problem 38; ADR-0018, amendment 2026-12-02):
+  http, WebDAV, Azure Blob, Google Cloud Storage, S3 and MSMQ stream too —
+  `net::http` frames a request by its body's length before the first byte
+  and writes the body as it is read, on HTTP/1.1 and in HTTP/2's `DATA` —
+  and so do SMTP, its `DATA` dot-stuffed a piece at a time, and Bluetooth,
+  its UIH frames written as the Stream is read. Where a protocol needs a
+  digest of the body before it, the Stream is read twice from Xmip Storage
+  rather than held: S3 hashes it for Signature Version 4, then sends it.
+  AS2, AS4 and Peppol, which sign or encrypt the whole message, and the
+  messaging services that carry a body inside an envelope they bound,
+  gather.
 - **A fan-out's departures read each chunk once.** The departures of one
   Stream in flight on a node — one for each Send Port a Message
   reaches, sent side by side — share one read of it: the first opens it

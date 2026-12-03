@@ -1421,7 +1421,8 @@ amendments 2026-10-19; ADR-0031's `[tuning]` list).
   `send_from` over bytes in memory, for a test or a tool. Every technology
   says whether it streams or gathers, and why (`Transport::sending`, no
   default). Ten stream: file, TCP, a Unix domain socket, a named pipe, MLLP,
-  WebSocket, FTP, SFTP, SMB and NFS. The rest gather, most because their
+  WebSocket, FTP, SFTP, SMB and NFS (eighteen since 2026-12-02, below).
+  The rest gather, most because their
   protocol needs the whole body first — a datagram, a frame, a record with
   its CRC, a signed or encrypted message, an INSERT's literal.
 - **A byte budget beside the Send pool's count.** A send holds what its
@@ -1482,14 +1483,71 @@ threads on a node of 16 places never had more than 16 arrivals taken and
 untold at once; 32 Streams of 4 MiB, 128 MiB whole, held 2.3 MB at most
 under a receive byte budget of 4.1 MB.
 
+Repaired for the technologies that could stream 2026-12-02 (the owner,
+2026-12-02: *Yes, go ahead*, and *I thought we solved larger messages than
+available memory. Streams, read in chunks and storage*; ADR-0018,
+amendment 2026-12-02; `runtime-model.md` section 10, widened). Until then
+the HTTP ones gathered, because the HTTP client (`net::http`) wrote a
+request whole, its length counted from it; SMTP, to dot-stuff its `DATA`
+whole; Bluetooth, which wrote a Stream's UIH frames once it was gathered.
+Each now streams its send through `transport::Outgoing` and says
+`Streamed` in its `sending`, so the byte budget charges it six chunks, not
+the Message (`departure.rs` reads `sending` for the charge, unchanged):
+
+- **`net::http` writes a body as it is read.** A request is framed by its
+  body's length before its first byte, and the body written on from what
+  it is read from (`net::http::Streamed`, held to its length): on HTTP/1.1
+  (`exchange_kept`) and in HTTP/2's `DATA` as the windows allow
+  (`http2::Client::send_from`), each piece released as it is written. A
+  body in memory is the same path over its bytes. The http technology's
+  `endpoint::Connections::exchange_from` sends an `endpoint::Body` — a
+  `transport::Outgoing`, read from its start by every attempt — over it,
+  and http, WebDAV, Azure Blob (Shared Key signs the length, not the
+  bytes: `Signer::sign_sized`), Google Cloud Storage, S3 and MSMQ (the
+  SRMP envelope before the attachment and the closing delimiter after it,
+  `codec::mime::leading` and `closing`) stream.
+- **S3 reads its Message twice.** Signature Version 4 signs the payload's
+  SHA-256 before the request goes: the Message is read from Xmip Storage
+  once to hash it (`aws::sigv4::payload_hash`, over `codec::digest::Sha256`
+  written as a sink) and once as it is sent (`Signer::sign_hashed`),
+  never held.
+- **SMTP stuffs as it reads.** `transport::stuffed::Stuffing` dot-stuffs a
+  piece at a time, a line straddling two pieces carried across them, and
+  `stuff` is the same writer over bytes in memory. A Message that could not
+  be read whole cuts its session off before the terminator, so the relay
+  keeps nothing of it and reads no `QUIT` as part of it.
+- **Bluetooth frames as it reads.** Each UIH frame carries the next N1
+  bytes as the Stream is read (`Outgoing::pieces`); a Stream that could not
+  be read whole leaves its data link undisconnected, and nothing is taken.
+
+Proved in each technology's `tests/bounded.rs`, a program of one test, what
+the process allocated counted (`xcore::held`), its Message made as it is
+read (`transport::made`) and its far end in the process digesting what
+arrives as it comes (`http::fixture::drained`): on pluto a 16 MiB Message
+held 25.8 KB to 32.9 KB at most through http, WebDAV, Azure Blob, Google
+Cloud Storage, S3 and SMTP, and 0.9 KB through Bluetooth, MSMQ's four
+mebibytes 28.5 KB (ADR-0018, amendment 2026-12-02). Still gathering, each saying why
+in its `sending`: AS2, AS4 and Peppol, whose message is signed — and AS2's
+encrypted — whole; and the messaging services over HTTP — Kinesis, SNS,
+SQS, Event Grid, Event Hubs, Service Bus and Pub/Sub — whose body travels
+inside an envelope the service bounds, at ten mebibytes at most
+(Pub/Sub's) and a mebibyte or less for the rest.
+
 What remains:
 
-- **Technologies that could stream gather.** The HTTP ones — http, WebDAV,
-  Azure Blob, Google Cloud Storage — because the HTTP client
-  (`net::http`) writes a request whole, its length counted from it; SMTP,
-  to dot-stuff its `DATA` whole; Bluetooth, which writes a Stream's UIH
-  frames once it is gathered. Each says so in its `sending`, and its byte
-  budget counts the whole Message.
+- **A message signed or encrypted whole is gathered.** AS2, AS4 and
+  Peppol hold the whole Message while they sign, encrypt and send it, and
+  the runtime's byte budget charges them all of it: streaming them is
+  S/MIME's and WS-Security's signature and encryption over a stream, which
+  Xmip does not compute (decided 2026-12-02: a technology that signs or
+  encrypts the whole message keeps gathering where streaming it would mean
+  writing a signature over a stream).
+- **Two gather before they refuse a Message over their ceiling.**
+  Pub/Sub (`google-pub-sub/src/lib.rs`, `send_from`) and Service Bus
+  (`azure-service-bus/src/lib.rs`, `send_from` and `send_under`) gather
+  the Message and only then hold it to the service's ceiling, where
+  Kinesis, SNS, SQS, Event Grid and Event Hubs refuse by its length before
+  it is read; found 2026-12-02, not built.
 - **Departures started apart read apart.** Four departures of a 64 MiB
   Message to far ends faster than Xmip Storage's read took 4,184 chunk
   reads for 1,045 chunks: a departure more than two chunks behind reads on
@@ -4181,6 +4239,17 @@ hand, every platform's crates of the new versions missing. Each landing's
 `cargo update` changes the lock again. Needed: a send whose lock changed
 fetching on the test computer before the suite starts, as it builds the
 runtime library there (`Install-XmipTestComputerLibrary`).
+
+## 265. A file sent to a test computer keeps a time older than the build there
+
+Found 2026-12-02 streaming the HTTP technologies' sends (problem 38): a
+file edited here while a run on pluto was building is sent with its own
+modification time, earlier than the end of that build, so cargo there takes
+the crate as unchanged and repeats the old build's verdict, clippy warnings
+already fixed among them, until the file is touched again. The same holds
+for files copied between clones. Needed: a send giving each file it changes
+the test computer's time of arrival, so a build there never trusts an older
+output.
 
 # Suggested order
 
