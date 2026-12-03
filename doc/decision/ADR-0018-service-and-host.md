@@ -3469,3 +3469,123 @@ reads a Stream whole; and a refused far end is told the content is
 refused, not that it is too large. Each is recorded in open problem 38.
 The key's name and default are the assistant's drafting, for the owner to
 overrule.
+
+## Amendment, 2026-12-03: a Location or Port says whether it takes large Messages
+
+**Provenance.** Open problem 256. The owner, 2026-12-02: *What if we would
+have a switch, like Allow Large Message. Such a switch would allow large
+messages*; *Put that change, with your recommendations in the work
+queue. Do not forget to update all related tools, operations, VS Code
+extension or what not*. The amendment of 2026-12-02 above held a Message
+to the node's ceiling only where a step must hold it whole; a Location
+with no such step took a Message of any size, in the same lane as every
+small one.
+
+**Amends the amendment of 2026-12-02, clauses 2 and 4.** A Message over
+the node's ceiling (`[tuning] whole_chunks`) is a *large Message*, and
+only a Location or Port that says so takes one. The switch is
+`allow_large_message`, off by default, on a Receive Location, a Receive
+Port and a Send Port (ADR-0031, amendment 2026-12-03); a Send Location
+takes its Send Port's.
+
+1. **Off, the default.** A Receive Location reads no more of a Message
+   than the node's ceiling and a byte, leaves the rest unread as every
+   gate before it leaves what it refuses, and refuses it in words before
+   its sender is told, whatever its steps: `a Message over the 49336320
+   bytes the Receive Location 'Orders in' takes: it takes no large
+   Messages (allow_large_message; [tuning] whole_chunks)`
+   (`budget::Ceiling::refused_by`, `outcome::Refused::Ceiling`), audited
+   as a refusal with the Location. Until 2026-12-03 a Location with no
+   step holding a Message whole took one of any size.
+2. **On.** A Receive Location takes large Messages where it and its
+   Receive Port both say so; a switched Location at an unswitched Port is
+   refused as the Application is read. The ceiling is lifted for it: the
+   Stream is kept a chunk at a time whatever its length. A step that must
+   hold a Message whole still holds it only to the node's ceiling, so a
+   message identifier reading its envelope whole refuses a large one, in
+   the words of clause 2 above. **Routing reads of a large Message only
+   what it carries beside its content**: a property whose route
+   technology holds the content whole to read it (`route::Source::
+   holds_whole`, the content technology's paths) is left unread, why
+   kept (`route::Gathering::promote_large`), so a Subscription naming one
+   declines it in those words.
+3. **Refused at start.** A Location or Port that takes large Messages
+   streams every step it configures: one whose Correlation keys on a
+   property read through a technology holding the content whole is
+   refused, as is a Send Port whose Send Location's transport gathers
+   each Message whole (`transport::Sending::Gathered`), each in its own
+   sentence (`startup::large`). A Location's compiled units and its
+   Contract are refused for every Location as the node starts, until
+   they run at a Location.
+4. **A lane of its own.** Every Message of a Location or Port that takes
+   large Messages, small ones too, takes the node's large lane: its
+   carries and its sends hold a byte budget of their own,
+   `[tuning] large_threads` times `large_chunks_per_thread` chunks
+   (defaults 4 and 16, `budget::LARGE_THREADS` and
+   `budget::LARGE_CHUNKS_PER_THREAD`), its arrivals counted against
+   `large_threads` carries, and its sends against `large_threads` places
+   in the Send pool, beside the small lane's (`budget::Lane`,
+   `NodeBudget::lane`, `send_step::admission`). A large Message streams,
+   so it holds a few chunks wherever it is, and never waits ahead of a
+   small one in the small lane. The lane is the Location's or Port's,
+   decided as the node starts (`ExecutionTree::lane`), never a Message's
+   by its size, so a Message is admitted before its length is known.
+5. **Routing by capability.** A Message over the ceiling matches only a
+   destination that takes large Messages: a Send Port with the switch, or
+   a Send Port Group of at least one Port, every Port with it; never a
+   Work Process. Every other match is declined in words, `70000000 bytes
+   is over the 49336320 bytes the Send Port 'Billing' takes: it takes no
+   large Messages (allow_large_message; [tuning] whole_chunks)`
+   (`sending::large_only`, `route::Routing::declining`), so a Message
+   nothing takes is a Dead Message saying why, never a send that fails
+   halfway. The rule is placed once, at the lowest layer that knows both
+   the Port and the Group (`configure::takes_large`), and arrival, a
+   Work Process's publication and a Replay route through it.
+6. **No latency switch.** Latency stays the Executing role's (clause 10a,
+   amendment 2026-10-01): a node doing all three on one computer takes
+   large Messages in their own lane.
+7. **Every surface says which endpoints take them.** A Location the node
+   started publishes `started at <address>; takes large Messages` as its
+   evidence, which the CLI, PowerShell, Desktop, Mobile and the web view
+   show as they show every record (`running::publication`), and the
+   design's route graph marks each Receive Location, Send Port and Group
+   that takes them (`RouteNode::large`, `xmip_cluster_views_v1`). The VS
+   Code designer says *takes large Messages* on such a node's box and
+   where a Subscription's destination is chosen, with the switch's
+   meaning as its tooltip, which the graph carries once
+   (`Routes::large_meaning`, read from the design keys). Every key a
+   designer offers or a file writes carries its meaning as its tooltip,
+   the switch and the large lane's two `[tuning]` keys among them, in the
+   VS Code designer and the Operation Desktop's and phone's Configure
+   page alike (`design::field::Field::meaning`, given by
+   `Views::offering` from the declarations its offer reads, and
+   `Xmip.Surface`'s `ArtifactField.Meaning` and `OfferedKey.Meaning`). No
+   PowerShell cmdlet designs a Location or a Port, so none takes the switch
+   as a parameter; the Wizard (ADR-0064, amendment 2026-11-07) is decided
+   and not built, and offers it once it is.
+
+Proved by `xmip-core-runtime`'s `budget`, `sending`, `startup`,
+`arrival`, `execution_tree`, `send_step::admission` and
+`running::publication` tests; `tests/ledger/large.rs`, a large Message
+taken at a switched Location and matched by a switched Send Port, and a
+Dead Message saying why where the Port takes none;
+`tests/ledger/held_whole.rs`, a Message a byte over refused at an
+unswitched Location before its sender is told and audited, one routed
+on its content at a switched Location a Dead Message saying why, and
+one a message identifier reads whole refused there; `bounded.rs` and
+`send_streamed.rs`, 64 MiB carried and fanned out in the large lane in
+bounded memory; and `xmip-core-test-system-test`'s timing program, the
+LowLatency pairs holding every budget with sixteen MiB loads beside them.
+The surfaces by `xmip-core-operate`'s `offered` and `routes` tests, the
+language server's `designer` and `language` tests, the switch and the
+large lane's tuning arriving offered, explained and marked through the
+ABI with no code of their own, `Xmip.Surface.Test`'s
+`ClusterConfigurationTest`, `Xmip.Operations.Test`'s `ConfigurePageTest`,
+`Xmip.Gui.Test`'s `LargeMessageEvidenceTest` and the PowerShell module's
+Pester file.
+
+The names of the switch and the keys, their defaults, the lane taken by
+every Message of a switched Location or Port, a large Message's content
+left unread for routing rather than its Location refused at start, the
+Dead Message's words, and the designer's mark and where it shows are the
+assistant's drafting, for the owner to overrule.

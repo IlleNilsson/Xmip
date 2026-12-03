@@ -2391,31 +2391,6 @@ disk's time is never Xmip's and never held to a bound (ADR-0018, amendment
 2026-11-09); whether this bound measures Xmip's share apart from the disk's,
 as the carried file's does, is open.
 
-## 87. No test a landing runs carries a Message through a loaded unit in a running node
-
-Found 2026-11-21, making a Work Process run in the System Tests (ADR-0066,
-amendment 2026-11-21). A unit generated from a design is opened through the
-C ABI and turned in the runtime's own test, and the Ledger's tests run a
-Work Process compiled in memory, but no test a landing runs starts a node,
-gives it a Receive Location, a Work Process whose unit is a library, and a
-Send Port, and sees a Message through all three. The System Tests do so in
-a served run (`Start-XmipTest -Suite Core.System`), which a landing
-does not run. The root's service tests start `xmip-service` but have no unit
-library to give it: a root example would be a second copy of a generated
-unit, and the runtime's `approval_unit` waits for a second Message of its
-Instance, which no Correlation keys. Which test it is, and where its unit
-comes from, is open.
-
-Built 2026-11-24 (the owner: "go through each item and sort it or ask me";
-ADR-0066, amendment 2026-11-24): the root builds the System Tests' unit from
-their one source as its example `order_approval_unit`, a wrapper and no
-second generated copy, and its service test `approved.rs` starts
-`xmip-service` with a file Receive Location, the Work Process *Order
-approval* and a file Send Port to the ERP, the module, the Work Process and
-its Subscriptions read from the System Tests' cluster file: a sales order
-dropped in passes the unit and reaches the ERP's folder whole, as every
-landing now sees.
-
 ## 89. A unit test of the System Tests wait twenty seconds for timeouts
 
 Found 2026-11-21, when it stopped a landing: the System Tests'
@@ -2453,74 +2428,6 @@ prompt is not answered. A block rule wins over the port rule that allows
 program to Windows. Removing them takes an elevated console; how the
 System Tests should stand with Windows Firewall on one computer, a rule of
 its own made once by the elevated install or none needed, is open.
-
-## 92. Two Storage nodes restarted one after the other end as standbys of each other
-
-Found 2026-11-21 on the Hyper-V environment, its two AlmaLinux Storage
-nodes upgraded by the deploy one after the other (rpm's upgrade restarts
-the node). DS1 restarted first and came back "a standby Storage node of the
-primary at DS2:7443, epoch 4, copying, not promoted until ready"; DS2
-restarted a minute later and came back "a standby Storage node of the
-primary at DS1:7443, epoch 5". Neither was primary, and every node's
-writes failed: "no Storage node answered". Stopping DS2, restarting DS1
-alone and then starting DS2 settled it, DS2 the primary at epoch 6. A
-rolling restart, the way every upgrade goes, must never leave a cluster
-without its primary; how the two decide while one of them restarts is not
-looked into, and whether the deploy should restart Storage nodes one at a
-time and wait for each to settle is a question for the cluster design
-(ADR-0056, amendment 2026-10-22).
-
-Looked into 2026-11-22: the Storage nodes' election ends a rolling restart
-with one primary in either order, whatever the first node is doing when the
-second restarts (persist's `standby/tests/rolling.rs`, passing before any
-change), and the two quoted states were never current together, one an old
-view as open problem 95 describes; the one gap the restart met in the
-election, two nodes promoted in one epoch as one turns ready while the
-other comes back, is closed (ADR-0056, amendment 2026-11-22). What held
-this cluster without a primary is outside the election and still open: a
-start whose two attempts are refused exiting with a status systemd does
-not restart (not yet confirmed on the environment), and the deploy
-restarting each node twice, the second time while it is copied whole. A
-primary's stop that lasted as long as the whole copy it handed on, a third,
-ends at once since open problem 94. Closing it waits on the owner's choice:
-a switchover on a stop in order, which reverses ADR-0056's amendment of
-2026-11-08, the deploy waiting for each Storage node to be ready before it
-restarts the next, or both.
-
-Proved 2026-11-22 on the Hyper-V environment: no Storage node's service
-exited with status 2 on 2026-11-21, every stop of either that day ending in
-order, so the start refused twice is not what held the cluster. The deploy's
-rolling restart of 2026-11-22 ended with one primary, never two and never
-none beyond a node's own restart, writes failing for 2.5 s and 5.2 s; but
-each primary restarted handed over to its standby and was copied whole on
-its return, and a standby of the new build could not finish a whole copy
-from a primary of the earlier build (open problem 106).
-
-Decided 2026-11-23 (the owner: "That has to be sorted, nothing can be
-left"): both. A ready standby takes over when its primary stops in order,
-and the deploy restarts the next Storage node only once the one before is
-ready.
-
-Built 2026-11-23 (ADR-0056, amendment 2026-11-23): a primary stopped in
-order hands every write on, names the first standby handed every one its
-successor (`Shipped::Stopped`), and its stop waits for that standby to keep
-the next epoch; the standby is promoted at once, the primary that handed
-over not asked, and the former primary keeps its positions, so it follows
-its successor on, never copied whole. One that vanishes is still waited
-for. A standby is following only once its primary has handed it a frame.
-`xmip-service --readiness --within <seconds>` says a node ready where it
-runs its slice and its Xmip Storage stands Fine, and both deploy
-technologies ask it after restarting a node that ran, before the next
-(Ansible's handlers, `xmip_ready_window`; Microsoft DSC's
-`Wait-NodeReadiness`, the node document's `ready`). Measured in the
-optimized build over 25 stops, the fastest of five: the standby serves
-0.49 ms after the stop begins on Windows and 0.20 ms on Linux, where the
-rolling restart of 2026-11-22 failed writes for 2.5 s and 5.2 s; a node
-writing all along waits 4.2 ms on Windows and 4.8 ms on Linux, most of it
-a new connection's handshake (open problems 119 and 120). Found and fixed
-on the way: a stop waited out a beat when it came between the shipping's
-two reads, and each write handed on was written and flushed alone. Found
-and recorded: 121 to 124.
 
 ## 93. A backlog behind a Receive Location's sequence drains through a Work Process one Message a pass
 
@@ -2637,26 +2544,6 @@ the sequence held for an operator, is the owner's to choose.
 Decided for now 2026-11-23 (the owner: "The queues can be dropped for now,
 we are developing"): before the first release a queue an earlier build
 wrote is dropped with its Storage, not read, so neither choice is built yet.
-
-## 104. Placement goes round a cluster's nodes in the order of their names, not the file's
-
-Found 2026-11-22, bringing the System Tests' cluster to the owner's node
-plan: configure reads `[nodes]` into a TOML table sorted by name, since the
-workspace's `toml` keeps no order. Renaming a node can therefore move a
-Receive Location or Send Port to another node, though placement says it
-follows the file's order and nothing reads a name (`configure::placed`,
-`configure::cluster::capabilities`).
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): `configure::cluster`
-reads the order of `[nodes]` from the document itself
-(`configure::document::keys`, through `toml_edit`), so `cluster::nodes`,
-`roles`, `capabilities`, the slices and the observers a slice lists follow
-the file, and `placed::placements` goes round the nodes in the file's order
-whatever order it is handed them in. The workspace's `toml` keeps no order
-still: `preserve_order` would differ by which crates a build holds. The
-test fixture keeps its places in the order of their names, which every test
-counts by. Held by configure's tests, which failed before the fix with the
-nodes in their names' order where the file wrote another.
 
 ## 105. A node started with `--console` panics after its stop once nobody reads its output
 
@@ -2864,13 +2751,6 @@ Found 2026-11-24 the same day: the VS Code designer offers `requires` on
 work and `capabilities` on a node, but a required word has no
 go-to-definition and no choices drawn from the words the nodes declare.
 
-## 131. A node's service configuration ignores a key it does not know
-
-Found 2026-11-24 the same day: `ServiceConfiguration` refuses no unknown
-key, so a `[service] online = true` left in a file from before Node
-capabilities is ignored in silence, where a key Xmip no longer reads should
-be refused in words naming it.
-
 ## 132. PowerShell lists a cluster's nodes in their names' order
 
 Found 2026-11-24 the same day: `Get-XmipClusterNodeRole` sorts the nodes
@@ -2886,198 +2766,6 @@ NETSDK1147, the `maui-tizen` workload not installed, so `Core.Internal`
 of `module/core/operation/gui` cannot pass on a Linux computer and the
 module's other projects go unverified there.
 
-## 134. Two Storage nodes can be primaries in one epoch after a stop in order
-
-Found 2026-11-24 by the review of the switchover, twice, by two reviewers
-apart; not yet proven by a test. A primary stopped in order waits for its
-successor's `Kept` only up to the silence bound (1 s) and stops whatever
-it heard (`standby/succession.rs`). With two Storage nodes the successor
-asks nobody, its former primary excused (`standby/finding.rs`). Where the
-successor keeps the next epoch later than that, the former primary can
-restart, win the tie and be promoted in that epoch first; the successor is
-then promoted in it too, neither steps down, and nodes write to both. A
-third frame closes it: the former primary acknowledges `Kept`, and the
-successor excuses it only once it has read that, asking as usual
-otherwise.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the stopping primary
-answers its successor's `Kept` with `Shipped::Acknowledged(epoch)`, and the
-successor excuses it from its question only once it read that; without it
-the successor asks it as every other Storage node listed. Held by persist's
-`standby/tests/handover.rs`, the successor's durable writes held past the
-silence while the former primary came back and was promoted in the epoch:
-before, *two primaries of epoch 2*; after, the successor follows the one
-back.
-
-## 135. Any node's certificate may follow a Storage primary and be named its successor
-
-Found 2026-11-24 by the same review: the Storage plane admits every read
-and write to a node's certificate whatever its roles
-(`server/admitted.rs`), `Follow` among them, and a stopping primary names
-as successor the place a follower says it holds (`standby/succession.rs`).
-A node of another role following names itself, every standby defers to
-it, and the cluster waits seconds for a primary as before the switchover;
-the same admission hands it whole copies. Needed: `follow` admitted only
-to a listed Storage node by its proven identity, its place worked out by
-the primary, and `place` gone from `Follow`.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): each Storage node keeps
-the leaf certificate every one listed presented as it asked it its
-standing, its host checked by the TLS client (`standby::proven`); the
-Storage plane admits `follow` to a Storage node's standing alone, a caller
-whose leaf is one of those, each listed asked again once where none
-matches; its place is that one's, worked out by the primary, and `place` is
-gone from `Follow`. Held by `handover.rs`: a certificate of the same
-authority and host that no Storage node listed presents is refused, *REFUSED
-… it is none of the Storage nodes listed, by the certificate it proved*,
-where before it was handed frames.
-
-## 136. A stop in order that did not drain still names a successor
-
-Found 2026-11-24 by the same review; not yet proven by a test: an
-operation lent longer than the Storage timeout (5 s) can write after
-`Stopped` is sent and be acknowledged to its node, while the former
-primary keeps no positions and is copied whole on its return, so that
-acknowledged write is lost. A primary hands over only where its stop
-drained and synced.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a stop whose bound an
-operation outlasted closes its databases to writes, each refused under its
-database's lock (`Copies::close`), and names no successor; one that drained
-and synced names it as before. Not naming one alone would not have saved
-the write: the former primary, keeping no positions, is copied whole on its
-return. Held by `handover.rs`: an operation lent past the bound writes
-after the stop and is refused, where before it was acknowledged and the
-successor named.
-
-## 137. `--readiness` takes a snapshot the previous process left for the running one's
-
-Found 2026-11-24 by the same review, three reviewers: the runtime's
-`readiness` reads the node's last publication with no start number and no
-age (`running/activation/readiness.rs`). After a kill, a crash or a forced
-stop the old snapshot still says Storage Fine, the deploy restarts the
-next Storage node at once, and the outage open problem 92 closed comes
-back.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a start is numbered as
-its process's first act, before any attempt can refuse it, and readiness
-and activation take a publication only where its records were observed at
-or after the start its node's start file keeps (`running::activation`,
-`published`). Held by the runtime's `tests/running/ready.rs`: a
-publication left before a later start numbered is not ready, *published
-before its start now*; before, it was.
-
-## 138. The Microsoft DSC deploy waits for a node before it installs its program
-
-Found 2026-11-24 by the same review: the Slice step restarts a running
-node and waits for its readiness (`NodeMachine.ps1`), and it runs before
-the Certificate, Key, Anchors and Package steps (`node.dsc.yaml`). A node
-on a build from before `--readiness` refuses the argument and the deploy
-stops before the step that would upgrade it; a node on the new build is
-restarted twice. Ansible on Windows never upgrades an installed node's
-package. One restart and one wait per node, after the last step that
-changes what it runs.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): Microsoft DSC's Slice
-and the certificate's, key's and anchors' File steps only place, leaving a
-running node `restart` in `deploy.pending` beside its configuration; the
-Package step's install leaves a node that ran `ready`; the Service step,
-last, restarts once a node left `restart` and waits once for one this
-deploy restarted, on the program the package installed. Ansible's restart
-handler skips a node its package's upgrade restarted, and on Windows a
-package whose own product code is not installed is installed over the one
-there, the MSI's `MajorUpgrade` taking the same version again. Held by
-`test/MsdscEnvironment.Test.ps1`.
-
-## 139. A stopping primary refuses every wait while its successor is still a standby
-
-Found 2026-11-24 by the same review: the primary refuses waits as its stop
-begins (`standby/succession.rs`), so every Send and Work Process step's
-watch rests its whole 1 s bound and writes fail through the drain, 150 to
-264 ms on Hyper-V (open problem 108). The successor can hold them on its
-`settled` signal from its `Kept` until it serves, the refusal naming it.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the stopping primary
-holds an operation until it handed over, then refuses it naming its
-successor, and refuses the waits on its queues then, not as its stop
-begins; the successor holds operations, and the standing a node asks on a
-kept connection, from its `Kept` until it serves; and a node whose every
-Storage node refused asks once more those that said they are standbys, so
-the order it asked them in never fails it. Held by `handover.rs`: a write
-asked while the primary drains is answered, where before *no Storage node
-answered*.
-
-## 140. `--readiness` asks again every 250 ms where it could be told
-
-Found 2026-11-24 by the same review: `xmip-service --readiness` sleeps
-between looks (`.src/service/ready.rs`), the node publishes every 250 ms,
-and an idle primary sends a new follower its first frame after a 100 ms
-beat: up to about 600 ms a restarted node, each look admitting and parsing
-the configuration again, where the amendment says "never a sleep". A beat
-at once to a new follower, a publication at once on a Storage standing
-change, and the wait following the node's board.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a primary hands a new
-follower a beat at once; a Storage node tells its node each change of what
-it is (`StorageNode::telling`), and `xmip-service` publishes at once
-(`Told::Storage`); `--readiness --within` reads the node's file, trust and
-place once, and its publication again as the operating system says the
-folder it publishes in changed (`running::activation::awaited`,
-`directory_watch`), not the node's board, which only a node with
-`[operate]` has. Held by `standby/tests/costs.rs`: a standby following an
-idle primary on is following, and its node told, within a second of a
-ten-second beat, where before it was handed nothing for the beat.
-
-## 141. A successor syncs every database again and writes three times before it serves
-
-Found 2026-11-24 by the same review: after it has synced, the successor
-syncs all three databases again and makes three durable writes one after
-another before serving. One sync and one durable write.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the successor syncs
-each database it wrote once and keeps its epoch in one durable write;
-following no longer syncs every database again as it ends, and promotion
-gives up the positions by writes not synced on their own, durable in order
-with its first sync as the primary. Held by `costs.rs`: one durable write
-between the stop and serving, where before four.
-
-## 142. A node keeps one connection to each standby, so a switchover costs others a handshake
-
-Found 2026-11-24 by the same review: every thread of a node but the one
-holding the kept connection opens a new one to the successor at a
-switchover, a full handshake each (open problem 119).
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a client keeps as many
-connections to each following standby as it held to the primary at once,
-those kept asked again and new ones opened on a thread of their own, never
-the wait's. TLS session resumption stays off (ADR-0033, amendment
-2026-11-10), so open problem 119 stays open. Held by `costs.rs`: three or
-more kept where four threads ask the primary, where before one.
-
-## 143. The switchover's figures are of in-memory Storage
-
-Found 2026-11-24 by the same review: the 0.49 ms and 0.20 ms were measured
-on in-memory engines and key store with two nodes and no load, leaving out
-every fsync, every key-encryption key read and a third node's handshake;
-the writer's 4.2 to 4.8 ms is the test's own retry pace, where the
-runtime's callers rest a second. A figure of a deployed node is needed
-before either is quoted.
-
-Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the root's timing
-program measures a deployed-like switchover (`.src/test/measured/
-switchover.rs`): three Storage nodes, RocksDB and SQLite on disk, the
-platform's key store, certificates kept across restarts, four threads of a
-node writing all along and one waiting, six stops in order. On Windows,
-before the change: the successor served 25.0 ms after the stop began
-(median 30.5 ms), the writers waited at most 28.1 ms (32.8 ms), and 733
-writes and 180 waits were refused across the six stops; after it, in two
-runs, 10.6 to 16.1 ms (14.3 to 19.1 ms), 13.3 to 18.7 ms (17.8 to 20.1 ms),
-and none refused. Persist's own program measures the hand-over in memory;
-its writer now asks again at once where refused and is never refused, so
-its wait is no retry pace: 0.70 to 1.02 ms, where 6.34 ms before. A
-technology depends on its parent, never the reverse, so the deployed-like
-figure is the root's, where every engine is linked.
-
 ## 144. A Storage handover leaves no record an operator can find
 
 Found 2026-11-24 by the same review: neither a hand-over nor a promotion
@@ -3085,88 +2773,6 @@ writes an audit record or raises an Event; one in-memory sentence, written
 over by the next, and the epoch are all that say it happened. Readiness and
 the switchover reach no ABI, CLI, PowerShell or GUI surface, and the
 Resilience Report is not built.
-
-## 145. A send to a test computer ignores `.gitignore`
-
-Found 2026-11-24 by the same review: the walk skips a few folder names and
-reads no `.gitignore` (`Send-XmipTestComputerEstate.ps1`,
-`Get-XmipSourceFile.ps1`), so what Git ignores, `.claude/` with its local
-settings among it today and `.env`, `*.db` or `logs/` where they appear, is
-sent and kept there. It sends what Git would hold: tracked files and
-untracked ones not ignored.
-
-Built 2026-11-24 (ADR-0028, amendment 2026-11-24): a send lists what Git
-would hold (`Get-XmipEstateSent`), every tracked file by one `git ls-files
---recurse-submodules` and every untracked one its repository's `git
-check-ignore` does not exclude, asked of the repositories side by side,
-and the workspace's own `Cargo.lock`, so the computer builds what this one
-resolved; here 413 files are no longer sent, 282 submodules' ignored
-`Cargo.lock`, the logs and build output, in 11 s where the walk alone took
-2 to 9 s. A receive takes
-away what is gone and the folders left empty before it unpacks, a failed
-one makes the next send whole, and the folder's lock refuses a second
-start and a send while a run holds the copy. `user` and `host` are refused
-unless names, ssh and scp read nothing after `--` as an option, the far
-lines lose their control characters, and the probe refuses a computer that
-is not Linux, naming what it lacks. `test/NativeLibrary.Test.ps1` reads the
-workspace's lock, where it read the submodules' ignored ones, which no
-longer travel. Held by `test/TestComputer.Test.ps1`, nine of whose tests
-failed on the code before.
-
-## 146. A failed run of the internal tests names only its part
-
-Found 2026-11-24 by the same review: `Core.Internal` records "Rust" or
-".NET" failed with 0 passed (`Test-XmipChangeTree.ps1`), never the crate
-or the test, and with `-ComputerName` the logs that say it stay on the
-other computer with no cmdlet to bring them back.
-
-Built 2026-11-24 (ADR-0028, amendment 2026-11-24): `Invoke-XmipTool` keeps
-what cargo or dotnet said and reads what failed in it
-(`Get-XmipToolFailure`): a crate that did not compile or warned, with the
-first error and its place, each test that failed, with what it panicked
-at, a file the formatter would change, a project's error and each failing
-test. The parts return each as `Xmip.PartFailure`, read back to the
-crate's folder; Core.Internal runs every step and part to its end and
-records one failure for each, its module, test and those words, so
-`Get-XmipTestResult -ComputerName` brings them back; the modules no failure
-names count as passed. The part's log stays on the computer that ran it.
-
-## 147. The internal tests run cargo once for each crate
-
-Found 2026-11-24 by the same review: `Test-XmipRustChange.ps1` runs test,
-clippy and test with every feature for each of 281 members, each call
-loading the whole workspace: some 560 to 840 calls, 5 to 14 minutes before
-any compiling (not measured). One call for each mode over the members
-named.
-
-Built 2026-11-24 (ADR-0028, amendment 2026-11-24): `Test-XmipRustChange`
-runs one cargo for each mode over the crates named, the landing's and
-Core.Internal's alike, then `cargo check --all-targets` of each crate alone,
-which keeps a crate that compiles only through another's features caught; a
-crate with a cargo configuration of its own is run in its folder. Measured
-on the Linux test computer, Core.Internal of the transports' 89 crates:
-before, 673 s on a cold build and 86 s warm; after, 549 s on the first
-build with the crates' features unified and 81 s warm, of which the 89
-checks alone take some 29 s (52 s without them). One cargo costs about
-0.3 s there, so the 5 to 14 minutes were not; the checks are the owner's
-to keep or drop.
-
-## 148. The System Tests' retired name is left in 81 tracked files of the submodules
-
-Found 2026-11-24 by the same review: the rename to the System Tests did
-not reach the transports' and operation's submodules, mostly their
-rustdoc and READMEs and once a metadata value of a test's Message source
-that still names the rig by its retired name. The terminology test reads
-only the root's `doc/`.
-
-Built 2026-11-24 (ADR-0028, amendment 2026-11-24): the prose of 79 files in
-the capability and operation submodules says the System Tests, or the
-Systems Tests where it spoke of machines of their own, and the fixtures the
-rig's own words: the EDI interchanges `SYSTEM-TEST`, the archive metadata
-and an MSSQL login's application `system-test`, their assertions with
-them. `test/Terminology.Test.ps1` reads every file the estate and its
-submodules track (`git grep --recurse-submodules`), ADR-0028's ruling and
-MAUI's own package name excepted.
 
 ## 150. A node opens no Promote unit a module library holds
 
@@ -3197,19 +2803,6 @@ Found 2026-11-24 the same day: they reach another machine's node through
 `xmip_operate.h`'s remote operator, so a machine with no installation
 needs Xmip's native library, where ADR-0075 says code on another machine
 reaches Xmip only over the operator API on HTTP/2 with no native library.
-
-## 154. The template's `Xmip.Module` version is written by hand apart from the package's
-
-Found 2026-11-24 the same day: the template names `Xmip.Module` 0.1.0 in
-another repository than `Xmip.Module.csproj`, and nothing holds the two
-equal.
-
-Built 2026-11-24: `Xmip.Templates` moved beside `Xmip.Module` in
-xmip-core-abi (`dotnet/Xmip.Templates`), both packages taking one version,
-`XmipPackageVersion` in `dotnet/Directory.Build.props`, and the template's
-module naming `Xmip.Module` at `XMIP_MODULE_VERSION`, which the pack writes
-as that version; `test/DeveloperPackage.Test.ps1` holds it (ADR-0075; the
-owner, 2026-11-24: *Ok*).
 
 ## 155. A Rust provider's module still compiles AGPL code into itself
 
@@ -3424,12 +3017,6 @@ Found 2026-11-25 with 191: a Work Process design keeps an Instance's values
 in BPMN data objects, which the process and bpmn crates read and test, but
 no test opens such a design in the VS Code designer. Needed: that test.
 
-## 204. Operate's remote build test needs a build made by hand first
-
-Found 2026-11-25 with 192: `RemoteBuildTest` needs operate's remote native
-library built first, `cargo build --lib -p xmip-core-operate
---no-default-features --features remote`, which no test run makes. Needed:
-the run builds it, or the test says in words that it is absent.
 ## 205. A writer's first audit record still reads the file back to its chain
 
 Found 2026-11-25 resolving 180: a writer's first record in a process finds
@@ -3489,18 +3076,6 @@ present the bearer token the Location's secret holds, and a token Google
 issues lives an hour at most, so an operator sets it again before then.
 Needed: a service account's key exchanged for a token as the Location
 connects (a signed JWT, RFC 7523).
-
-## 214. A serial test fails under load
-
-Found 2026-11-26 giving serial its declaration:
-`two_receives_waiting_on_one_port_each_read_a_frame` failed once at "then
-the other" while the machine built other crates, and passed five reruns.
-The code under it did not change. Under the millisecond rule a late frame
-is a defect to find, not a wait to lengthen. Needed: what holds the second
-receive past its frame.
-
-It failed once more on 2026-11-28, in the full `cargo test --workspace` run of
-the merged round, and passed alone and with its crate (25 of 25).
 
 ## 215. A test computer's copy fails the Offline test until fetched
 
@@ -3572,6 +3147,13 @@ each with git's *fatal: unknown field name: ahead-behind:HEAD*.
 computer has not, and which an administrator installs. Needed: a git at the
 floor on a macOS test computer, for its account alone, or the probe refusing
 a git below it.
+
+2026-12-03: XMIP-MAC01 has git 2.56.1 for its account, built from
+kernel.org's release under `~/.local` and first on its `PATH`, its digest
+checked against kernel.org's list, with no administrator (the device-local
+`install-user-git.sh` beside its other scripts). Left: `prerequisite.toml`
+still installs git on macOS through Homebrew alone, and the probe does not
+refuse a git below the floor.
 
 ## 221. The deployment's tests fail on macOS before what they test
 
@@ -4153,7 +3735,7 @@ Port's:
   sender is acknowledged (problems 38 and 50).
 - **On**: the Location or Port is refused at start unless every step it
   configures streams, its transport, Preparation Steps, Contract and paths,
-  as `runtime-model.md` section 15 already asks of an outgoing Contract;
+  as `runtime-model.md` section 10 already asks of an outgoing Contract;
   Transfer and Light depth (section 7) fit as they are, Context only with
   streaming steps.
 - **A lane of its own**: large Messages take a byte budget and a pool of
@@ -4172,6 +3754,57 @@ Port's:
   web view, the VS Code extension's designer and Wizard, the operator views
   showing which endpoints take large Messages; the System Tests: a large
   Message through a switched Location, a start refused, a Dead Message.
+
+Built 2026-12-03, its Rust (ADR-0018 and ADR-0031, amendments
+2026-12-03). The switch is configure's (`port.rs`, `binding.rs`;
+`configure::takes_large`, the one rule every reader asks): a Receive
+Location takes large Messages where it and its Port both say so, a Location
+switched at a Port that is not being the Application's problem; a Group
+where every Port it holds does; a Work Process never. Off, a Location reads
+no more than its ceiling and a byte and refuses in words before its sender
+is told (`Ceiling::refused_by`). On, the ceiling is lifted: a large Message
+is promoted without reading its content (`route::Gathering::promote_large`),
+a path into it left unread and saying why, so a Subscription filtering on
+it declines in those words; a step that still holds one whole, a message
+identifier reading its envelope, refuses it in the ceiling's words; and a
+node refuses to start a Location, Port, Group or Send Location that takes
+large Messages where a Correlation it names keys on content, or a Send
+Location under a switched Port whose transport gathers
+(`startup::large`). Depth asks nothing more: the runtime holds it and no gate reads by it yet, and a
+Location naming a Contract is refused at start whatever its switch. Every
+Message of a switched Location or Port takes the node's large lane
+(`budget::Lane`; `[tuning] large_threads` and `large_chunks_per_thread`).
+A large Message matches only a destination that takes it
+(`sending::large_only`), at arrival, a Work Process's publication and a
+Replay. The C ABI's route graph says `large` for each node
+(`xmip_cluster_views_v1`), the design keys offer and explain the switch to
+the language server and the designer, and health evidence says a Location
+"takes large Messages", shown by the command line as it is. The timing
+program holds LowLatency within budget beside a HeavyLoad of 16 MiB loads.
+Departed from the decision, for the owner: a switched Location is not
+refused at start for routing that reads content — every switched Location
+of a node whose routing reads content anywhere, the Reference Environment's
+EDI routing among them, would be — and a large Message declines that
+routing instead, a Dead Message where nothing else matches. Left: problems
+266 to 269.
+
+Its surfaces built 2026-12-03. Every key a designer offers or a file
+writes carries its meaning as its tooltip, from the declaration its offer
+reads (`operate::design::field::Field::meaning`; `Xmip.Surface`'s
+`ArtifactField.Meaning` and `OfferedKey.Meaning`): the switch, offered
+where a Receive Port, Receive Location or Send Port does not write it, and
+the large lane's `large_threads` and `large_chunks_per_thread`, in the VS
+Code designer and the Operation Desktop's and phone's Configure page. The
+designer's route graph says *takes large Messages* on a node that takes
+them, with a heavier edge, and on a destination where a Subscription's is
+chosen, the switch's meaning its tooltip (`Routes::large_meaning`). The
+web, the Desktop and the phone show a Location's evidence as the node
+published it, as the CLI and `Get-XmipHealth` do; each is proved by a test.
+Not built, each for the owner: no PowerShell cmdlet designs a Location or
+a Port, so none takes the switch as a parameter; the Wizard is decided and
+not built (ADR-0064, amendment 2026-11-07); no surface but VS Code
+draws an Application's routes; and the live topology says it in the
+evidence's words alone, with no mark of its own a view can draw.
 
 ## 257. A standby is said ready only at the frame after its last write
 
@@ -4279,13 +3912,134 @@ runtime library there (`Install-XmipTestComputerLibrary`).
 ## 265. A file sent to a test computer keeps a time older than the build there
 
 Found 2026-12-02 streaming the HTTP technologies' sends (problem 38): a
-file edited here while a run on pluto was building is sent with its own
-modification time, earlier than the end of that build, so cargo there takes
-the crate as unchanged and repeats the old build's verdict, clippy warnings
-already fixed among them, until the file is touched again. The same holds
-for files copied between clones. Needed: a send giving each file it changes
+file edited here while a run on a test computer was building is sent with
+its own modification time, earlier than the end of that build, so cargo
+there takes the crate as unchanged and repeats the old build's verdict,
+clippy warnings already fixed among them, until the file is touched again.
+The same holds for files copied between clones. Found again 2026-12-03
+building problem 256: a file touched on the test computer is given its old
+time back by the next send, so only a touch where it is edited mends it;
+the workspace's tests saw the change while each crate checked alone
+(`cargo check -p`) kept an output from before it, and failed.
+Needed: a send giving each file it changes
 the test computer's time of arrival, so a build there never trusts an older
 output.
+
+## 266. The System Tests' rolling run carries no large Message
+
+Found 2026-12-03 building problem 256: what the switch does is proved by the
+runtime's own tests — a large Message through a switched Location
+(`tests/ledger/large.rs`, `bounded.rs`), a start refused
+(`startup::large`), a Dead Message saying why (`large.rs`) — and
+LowLatency beside large traffic by the System Tests' timing program, but
+no scenario of the
+Reference Environment's rolling run sends a Message over a node's ceiling
+through a Location that takes large Messages, starts a node whose switched
+Location keys on content, or reads back the Dead Message a large one
+becomes. The rig's route model decides what a Message reaches from its
+content, read whole, which a large Message never is. Needed: the three as
+rolling-run flows, the route model told which destinations take large
+Messages and reading a large Message's routing as the node does.
+
+## 267. A Receive Location's transport does not say whether it takes a Message whole
+
+Found 2026-12-03 building problem 256: a send says whether its transport
+gathers a Message (`transport::Sending::gathered`), and a node refuses to
+start a Send Location that does under a Port that takes large Messages; a
+receive says nothing of the kind. A technology that takes a message or frame
+whole by its protocol — a datagram, a queue's message, a request read before
+it is handed over — at a Location that takes large Messages is found only by
+the memory it holds. Needed: a receive-side declaration beside `gathered`,
+and the start refusal reading it.
+
+## 268. A message identifier does not say whether it reads a Message whole
+
+Found 2026-12-03 building problem 256: a message identifier that reads a
+Message's envelope through its whole Stream, as an interchange's does, at a
+Location that takes large Messages refuses each large Message in the
+ceiling's words as it arrives, and is not refused as the node starts, since
+no identifier says what it reads. Needed: an identifier's declaration of
+whether it reads a Message whole, and the start refusal reading it, as a
+route technology's `Source::holds_whole` is read for a Correlation's keys.
+
+## 269. A Replay of a large Message declines in other words than its arrival
+
+Found 2026-12-03 building problem 256: a large Message's promoted set says
+why each path into its content was left unread, and a Subscription filtering
+on one declines in those words; the Dead Message Queue keeps the promoted
+values alone, so a Replay of it declines the same Subscription as "nothing
+promoted", the reason lost. It is a Dead Message still. Needed: the
+unread reasons kept with the Dead Message and read back by a Replay.
+
+## 270. Xmip has no manual for the people who run it
+
+Found 2026-12-03, the owner asking what a large Message is: *Get that
+noted, we have to make a manual at one point.* The estate explains itself
+to those who build it (`terminology.md`, the architecture, the ADRs, each
+module's README) and to a cmdlet's caller through its help, but no one
+document tells an operator or an Application's designer what Xmip does and
+how to use it. What a manual must cover, as found:
+
+- What a large Message is and when to switch `allow_large_message`: a
+  Message over the node's ceiling (`[tuning] whole_chunks`) is refused at
+  the Receive Location unless the Location and its Receive Port both say
+  they take large Messages; one taken streams a chunk at a time in the
+  node's large lane (`large_threads`, `large_chunks_per_thread`), is routed
+  on what it carries beside its content, and becomes a Dead Message saying
+  why where no Send Port, Send Port Group or Work Process takes it
+  (`terminology.md`; ADR-0018, amendment 2026-12-03).
+
+Needed: the manual's form and audience settled with the owner, then a
+manual; until then each term an operator meets is added to the list above.
+
+## 271. A test computer without TypeScript's compiler passes the VS Code extension uncompiled
+
+Found 2026-12-03 verifying problem 256's surfaces: Core.Internal of
+`module/core/operation/gui/vscode` on pluto said *SKIPPED: extension not
+compiled: TypeScript's native compiler is absent* and passed the module, so
+no run there had ever compiled the extension's shell or webview; a change to
+either reached a landing checked by nothing. The compiler is an optional
+developer tool (`prerequisite.toml`, `[archive.typescript]`), kept per
+folder under `.local-work/tool`, and was fetched into pluto's `w/st` and
+`w/xmiptest` by hand that day. Needed: a run on a test computer fetching the
+archive as it fetches the RocksDB library, and a module whose part cannot be
+checked failing its run rather than passing it.
+
+## 272. A quick landing checks the modules it changes and not those that use them
+
+Found 2026-12-03 by the first full Core.Internal after e03837fe: 1269b455
+made the HTTP technologies take a request's body as `endpoint::Body`, read
+a piece at a time, and checked the modules it changed;
+`archive/azure-blob`, whose tests put bytes through the Azure Blob
+technology's client, was not among them and no longer compiled, landed so.
+Fixed the same day (its tests store through `Client::put_new`, which takes
+bytes). Needed: a quick landing's check naming, beside each changed module,
+every module that depends on one, as `architecture.toml` lists them.
+
+## 273. RoundTrip on the Mac's one node faults every leaf on a contract
+
+Found 2026-11-27 running one node with all roles on XMIP-MAC01 by hand,
+recorded 2026-12-03: after one round every RoundTrip leaf was done with a
+contract fault there, where the same scenarios pass on Linux and Windows. Not
+investigated. The Mac has not run a check since that day: 1269b455,
+e03837fe and this round landed verified on pluto alone. Needed: the fault's
+cause found, and a check on the Mac in a landing's round.
+
+## 274. Where Xmip lives at GA, its issues as issues and its changes as pull requests
+
+Discussed 2026-12-03, nothing agreed. The owner: *When Xmip goes GA,
+Released, where should it be? Issues should be handled as Issues, PR as
+PR's*; and *We do not have any Issues or PR's yet*. Recommended: GitHub,
+under an organization of Xmip's own rather than a person's account, a pull
+request landing only when the test computers (pluto, the Mac, a Windows
+computer) pass it as self-hosted runners, private vulnerability reporting
+and security advisories for the Cyber Resilience Act's reporting, live for
+manufacturers since 2026-09-11. Weighed: Codeberg (EU, its hosted CI limited),
+GitLab, a self-hosted Forgejo. Open: the estate is some 300 nested
+repositories, so one change is a pull request in each and its parents' pins,
+unless `Publish-XmipChange` opens and merges the chain or the estate becomes
+one repository; and one tracker for the product, on the root, with this file
+moved into it.
 
 # Suggested order
 
@@ -5835,3 +5589,471 @@ it says, and a name cargo refuses passes. Needed: every value written
 through the TOML codec's quoting and Rust's debug quoting, a name cargo
 refuses refused in words before anything is written, and a test that
 generates from such names.
+
+## 87. No test a landing runs carries a Message through a loaded unit in a running node — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* built by d6c74fbb (*open problem 87 is built*): `.src/test/service/approved.rs` and the root's `order_approval_unit` carry a Message through a loaded unit in a running node.
+
+Found 2026-11-21, making a Work Process run in the System Tests (ADR-0066,
+amendment 2026-11-21). A unit generated from a design is opened through the
+C ABI and turned in the runtime's own test, and the Ledger's tests run a
+Work Process compiled in memory, but no test a landing runs starts a node,
+gives it a Receive Location, a Work Process whose unit is a library, and a
+Send Port, and sees a Message through all three. The System Tests do so in
+a served run (`Start-XmipTest -Suite Core.System`), which a landing
+does not run. The root's service tests start `xmip-service` but have no unit
+library to give it: a root example would be a second copy of a generated
+unit, and the runtime's `approval_unit` waits for a second Message of its
+Instance, which no Correlation keys. Which test it is, and where its unit
+comes from, is open.
+
+Built 2026-11-24 (the owner: "go through each item and sort it or ask me";
+ADR-0066, amendment 2026-11-24): the root builds the System Tests' unit from
+their one source as its example `order_approval_unit`, a wrapper and no
+second generated copy, and its service test `approved.rs` starts
+`xmip-service` with a file Receive Location, the Work Process *Order
+approval* and a file Send Port to the ERP, the module, the Work Process and
+its Subscriptions read from the System Tests' cluster file: a sales order
+dropped in passes the unit and reaches the ERP's folder whole, as every
+landing now sees.
+
+## 92. Two Storage nodes restarted one after the other end as standbys of each other — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* the owner's *both*, built (ADR-0056, amendment 2026-11-23): a stop in order names its successor (persist `standby/follow.rs`, `Shipped::Stopped`), and both deploys wait for readiness (`NodeService.ps1`, `Wait-NodeReadiness`; Ansible's `xmip_ready_window`); the double restart went with 138.
+
+Found 2026-11-21 on the Hyper-V environment, its two AlmaLinux Storage
+nodes upgraded by the deploy one after the other (rpm's upgrade restarts
+the node). DS1 restarted first and came back "a standby Storage node of the
+primary at DS2:7443, epoch 4, copying, not promoted until ready"; DS2
+restarted a minute later and came back "a standby Storage node of the
+primary at DS1:7443, epoch 5". Neither was primary, and every node's
+writes failed: "no Storage node answered". Stopping DS2, restarting DS1
+alone and then starting DS2 settled it, DS2 the primary at epoch 6. A
+rolling restart, the way every upgrade goes, must never leave a cluster
+without its primary; how the two decide while one of them restarts is not
+looked into, and whether the deploy should restart Storage nodes one at a
+time and wait for each to settle is a question for the cluster design
+(ADR-0056, amendment 2026-10-22).
+
+Looked into 2026-11-22: the Storage nodes' election ends a rolling restart
+with one primary in either order, whatever the first node is doing when the
+second restarts (persist's `standby/tests/rolling.rs`, passing before any
+change), and the two quoted states were never current together, one an old
+view as open problem 95 describes; the one gap the restart met in the
+election, two nodes promoted in one epoch as one turns ready while the
+other comes back, is closed (ADR-0056, amendment 2026-11-22). What held
+this cluster without a primary is outside the election and still open: a
+start whose two attempts are refused exiting with a status systemd does
+not restart (not yet confirmed on the environment), and the deploy
+restarting each node twice, the second time while it is copied whole. A
+primary's stop that lasted as long as the whole copy it handed on, a third,
+ends at once since open problem 94. Closing it waits on the owner's choice:
+a switchover on a stop in order, which reverses ADR-0056's amendment of
+2026-11-08, the deploy waiting for each Storage node to be ready before it
+restarts the next, or both.
+
+Proved 2026-11-22 on the Hyper-V environment: no Storage node's service
+exited with status 2 on 2026-11-21, every stop of either that day ending in
+order, so the start refused twice is not what held the cluster. The deploy's
+rolling restart of 2026-11-22 ended with one primary, never two and never
+none beyond a node's own restart, writes failing for 2.5 s and 5.2 s; but
+each primary restarted handed over to its standby and was copied whole on
+its return, and a standby of the new build could not finish a whole copy
+from a primary of the earlier build (open problem 106).
+
+Decided 2026-11-23 (the owner: "That has to be sorted, nothing can be
+left"): both. A ready standby takes over when its primary stops in order,
+and the deploy restarts the next Storage node only once the one before is
+ready.
+
+Built 2026-11-23 (ADR-0056, amendment 2026-11-23): a primary stopped in
+order hands every write on, names the first standby handed every one its
+successor (`Shipped::Stopped`), and its stop waits for that standby to keep
+the next epoch; the standby is promoted at once, the primary that handed
+over not asked, and the former primary keeps its positions, so it follows
+its successor on, never copied whole. One that vanishes is still waited
+for. A standby is following only once its primary has handed it a frame.
+`xmip-service --readiness --within <seconds>` says a node ready where it
+runs its slice and its Xmip Storage stands Fine, and both deploy
+technologies ask it after restarting a node that ran, before the next
+(Ansible's handlers, `xmip_ready_window`; Microsoft DSC's
+`Wait-NodeReadiness`, the node document's `ready`). Measured in the
+optimized build over 25 stops, the fastest of five: the standby serves
+0.49 ms after the stop begins on Windows and 0.20 ms on Linux, where the
+rolling restart of 2026-11-22 failed writes for 2.5 s and 5.2 s; a node
+writing all along waits 4.2 ms on Windows and 4.8 ms on Linux, most of it
+a new connection's handshake (open problems 119 and 120). Found and fixed
+on the way: a stop waited out a beat when it came between the shipping's
+two reads, and each write handed on was written and flushed alone. Found
+and recorded: 121 to 124.
+
+## 104. Placement goes round a cluster's nodes in the order of their names, not the file's — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `configure` reads `[nodes]` in the file's order through `document::keys` (`src/cluster.rs`, its test there), and `placed.rs` places in that order (ADR-0056, amendment 2026-11-24).
+
+Found 2026-11-22, bringing the System Tests' cluster to the owner's node
+plan: configure reads `[nodes]` into a TOML table sorted by name, since the
+workspace's `toml` keeps no order. Renaming a node can therefore move a
+Receive Location or Send Port to another node, though placement says it
+follows the file's order and nothing reads a name (`configure::placed`,
+`configure::cluster::capabilities`).
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): `configure::cluster`
+reads the order of `[nodes]` from the document itself
+(`configure::document::keys`, through `toml_edit`), so `cluster::nodes`,
+`roles`, `capabilities`, the slices and the observers a slice lists follow
+the file, and `placed::placements` goes round the nodes in the file's order
+whatever order it is handed them in. The workspace's `toml` keeps no order
+still: `preserve_order` would differ by which crates a build holds. The
+test fixture keeps its places in the order of their names, which every test
+counts by. Held by configure's tests, which failed before the fix with the
+nodes in their names' order where the file wrote another.
+
+## 131. A node's service configuration ignores a key it does not know — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `configure`'s `src/service.rs` refuses a key it does not know, by name (`deny_unknown_fields`, its test there; configure bf85726, 2026-11-28).
+
+Found 2026-11-24 the same day: `ServiceConfiguration` refuses no unknown
+key, so a `[service] online = true` left in a file from before Node
+capabilities is ignored in silence, where a key Xmip no longer reads should
+be refused in words naming it.
+
+## 134. Two Storage nodes can be primaries in one epoch after a stop in order — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a stopping primary steps down only on its successor's acknowledgement (persist `standby/shipped.rs`, `Acknowledged`; test `standby/tests/handover.rs`), 4fe87824 (ADR-0056, amendment 2026-11-24).
+
+Found 2026-11-24 by the review of the switchover, twice, by two reviewers
+apart; not yet proven by a test. A primary stopped in order waits for its
+successor's `Kept` only up to the silence bound (1 s) and stops whatever
+it heard (`standby/succession.rs`). With two Storage nodes the successor
+asks nobody, its former primary excused (`standby/finding.rs`). Where the
+successor keeps the next epoch later than that, the former primary can
+restart, win the tie and be promoted in that epoch first; the successor is
+then promoted in it too, neither steps down, and nodes write to both. A
+third frame closes it: the former primary acknowledges `Kept`, and the
+successor excuses it only once it has read that, asking as usual
+otherwise.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the stopping primary
+answers its successor's `Kept` with `Shipped::Acknowledged(epoch)`, and the
+successor excuses it from its question only once it read that; without it
+the successor asks it as every other Storage node listed. Held by persist's
+`standby/tests/handover.rs`, the successor's durable writes held past the
+silence while the former primary came back and was promoted in the epoch:
+before, *two primaries of epoch 2*; after, the successor follows the one
+back.
+
+## 135. Any node's certificate may follow a Storage primary and be named its successor — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* only a proven Storage node follows a primary and is named its successor (persist `standby/proven.rs`, `server/admitted.rs`; test `standby/tests/handover.rs`), in the same landing.
+
+Found 2026-11-24 by the same review: the Storage plane admits every read
+and write to a node's certificate whatever its roles
+(`server/admitted.rs`), `Follow` among them, and a stopping primary names
+as successor the place a follower says it holds (`standby/succession.rs`).
+A node of another role following names itself, every standby defers to
+it, and the cluster waits seconds for a primary as before the switchover;
+the same admission hands it whole copies. Needed: `follow` admitted only
+to a listed Storage node by its proven identity, its place worked out by
+the primary, and `place` gone from `Follow`.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): each Storage node keeps
+the leaf certificate every one listed presented as it asked it its
+standing, its host checked by the TLS client (`standby::proven`); the
+Storage plane admits `follow` to a Storage node's standing alone, a caller
+whose leaf is one of those, each listed asked again once where none
+matches; its place is that one's, worked out by the primary, and `place` is
+gone from `Follow`. Held by `handover.rs`: a certificate of the same
+authority and host that no Storage node listed presents is refused, *REFUSED
+… it is none of the Storage nodes listed, by the certificate it proved*,
+where before it was handed frames.
+
+## 136. A stop in order that did not drain still names a successor — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a stop in order that did not drain closes its copies and names no successor (persist `standby/copies.rs`, `succession.rs`; test `standby/tests/handover.rs`), in the same landing.
+
+Found 2026-11-24 by the same review; not yet proven by a test: an
+operation lent longer than the Storage timeout (5 s) can write after
+`Stopped` is sent and be acknowledged to its node, while the former
+primary keeps no positions and is copied whole on its return, so that
+acknowledged write is lost. A primary hands over only where its stop
+drained and synced.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a stop whose bound an
+operation outlasted closes its databases to writes, each refused under its
+database's lock (`Copies::close`), and names no successor; one that drained
+and synced names it as before. Not naming one alone would not have saved
+the write: the former primary, keeping no positions, is copied whole on its
+return. Held by `handover.rs`: an operation lent past the bound writes
+after the stop and is refused, where before it was acknowledged and the
+successor named.
+
+## 137. `--readiness` takes a snapshot the previous process left for the running one's — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `--readiness` reads the publication of the node that runs (runtime `src/running/activation/published.rs`; test `tests/running/ready.rs`).
+
+Found 2026-11-24 by the same review, three reviewers: the runtime's
+`readiness` reads the node's last publication with no start number and no
+age (`running/activation/readiness.rs`). After a kill, a crash or a forced
+stop the old snapshot still says Storage Fine, the deploy restarts the
+next Storage node at once, and the outage open problem 92 closed comes
+back.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a start is numbered as
+its process's first act, before any attempt can refuse it, and readiness
+and activation take a publication only where its records were observed at
+or after the start its node's start file keeps (`running::activation`,
+`published`). Held by the runtime's `tests/running/ready.rs`: a
+publication left before a later start numbered is not ready, *published
+before its start now*; before, it was.
+
+## 138. The Microsoft DSC deploy waits for a node before it installs its program — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* the deploy installs before it waits, a pending install marked (`NodeService.ps1`, `deploy.pending`; Ansible's `windows.yml` with `MajorUpgrade`; test `test/MsdscEnvironment.Test.ps1`).
+
+Found 2026-11-24 by the same review: the Slice step restarts a running
+node and waits for its readiness (`NodeMachine.ps1`), and it runs before
+the Certificate, Key, Anchors and Package steps (`node.dsc.yaml`). A node
+on a build from before `--readiness` refuses the argument and the deploy
+stops before the step that would upgrade it; a node on the new build is
+restarted twice. Ansible on Windows never upgrades an installed node's
+package. One restart and one wait per node, after the last step that
+changes what it runs.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): Microsoft DSC's Slice
+and the certificate's, key's and anchors' File steps only place, leaving a
+running node `restart` in `deploy.pending` beside its configuration; the
+Package step's install leaves a node that ran `ready`; the Service step,
+last, restarts once a node left `restart` and waits once for one this
+deploy restarted, on the program the package installed. Ansible's restart
+handler skips a node its package's upgrade restarted, and on Windows a
+package whose own product code is not installed is installed over the one
+there, the MSI's `MajorUpgrade` taking the same version again. Held by
+`test/MsdscEnvironment.Test.ps1`.
+
+## 139. A stopping primary refuses every wait while its successor is still a standby — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a write asked while the primary drains is answered by its successor (test persist `standby/tests/handover.rs`).
+
+Found 2026-11-24 by the same review: the primary refuses waits as its stop
+begins (`standby/succession.rs`), so every Send and Work Process step's
+watch rests its whole 1 s bound and writes fail through the drain, 150 to
+264 ms on Hyper-V (open problem 108). The successor can hold them on its
+`settled` signal from its `Kept` until it serves, the refusal naming it.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the stopping primary
+holds an operation until it handed over, then refuses it naming its
+successor, and refuses the waits on its queues then, not as its stop
+begins; the successor holds operations, and the standing a node asks on a
+kept connection, from its `Kept` until it serves; and a node whose every
+Storage node refused asks once more those that said they are standbys, so
+the order it asked them in never fails it. Held by `handover.rs`: a write
+asked while the primary drains is answered, where before *no Storage node
+answered*.
+
+## 140. `--readiness` asks again every 250 ms where it could be told — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `--readiness` waits on the directory watch (runtime `readiness.rs`), and the service publishes at once (`.src/service/opened.rs`, `Told::Storage`; test persist `standby/tests/costs.rs`).
+
+Found 2026-11-24 by the same review: `xmip-service --readiness` sleeps
+between looks (`.src/service/ready.rs`), the node publishes every 250 ms,
+and an idle primary sends a new follower its first frame after a 100 ms
+beat: up to about 600 ms a restarted node, each look admitting and parsing
+the configuration again, where the amendment says "never a sleep". A beat
+at once to a new follower, a publication at once on a Storage standing
+change, and the wait following the node's board.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a primary hands a new
+follower a beat at once; a Storage node tells its node each change of what
+it is (`StorageNode::telling`), and `xmip-service` publishes at once
+(`Told::Storage`); `--readiness --within` reads the node's file, trust and
+place once, and its publication again as the operating system says the
+folder it publishes in changed (`running::activation::awaited`,
+`directory_watch`), not the node's board, which only a node with
+`[operate]` has. Held by `standby/tests/costs.rs`: a standby following an
+idle primary on is following, and its node told, within a second of a
+ten-second beat, where before it was handed nothing for the beat.
+
+## 141. A successor syncs every database again and writes three times before it serves — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a successor writes once, durably, before it serves (test persist `standby/tests/costs.rs`).
+
+Found 2026-11-24 by the same review: after it has synced, the successor
+syncs all three databases again and makes three durable writes one after
+another before serving. One sync and one durable write.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the successor syncs
+each database it wrote once and keeps its epoch in one durable write;
+following no longer syncs every database again as it ends, and promotion
+gives up the positions by writes not synced on their own, durable in order
+with its first sync as the primary. Held by `costs.rs`: one durable write
+between the stop and serving, where before four.
+
+## 142. A node keeps one connection to each standby, so a switchover costs others a handshake — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a node keeps as many connections to a standby as to the primary (test persist `standby/tests/costs.rs`).
+
+Found 2026-11-24 by the same review: every thread of a node but the one
+holding the kept connection opens a new one to the successor at a
+switchover, a full handshake each (open problem 119).
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): a client keeps as many
+connections to each following standby as it held to the primary at once,
+those kept asked again and new ones opened on a thread of their own, never
+the wait's. TLS session resumption stays off (ADR-0033, amendment
+2026-11-10), so open problem 119 stays open. Held by `costs.rs`: three or
+more kept where four threads ask the primary, where before one.
+
+## 143. The switchover's figures are of in-memory Storage — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* its figure is of three nodes on storage, with the platform's key store and writers under load (`.src/test/measured/switchover.rs`, 4fe87824; ADR-0056); the milliseconds still left are problem 157.
+
+Found 2026-11-24 by the same review: the 0.49 ms and 0.20 ms were measured
+on in-memory engines and key store with two nodes and no load, leaving out
+every fsync, every key-encryption key read and a third node's handshake;
+the writer's 4.2 to 4.8 ms is the test's own retry pace, where the
+runtime's callers rest a second. A figure of a deployed node is needed
+before either is quoted.
+
+Built 2026-11-24 (ADR-0056, amendment 2026-11-24): the root's timing
+program measures a deployed-like switchover (`.src/test/measured/
+switchover.rs`): three Storage nodes, RocksDB and SQLite on disk, the
+platform's key store, certificates kept across restarts, four threads of a
+node writing all along and one waiting, six stops in order. On Windows,
+before the change: the successor served 25.0 ms after the stop began
+(median 30.5 ms), the writers waited at most 28.1 ms (32.8 ms), and 733
+writes and 180 waits were refused across the six stops; after it, in two
+runs, 10.6 to 16.1 ms (14.3 to 19.1 ms), 13.3 to 18.7 ms (17.8 to 20.1 ms),
+and none refused. Persist's own program measures the hand-over in memory;
+its writer now asks again at once where refused and is never refused, so
+its wait is no retry pace: 0.70 to 1.02 ms, where 6.34 ms before. A
+technology depends on its parent, never the reverse, so the deployed-like
+figure is the root's, where every engine is linked.
+
+## 145. A send to a test computer ignores `.gitignore` — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `Get-XmipEstateSent` sends what git tracks (`ls-files --recurse-submodules`) and leaves what `.gitignore` ignores (`check-ignore --stdin`), for `Send-XmipTestComputerEstate`.
+
+Found 2026-11-24 by the same review: the walk skips a few folder names and
+reads no `.gitignore` (`Send-XmipTestComputerEstate.ps1`,
+`Get-XmipSourceFile.ps1`), so what Git ignores, `.claude/` with its local
+settings among it today and `.env`, `*.db` or `logs/` where they appear, is
+sent and kept there. It sends what Git would hold: tracked files and
+untracked ones not ignored.
+
+Built 2026-11-24 (ADR-0028, amendment 2026-11-24): a send lists what Git
+would hold (`Get-XmipEstateSent`), every tracked file by one `git ls-files
+--recurse-submodules` and every untracked one its repository's `git
+check-ignore` does not exclude, asked of the repositories side by side,
+and the workspace's own `Cargo.lock`, so the computer builds what this one
+resolved; here 413 files are no longer sent, 282 submodules' ignored
+`Cargo.lock`, the logs and build output, in 11 s where the walk alone took
+2 to 9 s. A receive takes
+away what is gone and the folders left empty before it unpacks, a failed
+one makes the next send whole, and the folder's lock refuses a second
+start and a send while a run holds the copy. `user` and `host` are refused
+unless names, ssh and scp read nothing after `--` as an option, the far
+lines lose their control characters, and the probe refuses a computer that
+is not Linux, naming what it lacks. `test/NativeLibrary.Test.ps1` reads the
+workspace's lock, where it read the submodules' ignored ones, which no
+longer travel. Held by `test/TestComputer.Test.ps1`, nine of whose tests
+failed on the code before.
+
+## 146. A failed run of the internal tests names only its part — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a failed part names its tool's failure (`Get-XmipToolFailure`, `Xmip.PartFailure`), and `Get-XmipTestResult -ComputerName` reads it from the test computer.
+
+Found 2026-11-24 by the same review: `Core.Internal` records "Rust" or
+".NET" failed with 0 passed (`Test-XmipChangeTree.ps1`), never the crate
+or the test, and with `-ComputerName` the logs that say it stay on the
+other computer with no cmdlet to bring them back.
+
+Built 2026-11-24 (ADR-0028, amendment 2026-11-24): `Invoke-XmipTool` keeps
+what cargo or dotnet said and reads what failed in it
+(`Get-XmipToolFailure`): a crate that did not compile or warned, with the
+first error and its place, each test that failed, with what it panicked
+at, a file the formatter would change, a project's error and each failing
+test. The parts return each as `Xmip.PartFailure`, read back to the
+crate's folder; Core.Internal runs every step and part to its end and
+records one failure for each, its module, test and those words, so
+`Get-XmipTestResult -ComputerName` brings them back; the modules no failure
+names count as passed. The part's log stays on the computer that ran it.
+
+## 147. The internal tests run cargo once for each crate — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* one cargo command per mode over the crates named, then `check --all-targets` per crate (`Test-XmipRustChange.ps1`); whether the per-crate checks stay is the owner's.
+
+Found 2026-11-24 by the same review: `Test-XmipRustChange.ps1` runs test,
+clippy and test with every feature for each of 281 members, each call
+loading the whole workspace: some 560 to 840 calls, 5 to 14 minutes before
+any compiling (not measured). One call for each mode over the members
+named.
+
+Built 2026-11-24 (ADR-0028, amendment 2026-11-24): `Test-XmipRustChange`
+runs one cargo for each mode over the crates named, the landing's and
+Core.Internal's alike, then `cargo check --all-targets` of each crate alone,
+which keeps a crate that compiles only through another's features caught; a
+crate with a cargo configuration of its own is run in its folder. Measured
+on the Linux test computer, Core.Internal of the transports' 89 crates:
+before, 673 s on a cold build and 86 s warm; after, 549 s on the first
+build with the crates' features unified and 81 s warm, of which the 89
+checks alone take some 29 s (52 s without them). One cargo costs about
+0.3 s there, so the 5 to 14 minutes were not; the checks are the owner's
+to keep or drop.
+
+## 148. The System Tests' retired name is left in 81 tracked files of the submodules — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* `test/Terminology.Test.ps1` reads the submodules too (`--recurse-submodules`); MAUI's package name is the one exception.
+
+Found 2026-11-24 by the same review: the rename to the System Tests did
+not reach the transports' and operation's submodules, mostly their
+rustdoc and READMEs and once a metadata value of a test's Message source
+that still names the rig by its retired name. The terminology test reads
+only the root's `doc/`.
+
+Built 2026-11-24 (ADR-0028, amendment 2026-11-24): the prose of 79 files in
+the capability and operation submodules says the System Tests, or the
+Systems Tests where it spoke of machines of their own, and the fixtures the
+rig's own words: the EDI interchanges `SYSTEM-TEST`, the archive metadata
+and an MSSQL login's application `system-test`, their assertions with
+them. `test/Terminology.Test.ps1` reads every file the estate and its
+submodules track (`git grep --recurse-submodules`), ADR-0028's ruling and
+MAUI's own package name excepted.
+
+## 154. The template's `Xmip.Module` version is written by hand apart from the package's — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* one version, `XmipPackageVersion` (`abi/dotnet/Directory.Build.props`), written into the template as `XMIP_MODULE_VERSION` (`Xmip.Templates.csproj`) and held by `test/DeveloperPackage.Test.ps1`.
+
+Found 2026-11-24 the same day: the template names `Xmip.Module` 0.1.0 in
+another repository than `Xmip.Module.csproj`, and nothing holds the two
+equal.
+
+Built 2026-11-24: `Xmip.Templates` moved beside `Xmip.Module` in
+xmip-core-abi (`dotnet/Xmip.Templates`), both packages taking one version,
+`XmipPackageVersion` in `dotnet/Directory.Build.props`, and the template's
+module naming `Xmip.Module` at `XMIP_MODULE_VERSION`, which the pack writes
+as that version; `test/DeveloperPackage.Test.ps1` holds it (ADR-0075; the
+owner, 2026-11-24: *Ok*).
+
+## 204. Operate's remote build test needs a build made by hand first — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* a run builds the Desktop's remote library before its .NET part (`Build-XmipLandingLibrary.ps1`, `Get-XmipRemoteBuildRead`, 13f30383), and `RemoteBuildTest` says in words where it is absent.
+
+Found 2026-11-25 with 192: `RemoteBuildTest` needs operate's remote native
+library built first, `cargo build --lib -p xmip-core-operate
+--no-default-features --features remote`, which no test run makes. Needed:
+the run builds it, or the test says in words that it is absent.
+
+## 214. A serial test fails under load — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* serial 1c1b9f1, in 1269b455: the cause is named (`shared_port.rs`) and the test waits for an event (`Bench::found_silent`), not longer.
+
+Found 2026-11-26 giving serial its declaration:
+`two_receives_waiting_on_one_port_each_read_a_frame` failed once at "then
+the other" while the machine built other crates, and passed five reruns.
+The code under it did not change. Under the millisecond rule a late frame
+is a defect to find, not a wait to lengthen. Needed: what holds the second
+receive past its frame.
+
+It failed once more on 2026-11-28, in the full `cargo test --workspace` run of
+the merged round, and passed alone and with its crate (25 of 25).

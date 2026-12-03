@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 432786 lines of production
+Where each repository mounts and what it holds: 434422 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -754,14 +754,14 @@ hold no source to count.
 │   │   │   │   ├── asyncapi                     271
 │   │   │   │   ├── regex                        232
 │   │   │   │   └── csv                          219
-│   │   │   ├── route                            754
-│   │   │   │   ├── metadata                     125
-│   │   │   │   ├── content                      108
-│   │   │   │   ├── contract                      86
-│   │   │   │   ├── regex                         76
-│   │   │   │   ├── party                         69
-│   │   │   │   ├── header                        68
-│   │   │   │   └── context                       47
+│   │   │   ├── route                            843
+│   │   │   │   ├── metadata                     124
+│   │   │   │   ├── content                      112
+│   │   │   │   ├── contract                      90
+│   │   │   │   ├── regex                         80
+│   │   │   │   ├── party                         73
+│   │   │   │   ├── header                        72
+│   │   │   │   └── context                       51
 │   │   │   ├── path                             684
 │   │   │   │   ├── jsonpath                     663
 │   │   │   │   ├── fhirpath                     619
@@ -823,9 +823,9 @@ hold no source to count.
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/
-│   │       ├── operate                        53433  C# 32795 · Rust 20638
+│   │       ├── operate                        53627  C# 32905 · Rust 20722
 │   │       ├── cli                            12412
-│   │       ├── gui                             8404
+│   │       ├── gui                             8575
 │   │       │   └── vscode                      3422
 │   │       ├── observe                         8256
 │   │       │   ├── otlp                         591
@@ -857,7 +857,7 @@ hold no source to count.
 │   ├── foundation/
 │   │   ├── abi                                 8423  C# 4662 · Rust 3381 · PowerShell 380
 │   │   ├── core                                4694
-│   │   ├── message                             2106
+│   │   ├── message                             2117
 │   │   │   ├── avro                             300
 │   │   │   ├── json                             257
 │   │   │   ├── xml                              180
@@ -880,17 +880,17 @@ hold no source to count.
 │   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            54459
+│       ├── runtime                            55412
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
 │       │       declared, not built 1
 │       │       postgresql
-│       ├── configure                           5813
+│       ├── configure                           5961
 │       └── cluster                             5217
 └── test/
     └── core/
-        ├── system-test                        19138
+        ├── system-test                        19185
         └── module                                83
 ```
 

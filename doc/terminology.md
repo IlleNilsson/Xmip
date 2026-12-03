@@ -351,6 +351,14 @@ A **Section** is a stream contained within a Message, with a section id,
 metadata and a stream reference. Sections may reuse stream references when the
 content is unchanged.
 
+A **large Message** is one over its node's ceiling (`[tuning]
+whole_chunks`, the most of one Message a step may hold whole). Only a
+Receive Location, Receive Port or Send Port that says so takes one
+(`allow_large_message`): it streams it a chunk at a time, never whole, in
+the node's large lane, and routes it on what it carries beside its content.
+A large Message nothing takes is a Dead Message saying why (ADR-0018,
+amendment 2026-12-03; `architecture/runtime-model.md` section 3).
+
 A **Journey** is metadata on a Message: the record of its travel to one
 Subscription. The owner, 2026-10-30: *Stream first, goes into a message,
 handled by a journey.* The Stream comes first and goes into a Message; the

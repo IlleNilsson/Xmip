@@ -760,16 +760,40 @@ most its Stream is read whole to (`stream::Stream::whole_within`): the
 first step asking for it whole above that is refused, and the arrival
 with it, in words, before its sender is told — the sender keeps its
 responsibility, its far end told the content is refused — and audited as
-a refusal (section 5). A Location with no such step takes a Message of any
-size. At a Send Location whose transport gathers, the send fails in
+a refusal (section 5). At a Send Location whose transport gathers, the send fails in
 words, for good, and the Journey waits Failed for an operator's Retry or
 Dismiss (section 10). A budget answers to a ceiling too: a charge above it
 is refused, never held, and one up to it that is above the whole budget
 waits until it is alone and holds all it charges. Until 2026-12-02 a
 charge above a whole budget went alone held as the whole budget, so a
 Message larger than the budget was held whole and counted as less, and
-every step read a Message whole whatever its size. Open problem 256 lifts
-the ceiling for a Location that takes large Messages.
+every step read a Message whole whatever its size.
+
+**A Message over the ceiling is large, and only a Location or Port that
+says so takes one** (built 2026-12-03, open problem 256; the owner,
+2026-12-02: *What if we would have a switch, like Allow Large Message.
+Such a switch would allow large messages*; ADR-0018, amendment
+2026-12-03). The switch is `allow_large_message`, off by default, on a
+Receive Location, a Receive Port and a Send Port; a Send Location takes
+its Port's. **Off**, a Receive Location reads no more of a Message than
+the ceiling and a byte, leaves the rest unread and refuses it in words
+before its sender is told, whatever its steps; until 2026-12-03 a
+Location with no step holding a Message whole took one of any size.
+**On**, where the Location and its Receive Port both say so, the
+ceiling is lifted: the Stream is kept a chunk at a time whatever its
+length, a step that must hold it whole still holds it only to the
+ceiling, and routing reads of it only what it carries beside its content
+(section 9). A Location or Port that says so is refused at start where a
+step it configures holds a Message whole: its Correlation keying on a
+path into the content, its Send Location's transport gathering. **A lane
+of its own**: every Message of such a Location or Port, small ones too,
+is carried and sent within a byte budget and a share of the pools of its
+own, `[tuning] large_threads` carries and Send places of
+`large_chunks_per_thread` chunks each, so a large Message never waits
+ahead of a small one; the lane is the Location's or Port's, decided as
+the node starts, never a Message's by its size. **No latency switch**:
+latency stays the Executing role's, so a node doing all three on one
+computer takes large Messages in their own lane.
 
 **Executing keeps the hops in one process.** A node declaring the executing
 role runs receiving, processing and sending in one Host Service for low
@@ -1241,6 +1265,11 @@ moves; Light reads the metadata alone, a huge Stream that has to be moved;
 Context realizes the content as far as Promote, Work or Demote reaches, a
 big Message to process. A step that realizes it whole does so only up to
 the node's ceiling (section 3, *Nothing above the ceiling is held whole*).
+A Location or Port that takes large Messages, those over the ceiling
+(`allow_large_message`; section 3), fits Transfer and Light as they are,
+and Context only with steps that stream: a large Message's content is
+never realized whole, so what routing would read through a path into it
+is left unread, and why (section 9).
 
 ## 8. Preparation Steps
 
@@ -1357,6 +1386,19 @@ then the sequences and the Publication each promoted it anew, and a
 Subscription routing an EDIFACT order by its content parsed it two or three
 times per Message. A place taken later, once its Stream heads its
 sequences, is another step's and promotes the Message it reads then.
+
+**A large Message is routed by capability** (built 2026-12-03, open
+problem 256; ADR-0018, amendment 2026-12-03). One over its node's ceiling,
+taken at a Location that takes large Messages (section 3), is promoted
+without being read whole: a property whose route technology holds the
+content whole to read it, a path into the content, is left unread, and a
+filter naming it is unknown in those words and declines. It matches only
+a destination that takes large Messages, a Send Port with
+`allow_large_message` or a Send Port Group whose every Port has it, never
+a Work Process; every other match declines saying the size, the ceiling
+and the switch the destination lacks. Matched by nothing, it is a Dead
+Message saying why, never a send that fails halfway. A Work Process's
+publication and a Replay route through the same rule.
 
 **The Dead Message Queue is Ledger state**, not a place beside it: a
 Publication that matched nothing is kept in the Ledger with its receive
@@ -1554,7 +1596,10 @@ The owner accepted four additions:
 - **A sequence's failure policy is its Correlation's**, block by
   default, skip as the option (section 3; the owner, 2026-10-22).
 - **A large Message's outgoing Contract validates streaming**, chunk by
-  chunk, or that Send Location refuses to start.
+  chunk, or that Send Location refuses to start. A Send Port takes large
+  Messages only where it says so (`allow_large_message`, section 3), and
+  is refused at start where a Send Location it leaves by gathers each
+  Message whole; its sends hold places and bytes of the large lane.
 
 **Built 2026-10-03** (`xmip-core-runtime`'s `send_step`), closing the
 review finding that inline sends recorded no outcome and nothing took up
@@ -1916,7 +1961,7 @@ waits for its due time.
   chunks for a 64 MiB Message and counted as six (`budget::STREAM_CHUNKS`). A send with no room waits for one before the
   transport's I/O, its claim renewed, and its claim is asked again after
   the wait; a Message larger than the whole budget and within the node's
-  ceiling waits until it is alone. So sends that gather large Messages go
+  ceiling waits until it is alone. So sends that gather Messages near the ceiling go
   one after another rather than growing the node. **Corrected 2026-12-02**
   (section 3, *Nothing above the ceiling is held whole*): a transport that
   gathers takes a Message only up to the node's ceiling, `[tuning]

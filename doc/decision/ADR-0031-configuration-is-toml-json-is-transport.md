@@ -291,7 +291,9 @@ When deployed the sections regarding a node will be sliced to that node.*
   ceiling of one Message a step that must hold it whole takes, by default
   the smaller of those byte budgets (`whole_chunks`, built 2026-12-02;
   ADR-0018, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go
-  ahead*),
+  ahead*), the large lane's carries, places and chunks
+  (`large_threads`, `large_chunks_per_thread`, built 2026-12-03; amendment
+  2026-12-03 below),
   the Storage client's timeouts and
   pass-over, and the longest a Storage node holds one node's wait on its
   queues (`storage_wait`, built 2026-11-12; ADR-0018, amendment
@@ -1196,3 +1198,37 @@ cluster's `tests/sync.rs`.
 owner, 2026-12-02: *If you agree do what Codex review found*. The keys,
 their defaults and the wording are the assistant's, for the owner to
 overrule.
+
+## Amendment, 2026-12-03: `allow_large_message`, and the large lane's `[tuning]`
+
+Open problem 256 (ADR-0018, amendment 2026-12-03) adds one switch to an
+Application's design and two keys to `[tuning]`.
+
+1. **`allow_large_message`**, a boolean, off by default, on a
+   `[[receive_ports]]`, a `[[receive_locations]]` and a `[[send_ports]]`
+   of an Application. A Receive Location takes large Messages, those over
+   its node's ceiling (`[tuning] whole_chunks`), where it and its Receive
+   Port both say so: a Location saying so at a Port that does not is
+   refused as the Application is read, naming both, so the switch is
+   never half set. A Send Port takes them where it says so, and every Send
+   Location it leaves by with it; a Send Port Group where it has a Port
+   and every Port says so. Written out only where it is on, so an
+   Application that never sets it reads and writes as before. Its meaning
+   is the one hover text every surface shows (`configure::port::MEANINGS`,
+   read by the design's keys, `operate::design::keys`, and the VS Code
+   language server's completion and hover).
+2. **`[tuning] large_threads`** (default 4, 1 to 4,096) and
+   **`large_chunks_per_thread`** (default 16, 1 to 65,536), per cluster
+   and per node as every key of `[tuning]`: the large lane's carries and
+   places in the Send pool, and its byte budget, `large_threads` times
+   `large_chunks_per_thread` chunks, a carry or a streamed send holding
+   more than that alone (ADR-0018, amendment 2026-12-03, clause 4).
+   Declared once in `tuning::TUNING` with the rest, refused at phase 3
+   out of bounds.
+
+**Provenance.** The owner, 2026-12-02: *What if we would have a switch,
+like Allow Large Message. Such a switch would allow large messages*; *Put
+that change, with your recommendations in the work queue. Do not forget
+to update all related tools, operations, VS Code extension or what not*.
+The names, the defaults and the bounds are the assistant's drafting, for
+the owner to overrule.
