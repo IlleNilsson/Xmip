@@ -6,7 +6,8 @@
   no fourth"; amendments 2026-09-24, the mood's word, color, order and
   rollup exported),
   ADR-0028 (the System Tests), ADR-0052 (amendment 2026-09-24, one
-  implementation), doc/architecture/observability-model.md
+  implementation), ADR-0076 (capacity is explained and requested, never
+  taken; amendment 2026-12-03 below), doc/architecture/observability-model.md
 
 ## In brief
 
@@ -147,6 +148,39 @@ stage, an endpoint, the shared store — through it too, the same day: Fine or
 Holding over the worst beneath, a record at the thing's own scope keeping its
 mood, and a link the worst leaf at either end. Until then a drawn parent
 carried its worst leaf's own mood, which this record never allowed.
+
+## Amendment, 2026-12-03: a member that does not answer is Done, and a mood's severity is said once
+
+**Provenance.** The owner, 2026-12-03, asking that Stressed and Exhausted
+lead to an explanation and a proposed response, and that adding capacity
+never hide *a fault or an unavailable dependency*; shown that the gatherer
+said Exhausted where this record says Done, and the first step of
+ADR-0076: *Yes, go ahead*. The reading below is the assistant's.
+
+- **Done, as the Consequences above already say.** *A node that does not
+  answer is `Done` at that node, with "no answer" as its evidence.* The
+  gatherer's one rule, `runtime::plane::gather::reached`, said Exhausted
+  from 2026-11-13 (ADR-0028 and ADR-0052, amendments that day) without this
+  record being amended. Exhausted is spent — replace the hardware; a member
+  that does not answer may be stopped, unreachable or crashed, and new
+  hardware would hide that. It says Done now, its evidence unchanged: where
+  it was reached and why it did not answer. Xmip Storage not answering was
+  Done already (`runtime::storage::reached`; the owner, 2026-10-06:
+  *Storage is not here is a flat-out error*).
+- **A mood's severity, once.** The severity a record carries where its
+  publisher measures nothing finer — Fine 0, Working 20, Paused 30, and 90
+  for Stressed, Exhausted and Done — was the runtime publication's own
+  function, and the gatherer wrote its own, Exhausted at 0. It is
+  `observe::Health::severity` now, beside the mood's word and color, and
+  both call it; a member that does not answer carries 90, as every Done a
+  node says of itself.
+- **Why it matters now.** ADR-0076 reads Stressed and Exhausted as load,
+  the two moods whose answer may be capacity, so nothing that is a fault
+  may be said in them.
+
+Tests: the runtime's `plane::gather::tests` and `tests/plane/gathered.rs`,
+observe's `health::tests::a_mood_measured_no_finer_carries_its_own_severity`,
+and the CLI's `gathered_cluster`.
 
 ## Provenance
 

@@ -2569,7 +2569,8 @@ of this date).
   takes the latest of every member as any is heard and assembles the
   cluster's view, what is heard meanwhile together, next: every member's
   snapshot merged by `Snapshot::merge`; its `<node>/reached`, the one rule
-  (`plane::gather::reached`) — Fine at where it is reached, Exhausted *did
+  (`plane::gather::reached`) — Fine at where it is reached, Exhausted (Done
+  since 2026-12-03, ADR-0041's amendment of that day) *did
   not answer* and why, Paused *stopped in order* and when; the rollup; and
   the cluster drawn by `draw::members`, then `relate::relations`, then what
   each member drew of itself merged by its name, then what moved stated by

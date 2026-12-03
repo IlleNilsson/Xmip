@@ -1465,7 +1465,8 @@ words as before.
   read then, never asked again and again. Each round the roll merges what
   was heard into its own snapshot at the round's time, with each node's
   `<node>/reached` stated by the gatherer's rule — *real, at* where it
-  answered; *did not answer* and why, Exhausted; *stopped in order*, Paused,
+  answered; *did not answer* and why, Exhausted (Done since 2026-12-03,
+  ADR-0041's amendment of that day); *stopped in order*, Paused,
   which no roster says yet — and merges what each node drew of itself into
   its drawing of the cluster as before (`Gathered::merged`). The roll's own
   loop, `real::published_into` and `RealNode::published_into`, is deleted:

@@ -3405,6 +3405,10 @@ diagnosis, the first piece of each (BizTalk's bindings read into an Xmip
 Application, in the Suggested order's phase D, for migration), and
 migration's domain.
 
+Narrowed 2026-12-03: ADR-0076, proposed, makes the capacity advice
+diagnosis's first code and moves observe's advice with it (problem 275);
+the owner's word on that record answers the first question.
+
 ## 241. The VS Code extension falls short of the UI rules
 
 Found 2026-11-28 holding every surface with a user interface against
@@ -4040,6 +4044,22 @@ repositories, so one change is a pull request in each and its parents' pins,
 unless `Publish-XmipChange` opens and merges the chain or the estate becomes
 one repository; and one tracker for the product, on the root, with this file
 moved into it.
+
+## 275. Stressed and Exhausted are said from no load, and nothing explains or requests capacity
+
+Found 2026-12-03, on the owner's requirement: *Xmip should actively
+identify when it needs more nodes or resources and request them*, the
+organization keeping control of what is added. No mood comes from load: a
+node publishes counts, and Stressed and Exhausted only for configuration,
+certificates and reach. Nothing publishes pressure, observe's advice is
+shown nowhere, `xmip-core-diagnose` holds no code, and there is no capacity
+Event. ADR-0076, proposed the same day, is the design, landing in its
+order: pressure figures, moods from sustained pressure, whether capacity
+helps, the capacity advice in diagnose, every surface, the capacity
+request. Its first step landed the same day: a member that does not answer
+is Done, not Exhausted (ADR-0041, amendment 2026-12-03). Needed: the
+owner's word on ADR-0076, then its defaults and the advice's form on each
+surface.
 
 # Suggested order
 

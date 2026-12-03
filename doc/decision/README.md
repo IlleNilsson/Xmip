@@ -1,6 +1,6 @@
 # What Xmip has decided
 
-Seventy-five decisions, read as one document.
+Seventy-six decisions, read as one document.
 
 **Generated from the records by `New-XmipDecisionIndex`.** Every summary
 below is the `## In brief` section of the record it links to, so the two
@@ -1067,6 +1067,23 @@ or built.**
 
 → [Languages beyond American English are an opportunity, in full](ADR-0073-languages-beyond-american-english-are-an-opportunity.md) — **still Proposed**
 
+### What Xmip does when a node runs short of what its load needs
+
+**A node measures the pressure on each resource it bounds, and Stressed and
+Exhausted are said from that pressure sustained over a window, never from
+a queue's depth alone. For every Stressed or Exhausted leaf, diagnosis
+explains the bottleneck with its evidence, what would relieve it — node
+roles and capabilities in placement's terms, or more of a resource on a
+named node — the benefit to expect and the placement constraints, and
+first whether capacity helps at all: a far end retried, a dependency
+Done, a step over its millisecond or work held in sequence is said as
+that, never answered with more nodes. The advice is shown on every
+surface. Where the organization has subscribed an authorized Party to
+capacity Events, the advice is also sent as a capacity request; Xmip
+never adds a node, a machine or a resource itself.**
+
+→ [Capacity is explained and requested, never taken, in full](ADR-0076-capacity-is-explained-and-requested-never-taken.md) — **still Proposed**
+
 ---
 
 ## 6. How the work is done
@@ -1150,6 +1167,9 @@ You have a word. This gives you the decision that governs it.
 | Blazor, .NET, the GUI | [The operator surfaces](ADR-0014-operator-surfaces.md) |
 | Budget, what a node holds beside its pools | [The Service and the Host Services](ADR-0018-service-and-host.md) |
 | build time | [The runtime stays in Rust](ADR-0074-the-runtime-stays-in-rust.md) |
+| capacity | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
+| capacity advice | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
+| capacity request | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
 | Ceiling, one Message held whole | [The Service and the Host Services](ADR-0018-service-and-host.md) |
 | Certificates, mutual-TLS | [Certificates on Receive and Send](ADR-0033-certificates-on-receive-and-send.md) |
 | Change notification, a drop directory told | [A claim at the endpoint](ADR-0024-resource-claim-replaces-exclusiveness.md) |
@@ -1280,6 +1300,7 @@ You have a word. This gives you the decision that governs it.
 | plane | [A node has one address](ADR-0067-a-node-has-one-address.md) |
 | Platform is not the default | [Foundation is a noun; Platform is a lifecycle](ADR-0058-foundation-is-a-noun-platform-is-a-lifecycle.md) |
 | prefix external, not internal | [Prefix external names, not internal ones](ADR-0030-prefix-external-names.md) |
+| pressure | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
 | Previous journey | [The Journey model](ADR-0013-journey-model.md) |
 | principal evidence | [A principal name is read one way](ADR-0054-a-principal-name-is-read-one-way.md) |
 | process declaration | [Every System Process Xmip owns says whose it is](ADR-0053-every-system-process-xmip-owns-says-whose-it-is.md) |
@@ -1334,6 +1355,7 @@ You have a word. This gives you the decision that governs it.
 | subscription | [Events are subscribed from any language](ADR-0065-events-are-subscribed-from-any-language.md) |
 | Subscription, paused and resumed | [The Journey model](ADR-0013-journey-model.md) |
 | suite declaration | [A test suite carries its provider](ADR-0059-a-test-suite-carries-its-provider.md) |
+| sustained pressure | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
 | sync | [A node has one address](ADR-0067-a-node-has-one-address.md) |
 | System Process names | [Every System Process Xmip owns says whose it is](ADR-0053-every-system-process-xmip-owns-says-whose-it-is.md) |
 | System Tests, Systems Tests, internal tests, exercise, verdict | [The Xmip System Tests and Systems Tests](ADR-0028-the-xmip-system-test.md) |
@@ -1373,6 +1395,7 @@ You have a word. This gives you the decision that governs it.
 | vtable shim | [A vtable is a promise; only a loader is a saving](ADR-0057-a-vtable-is-a-promise-only-a-loader-is-a-saving.md) |
 | Wave two | [A vtable is a promise; only a loader is a saving](ADR-0057-a-vtable-is-a-promise-only-a-loader-is-a-saving.md) |
 | Well-formedness | [A contract holds well-formedness always and conformance when named](ADR-0042-a-contract-holds-well-formedness-always-and-conformance-when-named.md) |
+| whether capacity helps | [Capacity is explained and requested, never taken](ADR-0076-capacity-is-explained-and-requested-never-taken.md) |
 | Xmip Application | [Developers design in VS Code](ADR-0064-developers-design-in-vs-code.md) |
 | Xmip tool | [Every Xmip tool audits](ADR-0062-every-xmip-tool-audits.md) |
 | Xmip URI as a resource | [Xmip is reached over MCP through the command line](ADR-0071-xmip-is-reached-over-mcp-through-the-command-line.md) |
@@ -1480,3 +1503,4 @@ is nowhere else.
 | [0073](ADR-0073-languages-beyond-american-english-are-an-opportunity.md) | Languages beyond American English are an opportunity | **Proposed** |
 | [0074](ADR-0074-the-runtime-stays-in-rust.md) | The runtime stays in Rust | |
 | [0075](ADR-0075-packages-for-developers.md) | Packages for developers | |
+| [0076](ADR-0076-capacity-is-explained-and-requested-never-taken.md) | Capacity is explained and requested, never taken | **Proposed** |
