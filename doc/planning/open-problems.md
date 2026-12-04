@@ -4822,8 +4822,8 @@ own too, and classical (below).
 | s7comm | clear | clear | nothing | none in its standard |
 | secs-gem | clear | clear | nothing | none in its standard |
 | serial | host | host | nothing | none in its standard |
-| sftp | Xmip SSH | Xmip SSH | a user's password or key | hybrid key exchange; a second cipher |
-| smb | clear | clear | NTLMv2 of a user's password | signing; SMB 3 encryption; Kerberos |
+| sftp | Xmip SSH | Xmip SSH | a user's password; a key, Ed25519, ECDSA P-256 or RSA | hybrid key exchange; a second cipher; the unsigned key query (291) |
+| smb | clear | clear | NTLMv2 of a user's password, its MIC where the server says its time | signing; SMB 3 encryption; Kerberos; the target name and channel binding (292) |
 | smtp | clear | clear | nothing | STARTTLS; AUTH |
 | snmp | clear | clear | a community, a setting | USM authentication and privacy |
 | sqlite | host | host | nothing | none in its standard |
@@ -5001,9 +5001,18 @@ a certificate. Every sign-in mechanism is said by its own module under
 module: SCRAM and PLAIN left `net::sasl`; AWS Signature Version 4, Azure
 Shared Key and Shared Access Signature, and MySQL's native and
 caching_sha2 passwords left their transports for modules of their own.
+SFTP presents a key through `authenticate/ssh-key`'s presenter, an
+`ssh-ed25519`, `ecdsa-sha2-nistp256` or `ssh-rsa` key, where until this day
+it signed with an Ed25519 key itself; SMB presents its logon through
+`authenticate/ntlm`'s, with the MIC and the key exchange MS-NLMP asks for
+where the server says its time, where until this day it computed the
+`NTLMv2` response itself; `ntlm` presents a `password` identity, as the
+MySQL login plugins do, so a Party logs on over SMB by its `password`
+identity as before (ADR-0019, amendment 2026-12-04).
 Still not spoken: Kafka's SASL OAUTHBEARER and AWS_MSK_IAM, waiting for the
 owner; IBM MQ's SSLPEER, AMS (problem 52) and channel exits; HTTP's client
-certificate on send; SSH key and NTLM outward, next. PostgreSQL's MD5 and
+certificate on send; SSH's unsigned key query (problem 291); NTLM's
+workstation, target name and channel binding (problem 292). PostgreSQL's MD5 and
 SCRAM logins are not built, and Oracle has no real O5LOGON: a real listener
 refuses it.
 
@@ -5315,6 +5324,51 @@ repository holds only `rust-verify.yml`, so a repository made from the .NET
 template fails its manual verification. Needed: a `dotnet-verify.yml` beside
 the Rust one, or the template calling what exists.
 
+## 291. The SFTP far end answers a key query with a refusal
+
+**At GA:** after GA. The far end is the loopback's and the System Tests',
+never a Location's (`sftp/src/server.rs`); a user moving to Xmip meets it
+only signing in to the System Tests' drop box by key from OpenSSH's client.
+
+Found 2026-12-04 moving SSH keys into `authenticate/ssh-key`. RFC 4252
+section 7 lets a client ask, unsigned, whether a key would do before it
+signs, and the server answers `SSH_MSG_USERAUTH_PK_OK` or a failure. Xmip's
+server answers every unsigned request with a failure (`ssh/src/userauth.rs`,
+`serve`). OpenSSH's client asks first for a key whose public half it holds,
+every key in an agent and every key file beside its `.pub`, and signs only
+after `PK_OK`, so it never signs in to the far end by such a key and falls
+back to a password. Xmip's client sends its request signed at once
+(`userauth::public_key`), which section 7 allows and a server answers as
+it answers any signed request; it signs where a query would have said the
+key is not taken. Needed: the server answers a query for a key the check
+admits for the user with `PK_OK`, admitting nothing by it, with a test that
+OpenSSH's order of query, then signature, signs in.
+
+## 292. An NTLM logon names no workstation, no target service and no channel binding
+
+**At GA:** required. A Windows file server set to require the client's
+target name refuses the session (Microsoft, *Microsoft network server:
+Server SPN target name validation level*, learn.microsoft.com,
+`SmbServerNameHardeningLevel` 2), where BizTalk's File adapter logs on
+through Windows, which sends it.
+
+Found 2026-12-04 moving the NTLM logon into `authenticate/ntlm`'s
+presenter. Its AUTHENTICATE names no workstation, its blob carries the
+server's target information and no `MsvAvTargetName` and no
+`MsvAvChannelBindings` (MS-NLMP 2.2.2.1, 3.1.5.1.2), since what a presenter
+is handed about its channel, `authenticate::present::Channel`, says only
+whether TLS protects it. The SMB transport named a `workstation` setting
+until that day, and the setting is deleted: a setting of one transport
+for what a mechanism's module writes, and SMB2 itself carries no
+workstation. SMB2 over TCP has no TLS to
+bind to; a binding matters where NTLM rides on TLS, which no transport
+presents over yet. Needed: `Channel` carries the far end's service, `cifs/`
+and the server's name for SMB, and the TLS channel's `tls-server-end-point`
+hash where there is one, set by the transport as it frames the presentation;
+`ntlm` writes both into its blob, each with a test against its own gate,
+which holds a response to both (ADR-0054); and whether the workstation is
+the node's host name or a setting again is the owner's.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5385,6 +5439,8 @@ C. A node runs          26   A provider other than core cannot plug in
                              header
                         289  A runtime test of Messages held whole fails
                              by timing
+                        292  An NTLM logon names no workstation, no
+                             target service and no channel binding
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
@@ -5408,7 +5464,8 @@ the folder it is started in; 283, Xmip's TLS offers one of the three hybrid
 groups, and nothing signs post-quantum; 284, a test computer's copy keeps
 the sender's modification times, so cargo builds stale. Recorded
 2026-12-04: 288, Xmip cannot act for the sender toward a Kerberos service;
-290, the .NET template calls a verification workflow that does not exist.
+290, the .NET template calls a verification workflow that does not exist;
+291, the SFTP far end answers a key query with a refusal.
 
 Phase D of 2026-09-23 named two things no problem recorded until
 2026-12-03: EDI acknowledgements and Party agreements (problem 279), and an

@@ -514,8 +514,10 @@ authenticate-bearer = ["authenticate", "dep:xmip-authenticate-bearer"]
 authenticate-caching-sha2-password = ["authenticate", "dep:xmip-authenticate-caching-sha2-password"]
 authenticate-mutual-tls = ["authenticate", "dep:xmip-authenticate-mutual-tls"]
 authenticate-mysql-native-password = ["authenticate", "dep:xmip-authenticate-mysql-native-password"]
+authenticate-ntlm = ["authenticate", "dep:xmip-authenticate-ntlm"]
 authenticate-password = ["authenticate", "dep:xmip-authenticate-password"]
 authenticate-scram = ["authenticate", "dep:xmip-authenticate-scram"]
+authenticate-ssh-key = ["authenticate", "dep:xmip-authenticate-ssh-key"]
 authorize-location = ["authorize", "dep:xmip-authorize-location"]
 
 # The transports xmip-service links and hands to the node it starts
@@ -545,7 +547,9 @@ authorize-location = ["authorize", "dep:xmip-authorize-location"]
 # presenters: http Basic, the Google ones Bearer, kafka and redpanda
 # PLAIN and SCRAM, mysql and mariadb their login plugins, the AWS ones
 # Signature Version 4, Azure Blob its Shared Key and Event Hubs and Service
-# Bus their Shared Access Signature (ADR-0019 clause 3, amendment 2026-12-04). sftp takes files
+# Bus their Shared Access Signature, sftp a key by ssh-key and a password
+# by password, smb an NTLM logon by ntlm (ADR-0019 clause 3, amendment
+# 2026-12-04). sftp takes files
 # from and puts them on an SFTP server, each under its name: the Parties'
 # far end the System Tests serve nodes on machines of their own (ADR-0028,
 # amendment 2026-10-22). CAN and what rides on it — canopen, iso-tp, j1939,
@@ -696,8 +700,12 @@ transport-redpanda = [
 transport-s7comm = ["dep:xmip-transport-s7comm"]
 transport-secs-gem = ["dep:xmip-transport-secs-gem"]
 transport-serial = ["dep:xmip-transport-serial"]
-transport-sftp = ["dep:xmip-transport-sftp"]
-transport-smb = ["dep:xmip-transport-smb"]
+transport-sftp = [
+    "dep:xmip-transport-sftp",
+    "authenticate-password",
+    "authenticate-ssh-key",
+]
+transport-smb = ["dep:xmip-transport-smb", "authenticate-ntlm"]
 transport-smtp = ["dep:xmip-transport-smtp"]
 transport-snmp = ["dep:xmip-transport-snmp"]
 transport-sqlite = ["dep:xmip-transport-sqlite"]
@@ -768,8 +776,10 @@ xmip-authenticate-bearer = { workspace = true, optional = true }
 xmip-authenticate-caching-sha2-password = { workspace = true, optional = true }
 xmip-authenticate-mutual-tls = { workspace = true, optional = true }
 xmip-authenticate-mysql-native-password = { workspace = true, optional = true }
+xmip-authenticate-ntlm = { workspace = true, optional = true }
 xmip-authenticate-password = { workspace = true, optional = true }
 xmip-authenticate-scram = { workspace = true, optional = true }
+xmip-authenticate-ssh-key = { workspace = true, optional = true }
 xmip-authorize = { workspace = true, optional = true }
 xmip-authorize-location = { workspace = true, optional = true }
 xmip-cluster = { workspace = true, optional = true }
@@ -1384,8 +1394,10 @@ xmip-authenticate-bearer = { package = "xmip-core-authenticate-bearer", path = "
 xmip-authenticate-caching-sha2-password = { package = "xmip-core-authenticate-caching-sha2-password", path = "module/core/capability/authenticate/caching-sha2-password" }
 xmip-authenticate-mutual-tls = { package = "xmip-core-authenticate-mutual-tls", path = "module/core/capability/authenticate/mutual-tls" }
 xmip-authenticate-mysql-native-password = { package = "xmip-core-authenticate-mysql-native-password", path = "module/core/capability/authenticate/mysql-native-password" }
+xmip-authenticate-ntlm = { package = "xmip-core-authenticate-ntlm", path = "module/core/capability/authenticate/ntlm" }
 xmip-authenticate-password = { package = "xmip-core-authenticate-password", path = "module/core/capability/authenticate/password" }
 xmip-authenticate-scram = { package = "xmip-core-authenticate-scram", path = "module/core/capability/authenticate/scram" }
+xmip-authenticate-ssh-key = { package = "xmip-core-authenticate-ssh-key", path = "module/core/capability/authenticate/ssh-key" }
 xmip-authorize = { package = "xmip-core-authorize", path = "module/core/capability/authorize" }
 xmip-authorize-location = { package = "xmip-core-authorize-location", path = "module/core/capability/authorize/location" }
 xmip-cluster = { package = "xmip-core-cluster", path = "module/platform/cluster" }

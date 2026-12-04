@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 448734 lines of production
+Where each repository mounts and what it holds: 450244 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -580,7 +580,7 @@ hold no source to count.
 ├── module/
 │   ├── core/
 │   │   ├── capability/
-│   │   │   ├── transport                      11560
+│   │   │   ├── transport                      11690
 │   │   │   │   ├── kafka                       3833
 │   │   │   │   ├── ibm-mq                      3098
 │   │   │   │   ├── amqp                        2937
@@ -589,11 +589,11 @@ hold no source to count.
 │   │   │   │   ├── opc-ua                      2551
 │   │   │   │   ├── lorawan                     2492
 │   │   │   │   ├── bluetooth                   2482
-│   │   │   │   ├── smb                         2246
 │   │   │   │   ├── nfs                         2235
 │   │   │   │   ├── serial                      1985
+│   │   │   │   ├── smb                         1985
+│   │   │   │   ├── sftp                        1982
 │   │   │   │   ├── ftp                         1886
-│   │   │   │   ├── sftp                        1864
 │   │   │   │   ├── mssql                       1694
 │   │   │   │   ├── snmp                        1500
 │   │   │   │   ├── wireless-m-bus              1454
@@ -671,13 +671,14 @@ hold no source to count.
 │   │   │   │   └── azure                        226
 │   │   │   ├── authenticate                    4327
 │   │   │   │   ├── scram                       1212
+│   │   │   │   ├── ntlm                        1145
 │   │   │   │   ├── saml                         983
 │   │   │   │   ├── aws-sigv4                    814
 │   │   │   │   ├── kerberos                     797
 │   │   │   │   ├── ldap                         794
 │   │   │   │   ├── caching-sha2-password        757
+│   │   │   │   ├── ssh-key                      624
 │   │   │   │   ├── oauth2                       610
-│   │   │   │   ├── ntlm                         580
 │   │   │   │   ├── azure-sas                    575
 │   │   │   │   ├── azure-shared-key             556
 │   │   │   │   ├── digest                       461
@@ -685,7 +686,6 @@ hold no source to count.
 │   │   │   │   ├── pam                          352
 │   │   │   │   ├── mysql-native-password        322
 │   │   │   │   ├── password                     303
-│   │   │   │   ├── ssh-key                      269
 │   │   │   │   ├── oidc                         226
 │   │   │   │   ├── jwt                          213
 │   │   │   │   ├── bearer                       165
@@ -819,12 +819,12 @@ hold no source to count.
 │   │   │   ├── net                            10126
 │   │   │   ├── codec                           6415
 │   │   │   ├── tls                             4816
+│   │   │   ├── ssh                             2223
 │   │   │   ├── mariadb                         1939
-│   │   │   ├── ssh                             1749
 │   │   │   ├── sql                             1304
+│   │   │   ├── ntlm                             995
 │   │   │   ├── postgresql                       963
 │   │   │   ├── jose                             881
-│   │   │   ├── ntlm                             866
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/

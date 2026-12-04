@@ -5322,8 +5322,10 @@ dependencies = [
  "xmip-core-authenticate-caching-sha2-password",
  "xmip-core-authenticate-mutual-tls",
  "xmip-core-authenticate-mysql-native-password",
+ "xmip-core-authenticate-ntlm",
  "xmip-core-authenticate-password",
  "xmip-core-authenticate-scram",
+ "xmip-core-authenticate-ssh-key",
  "xmip-core-authorize",
  "xmip-core-authorize-location",
  "xmip-core-cluster",
@@ -5931,6 +5933,7 @@ name = "xmip-core-authenticate-ssh-key"
 version = "0.1.0"
 dependencies = [
  "ed25519-dalek 3.0.0",
+ "p256 0.14.0",
  "xmip-core",
  "xmip-core-authenticate",
  "xmip-core-context",
@@ -8797,6 +8800,7 @@ version = "0.1.0"
 dependencies = [
  "ed25519-dalek 3.0.0",
  "xmip-core",
+ "xmip-core-authenticate",
  "xmip-core-context",
  "xmip-core-library-codec",
  "xmip-core-library-net",
@@ -8810,6 +8814,7 @@ name = "xmip-core-transport-smb"
 version = "0.1.0"
 dependencies = [
  "xmip-core",
+ "xmip-core-authenticate",
  "xmip-core-library-codec",
  "xmip-core-library-net",
  "xmip-core-library-ntlm",

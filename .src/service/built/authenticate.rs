@@ -67,10 +67,18 @@ fn presenters() -> Presenters {
     presenters.push(Arc::new(
         xmip_authenticate_mysql_native_password::NativePasswordPresenter,
     ));
+    // NTLM's logon is made at the time the node's Clock reads, the
+    // system's, where the server says none (ADR-0068, amendment 2026-11-15).
+    #[cfg(feature = "authenticate-ntlm")]
+    presenters.push(Arc::new(xmip_authenticate_ntlm::NtlmPresenter::timed_by(
+        Arc::new(xmip_core::SystemClock),
+    )));
     #[cfg(feature = "authenticate-password")]
     presenters.push(Arc::new(xmip_authenticate_password::PasswordPresenter));
     #[cfg(feature = "authenticate-scram")]
     presenters.push(Arc::new(xmip_authenticate_scram::ScramPresenter));
+    #[cfg(feature = "authenticate-ssh-key")]
+    presenters.push(Arc::new(xmip_authenticate_ssh_key::SshKeyPresenter));
     Presenters::new(presenters)
 }
 

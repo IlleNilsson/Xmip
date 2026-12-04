@@ -1239,9 +1239,26 @@ line or SASL message, and `xcore` declared every mechanism in one list.
   `xmip-core-authenticate-<mechanism>`: the `Authenticator` that checks it
   inward and the `Presenter` (`authenticate::present`) that presents it
   outward. `api-key`, `basic`, `bearer`, `mutual-tls`, `password`, `scram`,
-  `aws-sigv4`, `azure-sas`, `azure-shared-key`, `mysql-native-password`
-  and `caching-sha2-password` present. HTTP's own Basic encoder
-  (`http/src/basic.rs`) is deleted.
+  `aws-sigv4`, `azure-sas`, `azure-shared-key`, `mysql-native-password`,
+  `caching-sha2-password`, `ssh-key` and `ntlm` present. HTTP's own Basic
+  encoder (`http/src/basic.rs`) is deleted, and so are the SFTP
+  transport's own signing with an Ed25519 key it read from its secret and
+  the SMB transport's own `NTLMv2` response: `ssh-key` signs SSH user
+  authentication with an `ssh-ed25519`, `ecdsa-sha2-nistp256` or `ssh-rsa`
+  key (`rsa-sha2-256`) over the signed data the SFTP client lays out
+  (`ssh::userauth::Signer`), and `ntlm` writes the NEGOTIATE and the
+  AUTHENTICATE the SMB session setup carries, with the MIC and the key
+  exchange MS-NLMP 3.1.5.1.2 asks for where the server says its time. The
+  `NTLMv2` arithmetic is `xmip-core-library-ntlm`'s, computed once beneath
+  the presenter, the gate and the SMB transport's far end. `ntlm`, like the
+  MySQL login plugins, presents a `password` identity
+  (`Presenter::presents`): a user and a password are what it proves, and
+  the protocol is only how. So a Party that logged on over SMB by its
+  `password` identity still does, as the user its value names, in the
+  domain the value names or else in its Location's `domain`, as SMB carried
+  it before, and no `ntlm` identity is needed outward. Where the server
+  says no time, the logon is made at the time the node's Clock reads,
+  handed to the presenter as the node builds it.
 - **A protocol carries an identity in a frame**: an HTTP `Authorization`
   value, SASL, a login, a key, a TLS client certificate, SSH user
   authentication, a security token, a login plugin. A technology declares
@@ -1284,6 +1301,16 @@ which links no mechanism's module (`xcore::mechanism::stand_in`, behind
 `xcore`'s `test-support` feature); a transport whose own secret goes out in a form of its own brings
 that form's presenter as `xmip-service` is built (`transport-http` brings
 `authenticate-basic`).
+
+Decided by the assistant while moving SSH keys and NTLM, for the owner to
+overrule: the SFTP client sends its public key request signed at once,
+never the unsigned query RFC 4252 section 7 allows first, since Xmip's SSH
+server answers none (open problem 291), and the SFTP loopback logs in with
+a password drawn for each pair, a key login proven by the transport's tests
+through a stand-in and by `ssh-key`'s against its inward side; the
+AUTHENTICATE names no workstation, and SMB's `workstation` setting is
+deleted, with no target service and no channel binding either (open
+problem 292).
 
 Provenance: the owner's three sentences, 2026-12-04; the frames, their
 names and the refusals' words are the assistant's, 2026-12-04.

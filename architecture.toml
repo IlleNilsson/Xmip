@@ -2031,7 +2031,7 @@ dependency = ["xmip-core-library-codec"]
 
 
   [xmip.core.library.ntlm]
-  description = "The NTLM message layout of MS-NLMP: NEGOTIATE, CHALLENGE and AUTHENTICATE read and written, the NTLMv2 client challenge inside a response, and the NTLMv2 response, computed once for the ntlm gate and the SMB transport; one layout, where the gates and SMB each carried their own until 2026-09-24. What a gate makes of a message stays with the gate."
+  description = "The NTLM message layout of MS-NLMP: NEGOTIATE, CHALLENGE and AUTHENTICATE read and written, the NTLMv2 client challenge inside a response, and the NTLMv2 arithmetic (the response, the session key, the MIC) computed once for the ntlm module's presenter and gate and SMB's far end. What a gate makes of a message stays with the gate."
   architecturalDomain = "Library"
   repositoryRole = "common-architecture"
   maturity = "scaffolded"
@@ -2058,7 +2058,7 @@ dependency = ["xmip-core-library-codec"]
 
 
   [xmip.core.library.ssh]
-  description = "SSH for Xmip: RFC 4251 wire types, the RFC 4253 transport layer (curve25519-sha256, ssh-ed25519, aes256-ctr, hmac-sha2-256), RFC 4252 user authentication and its signed data, an RFC 4254 session channel with a subsystem, and the keys, strict Ed25519 signatures and fingerprints SFTP and the ssh-key identifier and gate call."
+  description = "SSH for Xmip: RFC 4251 wire types, the RFC 4253 transport layer (curve25519-sha256, ssh-ed25519, aes256-ctr, hmac-sha2-256), RFC 4252 user authentication, a key's through a signer, an RFC 4254 session channel, the keys, signatures and fingerprints, and the OpenSSH private keys (Ed25519, ECDSA P-256, RSA) the ssh-key presenter signs with."
   architecturalDomain = "Library"
   repositoryRole = "common-architecture"
   maturity = "scaffolded"
