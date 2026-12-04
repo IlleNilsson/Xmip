@@ -167,6 +167,21 @@ pub(crate) mod kernel;
 ))]
 mod secured;
 
+/// What the far ends that check a login admit it through, each mechanism's
+/// inward side from its module (`admitting.rs`).
+#[cfg(any(
+    feature = "transport-aws-kinesis",
+    feature = "transport-aws-s3",
+    feature = "transport-aws-sns",
+    feature = "transport-aws-sqs",
+    feature = "transport-azure-blob",
+    feature = "transport-azure-event-hubs",
+    feature = "transport-azure-service-bus",
+    feature = "transport-mariadb",
+    feature = "transport-mysql"
+))]
+mod admitting;
+
 /// Every far end this build's linked transports have, in the order of their
 /// names, and after them those checking a secret (`secured::every`); a
 /// database file's under `directory`.
@@ -241,7 +256,9 @@ pub(crate) fn every(
     standing! {all, "transport-m-bus", "m-bus", terminal::meter(),
     "mbus://{far}", ["meter" = 1], false}
     standing! {all, "transport-mariadb", "mariadb",
-    stood(xmip_transport_mariadb::MariaDbTransport::loopback()),
+    stood(xmip_transport_mariadb::MariaDbTransport::loopback().with_wire(
+        xmip_transport_mariadb::MariaDb::default().admitting(admitting::plugin_account("xmip")),
+    )),
     "mariadb://{far}/probe/inbox/payload", ["database" = "probe", "user" = "xmip"], false}
     standing! {all, "transport-mdns", "mdns", Some(announced::browser()),
     "mdns://{far}/Probe._xmip._tcp.local?port=8080", [], false, announced::SERVICE}
@@ -259,7 +276,9 @@ pub(crate) fn every(
     stood(xmip_transport_mssql::MssqlTransport::loopback()),
     "mssql://{far}/probe/inbox/payload", ["database" = "probe", "user" = "xmip"], false}
     standing! {all, "transport-mysql", "mysql",
-    stood(xmip_transport_mysql::MySqlTransport::loopback().with_password("")),
+    stood(xmip_transport_mysql::MySqlTransport::loopback().with_wire(
+        xmip_transport_mysql::MySql::default().admitting(admitting::plugin_account("xmip")),
+    )),
     "mysql://{far}/probe/inbox/payload", ["database" = "probe", "user" = "xmip"], false}
     standing! {all, "transport-named-pipe", "named-pipe",
     stood(xmip_transport_named_pipe::NamedPipeTransport::loopback()),

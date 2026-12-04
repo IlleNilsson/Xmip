@@ -640,3 +640,136 @@ The JWS and the account key's JWK, its thumbprint and its ES256 check are
 written and read by the estate's one JOSE, `xmip-core-library-jose`; what
 RFC 8555 asks of a request stays in `acme` (ADR-0034 and ADR-0050,
 amendments 2026-11-16).
+
+## Amendment, 2026-12-03: a client presents a certificate secret, and IBM MQ speaks TLS as its protocol defines it
+
+Clause 3 of ADR-0019, amended 2026-12-03, hands a Send Location the
+identity it presents. A Party's `mutual-tls` identity or Xmip's own
+certificate is a `certificate` secret: one PEM text holding its chain, leaf
+first, and then its private key. Until this day only `tls::Identity`
+presented a client certificate, and it trusted only the anchors it was
+handed. IBM MQ spoke no TLS at all.
+
+- **`tls::ClientSettings::presenting`.** Settings that present a
+  certificate secret's chain and key when the server asks. They keep the
+  same name and trust (the operating system's store where none is given)
+  and resume no session. They are built at each connection, as the secret
+  is read, and nothing keeps them past it. Kafka and IBM MQ present through
+  it.
+- **A protocol's own suites and name.** `tls::suite` names the suites Xmip's
+  TLS speaks by IANA's names, every one an AEAD with an ephemeral key
+  exchange. `ClientSettings::offering` and `Identity::offering` narrow a
+  connection to the suites a protocol names, at the TLS versions they belong
+  to, so an IBM MQ `CipherSpec` named is the one agreed.
+  `ClientSettings::indicating` indicates a name of the protocol's own (SNI)
+  while the server's certificate is still checked for the given name or the
+  host. `ClientSettings::anchored` checks against given anchors alone.
+- **IBM MQ's channel in TLS.** A Location whose channel names a `CipherSpec`
+  names the same in `cipher_spec`, and its connections speak TLS from the
+  first byte, as IBM MQ does:
+  - It offers the suites the `CipherSpec` means alone. A weak one (RSA key
+    transport, CBC, an eight-byte tag, null, RC4, RC2, DES, 3DES, SSL 3.0,
+    TLS 1.0) is refused in words as the Location is built, as are AES in
+    CCM and a name IBM MQ does not give.
+  - It indicates the channel's name as IBM MQ writes it
+    (`to2e-qmgr1.chl.mq.ibm.com`), or the host's where `outbound_sni`
+    says so.
+  - It checks the queue manager's certificate against the operating
+    system's store for `tls_name` or the host.
+  - It presents the resolved certificate when asked, and the resolved
+    password in the user identification record (`MQCSP`) before `MQCONN`.
+- **A password goes inside TLS alone (decided 2026-12-04).** A Location
+  that presents a password, its own or a Party's, on a channel in the clear
+  is refused as its node starts, in words that name the secret and say to
+  name the channel's `CipherSpec` (`SSLCIPH`) in `cipher_spec`. Xmip sends
+  no password where anyone on the path could read it, and does not fall
+  back to sending it in the clear. A Party's certificate on a channel in the
+  clear is refused the same way, since it can only be presented in TLS.
+  Xmip's own certificate, presented where nothing names an identity, goes
+  out only where the channel speaks TLS, and a channel in the clear presents
+  none.
+  - A refusal is said in words: a channel that speaks otherwise, a
+    certificate refused or missing, and `2035` naming the user refused or
+    saying none was presented.
+- **The queue manager the tests stand up links no authenticator.** It is
+  handed the TLS a node's receives speak (`transport::Guard`) and the check
+  a login is asked of (`net::login::Check`), each a seam. Both directions
+  are proved: each presented identity admitted, and each refused with a
+  wrong secret, a stranger's certificate, none, another `CipherSpec`, or a
+  channel that speaks otherwise.
+
+Not built: `SSLPEER`, the queue manager's certificate checked by its
+distinguished name. Also not built: IBM MQ's Advanced Message Security,
+which waits on a CMS engine (open problem 52).
+
+Provenance: the round's brief, 2026-12-03, and the owner, 2026-12-04:
+*No sneaky things, do it right*. The hybrid of P-256 and ML-KEM-768 and a
+FIPS list of groups were drafted the same day and taken out by that
+ruling, recorded for after the demonstration. The names `presenting`,
+`offering`, `indicating`, `anchored`, `Suites` and `Admission` are the
+assistant's drafting, for the owner to overrule. The refusal of a password
+on a channel in the clear was drafted the same way and decided in the
+round, 2026-12-04. `tls_name`, the name a server's certificate is checked
+for, moved from `transport::sql` to the transport's root,
+`transport::TLS_NAME`, which the SQL technologies and IBM MQ read.
+
+## Amendment, 2026-12-04: Kafka speaks TLS and SASL, both sides, through the seams
+
+Until this day the kafka and redpanda technologies, and the Event wire over
+Kafka (ADR-0065 clause 3), spoke PLAINTEXT alone. A Location now chooses
+Kafka's security protocol by two settings, `tls` and `sasl`, said once in
+the kafka technology's declaration (`declaration::SECURITY`), which
+redpanda's declaration takes. One `kafka::Security` secures a Location's,
+a redpanda Location's and a Party's `Topic` on the Event wire alike.
+
+- **TLS is Xmip's own.** The hybrid key exchange first, the broker's
+  certificate checked against the operating system's store for its host or
+  `tls_name`, no session resumed. A Party's `mutual-tls` identity, or
+  Xmip's own certificate, is read at each connection and presented through
+  `tls::ClientSettings::presenting` when the broker asks. The technology's
+  `tls` feature links it; without it, `tls = true` is refused in words.
+- **SASL PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512, both sides, each in its
+  mechanism's module.** SCRAM's client and server are
+  `xmip-core-authenticate-scram`'s, PLAIN's message
+  `xmip-core-authenticate-password`'s (`plain`), and a transport reaches
+  them through the capability's presenting trait alone, keeping its
+  framing. A client's proof and a server's check use the keys the
+  credential store derives its verifiers with, so the two sides cannot
+  disagree. The SHA family is picked by `codec::digest::Sha`, SHA-512
+  beside SHA-256, and the store keeps a verifier under each hash. PLAIN is
+  refused in the clear. `SaslHandshake` v1 and `SaslAuthenticate` v1 carry
+  the messages; a session with a lifetime is logged in again at 85 per cent
+  of it, on the same connection, counted on the node's clock (KIP-368).
+  Each mechanism is its own module (the owner, 2026-12-04: *Each
+  authentication should be in its module aka repo*).
+- **The far end asks; it never answers for itself.** A `Session` accepted
+  through the node's guard (`transport::Guard`) answers in TLS and keeps
+  what the handshake proved under the names the identity gates read. One
+  handed an `Admission` logs its client in through
+  `authenticate::admit::Admit` (`transport::admit`), opened on the channel
+  it answers over: the mechanisms' inward sides before the identity gates,
+  built where they are linked (ADR-0068, amendment 2026-12-04), as
+  `net::login::Check` is for a one-message login. Before the login only
+  `ApiVersions` and the login are answered; a refused login is answered in
+  words and closed; a session past its lifetime closes at its next request.
+- **No technology depends on another for it** (ADR-0068). Kafka and
+  redpanda depend on the libraries `net`, `codec` and `tls`, and on no
+  identity technology, not even in their tests: a stand-in is handed
+  through the seam. The test that admits SCRAM through the real gates
+  belongs where concrete technologies meet, and is not written yet.
+
+Not built, recorded for after the demonstration of 2026-12-18: GSSAPI;
+OAUTHBEARER with an OAuth 2.0 client credentials token; `AWS_MSK_IAM`,
+which would present through Signature Version 4's own module,
+`xmip-core-authenticate-aws-sigv4`, since this day out of
+`xmip-core-transport-aws`; the Admin API's own security in redpanda.
+
+Provenance: the round's brief, 2026-12-03; the owner, 2026-12-04: *The core
+of Xmip shall be clean, all interactions should be done with 'interfaces'*
+and *No sneaky things, do it right*, which took OAUTHBEARER and
+`AWS_MSK_IAM` out of this round; *Each authentication should be in its
+module aka repo* and *outwards we just have to present an identity. It is
+no joke.* The names `Security`, `Admission`,
+`SECURITY`, `secured_by` and `tls_name`, the renewal at 85 per cent, and
+the refusal of PLAIN in the clear are the assistant's drafting, for the
+owner to overrule.

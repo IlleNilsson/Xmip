@@ -454,7 +454,7 @@ dependency = ["xmip-core-library-codec"]
   architecturalDomain = "Capability"
   repositoryRole = "common-capability"
   maturity = "scaffolded"
-  dependency = ["xmip-core-library-asn1", "xmip-core-library-codec", "xmip-core-library-tls", "xmip-core-library-net", "xmip-core-library-sql", "xmip-core-context", "xmip-core"]
+  dependency = ["xmip-core-library-asn1", "xmip-core-library-codec", "xmip-core-library-tls", "xmip-core-library-net", "xmip-core-library-sql", "xmip-core-library-mariadb", "xmip-core-context", "xmip-core-authenticate", "xmip-core"]
     [xmip.core.transport.amqp]
     maturity = "scaffolded"
     dependency = ["xmip-core-library-codec", "xmip-core-event", "xmip-core-library-net", "xmip-core-context", "xmip-core"]
@@ -742,15 +742,15 @@ dependency = ["xmip-core-library-codec"]
     dependency = ["xmip-core-transport-http", "xmip-core-library-codec", "xmip-core-library-net", "xmip-core"]
     [xmip.core.transport.ibm-mq]
     maturity = "scaffolded"
-    dependency = ["xmip-core-library-codec", "xmip-core-library-net", "xmip-core-context", "xmip-core"]
-    description = "IBM MQ transport: one message on a queue is one Stream — MQCONN, MQOPEN, MQPUT and MQGET on the MQ wire over TCP, against a queue manager or the in-process one this crate carries. A xmip-core-transport technology."
+    dependency = ["xmip-core-library-codec", "xmip-core-library-net", "xmip-core-library-tls", "xmip-core-context", "xmip-core"]
+    description = "IBM MQ transport: one message on a queue is one Stream — MQCONN, MQOPEN, MQPUT and MQGET over TCP, against a queue manager or this crate's in-process one; a channel's CipherSpec in the estate's TLS from the first byte (tls feature), a client certificate and the user identification record (MQCSP) presented. A xmip-core-transport technology."
     [xmip.core.transport.kafka]
     maturity = "scaffolded"
-    dependency = ["xmip-core-library-codec", "xmip-core-event", "xmip-core-library-net", "xmip-core"]
-    specification = "Apache Kafka protocol: Metadata v1, Produce v3, Fetch v4, record batches with CRC-32C and record headers; the event capability's wire events and the event binding, the Kafka binding's rules (ce_ record headers)"
+    dependency = ["xmip-core-library-codec", "xmip-core-event", "xmip-core-library-net", "xmip-core-library-tls", "xmip-core"]
+    specification = "Apache Kafka protocol: Metadata v1, Produce v3, Fetch v4, record batches with CRC-32C and record headers, SaslHandshake v1 and SaslAuthenticate v1 with re-authentication (KIP-43, KIP-152, KIP-368), the security protocols PLAINTEXT, SSL, SASL_PLAINTEXT and SASL_SSL; SASL PLAIN (RFC 4616), SCRAM-SHA-256 and SCRAM-SHA-512 (RFC 5802, RFC 7677); the event capability's wire events and the event binding, the Kafka binding's rules (ce_ record headers)"
     [xmip.core.transport.mariadb]
     maturity = "scaffolded"
-    description = "MariaDB transport: one row of a query is one Stream, a send is one INSERT; the client/server protocol of xmip-core-library-mariadb with MariaDB's native password, TLS through the estate's own behind the tls feature. A xmip-core-transport technology."
+    description = "MariaDB transport: one row of a query is one Stream, a send is one INSERT; the client/server protocol of xmip-core-library-mariadb, its login a plugin's presenter and its far end's check an Admit handed in, over the estate's TLS where asked. A xmip-core-transport technology."
     specification = "MariaDB client/server protocol, the protocol-41 handshake: native password, COM_QUERY text protocol"
     dependency = ["xmip-core-library-mariadb", "xmip-core-library-sql", "xmip-core-library-tls", "xmip-core"]
     [xmip.core.transport.modbus]
@@ -767,9 +767,9 @@ dependency = ["xmip-core-library-codec"]
     dependency = ["xmip-core-library-codec", "xmip-core-library-sql", "xmip-core-library-net", "xmip-core"]
     [xmip.core.transport.mysql]
     maturity = "scaffolded"
-    description = "MySQL transport: one row of a query is one Stream, a send is one INSERT; xmip-core-library-mariadb's protocol with MySQL's caching_sha2_password, full authentication over the estate's TLS or the server's RSA key. What Oracle changes in MySQL lands here only. Never a Storage server. A xmip-core-transport technology."
+    description = "MySQL transport: a query's row is one Stream, a send one INSERT; xmip-core-library-mariadb's protocol, its login a plugin's presenter, caching_sha2_password first, its far end's check an Admit handed in, the estate's TLS if asked. Oracle's MySQL changes stay here and in its login modules. Never a Storage server. A xmip-core-transport technology."
     specification = "MySQL client/server protocol, the protocol-41 handshake: caching_sha2_password (fast and full authentication, RSA-OAEP or TLS), mysql_native_password where a server still switches to it, COM_QUERY text protocol"
-    dependency = ["xmip-core-library-mariadb", "xmip-core-library-codec", "xmip-core-library-sql", "xmip-core-library-tls", "xmip-core"]
+    dependency = ["xmip-core-library-mariadb", "xmip-core-library-sql", "xmip-core-library-tls", "xmip-core"]
     [xmip.core.transport.named-pipe]
       dependency = ["xmip-core-library-net", "xmip-core-context", "xmip-core"]
     maturity = "scaffolded"
@@ -1168,10 +1168,22 @@ dependency = ["xmip-core-library-codec"]
     [xmip.core.authenticate.api-key]
     maturity = "scaffolded"
     dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec"]
+    [xmip.core.authenticate.aws-sigv4]
+    maturity = "scaffolded"
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec", "xmip-core-library-net"]
+    [xmip.core.authenticate.azure-sas]
+    maturity = "scaffolded"
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec", "xmip-core-library-net"]
+    [xmip.core.authenticate.azure-shared-key]
+    maturity = "scaffolded"
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec", "xmip-core-library-net"]
     [xmip.core.authenticate.basic]
     maturity = "scaffolded"
-    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify"]
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec"]
     [xmip.core.authenticate.bearer]
+    maturity = "scaffolded"
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec"]
+    [xmip.core.authenticate.caching-sha2-password]
     maturity = "scaffolded"
     dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec"]
     [xmip.core.authenticate.certificate]
@@ -1192,6 +1204,9 @@ dependency = ["xmip-core-library-codec"]
     [xmip.core.authenticate.mutual-tls]
     maturity = "scaffolded"
     dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify"]
+    [xmip.core.authenticate.mysql-native-password]
+    maturity = "scaffolded"
+    dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec"]
     [xmip.core.authenticate.ntlm]
     maturity = "scaffolded"
     dependency = ["xmip-core", "xmip-core-context", "xmip-core-identify", "xmip-core-library-codec", "xmip-core-library-ntlm"]
@@ -1315,11 +1330,11 @@ dependency = ["xmip-core-library-codec"]
     dependency = ["xmip-core-process", "xmip-core", "xmip-core-assign", "xmip-core-expression", "xmip-core-library-codec"]
 
   [xmip.core.send]
-  description = "Common Send Port, Send Group and Send Location functionality."
+  description = "The chain that resolves the identity a Send Location presents, through its Send Port and Send Port Group to the Xmip Sending Process, and the words each level is said in (ADR-0006; ADR-0019 clause 3)."
   architecturalDomain = "Capability"
   repositoryRole = "common-capability"
   maturity = "scaffolded"
-  dependency = ["xmip-core"]
+  dependency = []
 
   [xmip.core.node]
   description = "The Node: its roles, the capability it declares and the requirement work states, which a capability satisfies (ADR-0056); the scope, an Xmip URI as its path in the one tree, its node, stage and the one wildcard (ADR-0027); and what a System Process declares of itself, as text, opening no file: the file is xmip-core-runtime's (ADR-0053, ADR-0058)."
@@ -1467,12 +1482,12 @@ dependency = ["xmip-core-library-codec"]
     [xmip.core.archive.aws-s3]
     description = "S3 archive target: one item is one object in a bucket, its TOML metadata a second object under .meta, each created only where none is and never written over. A xmip-core-archive technology."
     maturity = "scaffolded"
-    dependency = ["xmip-core-transport-aws-s3"]
+    dependency = ["xmip-core-transport", "xmip-core-transport-aws-s3"]
     specification = "Amazon S3 REST API, Signature Version 4, through the aws-s3 transport client"
     [xmip.core.archive.azure-blob]
     description = "Azure Blob Storage archive target: one item is one blob in a container, its TOML metadata a second blob under .meta, each created only where none is and never written over. A xmip-core-archive technology."
     maturity = "scaffolded"
-    dependency = ["xmip-core-transport-azure-blob"]
+    dependency = ["xmip-core-transport", "xmip-core-transport-azure-blob"]
     specification = "Azure Blob Storage REST API, Shared Key authorization, through the azure-blob transport client"
     [xmip.core.archive.file]
     description = "File archive target: one item is one file under a directory, its TOML metadata in a tree beside it, each created whole and never written over. A xmip-core-archive technology."
@@ -1737,7 +1752,7 @@ dependency = ["xmip-core-library-codec"]
   architecturalDomain = "Platform"
   repositoryRole = "platform-service"
   maturity = "scaffolded"
-  dependency = ["xmip-core-abi", "xmip-core-route", "xmip-core", "xmip-core-library-net", "xmip-core-node", "xmip-core-cluster", "xmip-core-context", "xmip-core-contract", "xmip-core-demote", "xmip-core-prepare", "xmip-core-process", "xmip-core-promote", "xmip-core-transform"]
+  dependency = ["xmip-core-abi", "xmip-core-route", "xmip-core", "xmip-core-library-net", "xmip-core-node", "xmip-core-cluster", "xmip-core-context", "xmip-core-contract", "xmip-core-demote", "xmip-core-prepare", "xmip-core-process", "xmip-core-promote", "xmip-core-send", "xmip-core-transform"]
 
   # Platform since 2026-11-13 (ADR-0058, amendments of that date): it runs
   # the sync plane — the listener, the member links, the following — behind
@@ -1977,7 +1992,7 @@ dependency = ["xmip-core-library-codec"]
 
 
   [xmip.core.library.codec]
-  description = "Encoding primitives every layer shares, one copy of each: the one XML reader (over quick-xml: in memory, streamed, a tree, a flat scan), XML and TOML quoting, MIME, the character reader, byte cursor and writer, varint, hex, base64, PEM, text encodings, the CRC, SHA-1, SHA-256, HMAC and PBKDF2 (over sha2 and hmac), the civil calendar."
+  description = "Encoding primitives every layer shares, one copy of each: the one XML reader (over quick-xml: in memory, streamed, a tree, a flat scan), XML and TOML quoting, MIME, the character reader, byte cursor and writer, varint, hex, base64, PEM, text encodings, the CRC, SHA-1, SHA-256, SHA-512, HMAC and PBKDF2 (over sha2 and hmac), the civil calendar."
   architecturalDomain = "Library"
   repositoryRole = "common-architecture"
   maturity = "scaffolded"
@@ -2004,7 +2019,7 @@ dependency = ["xmip-core-library-codec"]
 
 
   [xmip.core.library.mariadb]
-  description = "The MariaDB client/server protocol, both halves: framing, the protocol-41 login and authentication switch, OK, ERR, EOF and text result sets, the native password, a client over TLS where asked, and the far end a test serves. One protocol for the MariaDB and MySQL transports, the archive target and Xmip Storage."
+  description = "The MariaDB client/server protocol, both halves: framing, the protocol-41 login and authentication switch, the seams a login plugin's answers and checks come through, OK, ERR, EOF and text result sets, a client over TLS where asked, and a test's far end. One protocol for the MariaDB and MySQL transports, the archive target and Xmip Storage."
   architecturalDomain = "Library"
   repositoryRole = "common-architecture"
   maturity = "scaffolded"
@@ -2152,6 +2167,11 @@ dependency = ["xmip-core-library-codec"]
       "xmip-core-audit-syslog",
       "xmip-core-audit-windows-event-log",
       "xmip-core-authenticate",
+      # The object cabinets sign and check by the mechanism's own module
+      # (`remote.rs`; ADR-0068, amendment 2026-12-04).
+      "xmip-core-authenticate-aws-sigv4",
+      "xmip-core-authenticate-azure-shared-key",
+      "xmip-core-authenticate-mysql-native-password",
       "xmip-core-authenticate-password",
       "xmip-core-authenticate-ssh-key",
       "xmip-core-authorize",

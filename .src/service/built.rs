@@ -51,8 +51,9 @@
 //! and it decides whether and when a send that failed is tried again
 //! (ADR-0048, amendment 2026-11-14).
 
+mod authenticate;
+
 use xmip_audit::program_audit::ProgramAudit;
-use xmip_authenticate::Authenticator;
 #[cfg(feature = "identify")]
 use xmip_identify::TransportIdentifier;
 use xmip_runtime::linked::{Linked, LinkedEngine, LinkedKeyStore, LinkedTransport, LocationPolicy};
@@ -60,7 +61,7 @@ use xmip_runtime::linked::{Linked, LinkedEngine, LinkedKeyStore, LinkedTransport
 /// What this build carries, and the audit an operator's act on a
 /// Subscription is recorded in.
 pub fn linked(audit: &ProgramAudit) -> Linked {
-    Linked {
+    authenticate::authenticating(Linked {
         transports: transports(),
         sources: sources(),
         engine: engine(),
@@ -68,13 +69,12 @@ pub fn linked(audit: &ProgramAudit) -> Linked {
         key_stores: key_stores(),
         #[cfg(feature = "identify")]
         transport_identifiers: transport_identifiers(),
-        authenticators: authenticators(),
         location_policies: location_policies(),
         #[cfg(feature = "resilience")]
         retry: Some(retry),
         audit: Some(audit.clone()),
         ..Linked::default()
-    }
+    })
 }
 
 /// The retry guard this build carries, as a Send Port's `retry` is built:
@@ -83,26 +83,6 @@ pub fn linked(audit: &ProgramAudit) -> Linked {
 #[cfg(feature = "resilience")]
 fn retry(tries: u32, backoff: std::time::Duration) -> Box<dyn xmip_resilience::Guard> {
     Box::new(xmip_resilience_retry::Retry::new(tries, backoff))
-}
-
-/// The authenticators this build carries, each taken where a Receive
-/// Location the node starts accepts its mechanism: `circumstance` in every
-/// build, since every node infers a circumstance where nothing was
-/// presented (ADR-0019 clause 7); `broker` in every build, which answers
-/// for the sender a broker delivered a message as (ADR-0019, amendment
-/// 2026-10-31); and those the site linked.
-#[allow(
-    unused_mut,
-    clippy::vec_init_then_push,
-    reason = "each push after the first is a feature this build may leave out"
-)]
-pub fn authenticators() -> Vec<Box<dyn Authenticator>> {
-    let mut authenticators: Vec<Box<dyn Authenticator>> = Vec::new();
-    authenticators.push(Box::new(xmip_authenticate::Circumstance));
-    authenticators.push(Box::new(xmip_authenticate::Broker));
-    #[cfg(feature = "authenticate-mutual-tls")]
-    authenticators.push(Box::new(xmip_authenticate_mutual_tls::Verifier::new()));
-    authenticators
 }
 
 /// The policies this build sets up from the Locations a node starts.
@@ -425,7 +405,7 @@ mod tests {
                 .all(|one| !one.schemes().is_empty()),
             "every transport is chosen by a scheme"
         );
-        assert_eq!(linked.scheme_problems(), Vec::<String>::new());
+        assert_eq!(linked.clashes(), Vec::<String>::new());
     }
 
     #[cfg(feature = "identify-ip")]
@@ -437,20 +417,6 @@ mod tests {
             .collect();
 
         assert_eq!(mechanisms.last().map(String::as_str), Some("ip"));
-    }
-
-    #[cfg(feature = "authenticate-mutual-tls")]
-    #[test]
-    fn a_handshake_the_transport_verified_is_authenticated_by_mutual_tls() {
-        let mechanisms: Vec<String> = authenticators()
-            .iter()
-            .map(|authenticator| authenticator.mechanism().name().to_string())
-            .collect();
-
-        assert!(
-            mechanisms.contains(&"mutual-tls".to_string()),
-            "{mechanisms:?}"
-        );
     }
 
     #[cfg(all(feature = "authorize-location", feature = "authenticate"))]
@@ -482,7 +448,7 @@ mod tests {
         let facts = IdentityFacts::evaluate(
             Alignment::None,
             AuthenticatedIdentity::new(
-                xmip_core::mechanism::mutual_tls(),
+                xmip_authenticate::mechanism::mutual_tls(),
                 "CN=anyone.example",
                 xmip_core::Established::Passed,
                 Verified::Proven,
@@ -548,19 +514,6 @@ mod tests {
             Decision::Wait(Duration::from_secs(5))
         );
         assert_eq!(guard.after(&failed(2)), Decision::Proceed, "its last try");
-    }
-
-    #[test]
-    fn every_build_verifies_a_drop_folders_implied_identity() {
-        let mechanisms: Vec<String> = authenticators()
-            .iter()
-            .map(|authenticator| authenticator.mechanism().name().to_string())
-            .collect();
-
-        assert!(
-            mechanisms.contains(&"circumstance".to_string()),
-            "{mechanisms:?}"
-        );
     }
 
     #[cfg(feature = "persist-rocksdb")]

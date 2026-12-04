@@ -4675,9 +4675,8 @@ owner's.
 **At GA:** required. A user moving to Xmip meets far ends that demand what
 their protocol's own standard defines, in both directions: the wire
 protected, by TLS or the protocol's own means, and proof of who Xmip is;
-52 of Xmip's 86 transports lack some of it, and none presents the identity
-a Party is configured with, where BizTalk's adapters and MuleSoft's
-connectors speak TLS and their far end's authentication.
+51 of Xmip's 86 transports lack some of it, where BizTalk's adapters and
+MuleSoft's connectors speak TLS and their far end's authentication.
 
 Found 2026-12-03 marking the register for GA, when the owner asked whether
 every transport has some kind of security, and checked in the code
@@ -4723,9 +4722,10 @@ about those two.
   the last column where its standard defines no protection. `—`: the
   transport does not take that side.
 - **presents**: what a Location presents to the far end, on a send and on
-  a receive that polls: the secret its own `secret` names, read as it
+  a receive that polls: the identity clause 3 of ADR-0019 resolves, the
+  Location's own `secret` or the Party its `party` names, read as it
   connects (`transport/.src/secured.rs`), beside the user its address or
-  settings name.
+  settings name, said by that mechanism's own module (amendment 2026-12-04).
 - **not spoken yet**: what the protocol's standard defines for protecting
   the wire or proving who Xmip is, and the transport does not speak. A
   number in parentheses is a problem here.
@@ -4764,7 +4764,7 @@ own too, and classical (below).
 | canopen | host | host | nothing | none in its standard |
 | coap | clear | clear | nothing | DTLS (RFC 7252 section 9) |
 | cotp | clear | clear | nothing | none in its standard |
-| db2 | clear | clear | a user's password | TLS: built, not linked into the service |
+| db2 | Xmip TLS | Xmip TLS | a user's password, a certificate | — |
 | dds | clear | clear | nothing | DDS Security |
 | dhcp | clear | clear | nothing | RFC 3118's authentication |
 | dicom | clear | clear | AE titles, no secret | TLS (PS3.15 Annex B) |
@@ -4774,30 +4774,30 @@ own too, and classical (below).
 | ethernet | host | host | nothing | none in its standard |
 | ethernet-ip | clear | clear | nothing | CIP Security |
 | file | host | host | nothing | none in its standard |
-| ftp | Xmip TLS | Xmip TLS | a user's password | — |
+| ftp | Xmip TLS | Xmip TLS | a user's password, a certificate | — |
 | google-cloud-storage | Xmip TLS | Xmip TLS | bearer token | — |
 | google-pub-sub | Xmip TLS | Xmip TLS | bearer token | — |
 | hart | host | host | nothing | none in its standard |
 | http | clear | Xmip TLS | a user's password, Basic | TLS on receive (68) |
-| ibm-mq | clear | clear | nothing | TLS on the channel; a user's password |
+| ibm-mq | Xmip TLS | Xmip TLS | a certificate, the channel name as SNI; a user's password (MQCSP) | SSLPEER; AMS (52); channel exits |
 | iec-60870-5-104 | clear | clear | nothing | IEC 62351 |
 | iec-61850 | clear | clear | nothing | IEC 62351 |
 | imap | clear | clear | a user's password | TLS, implicit or STARTTLS |
 | io-link | host | host | nothing | none in its standard |
 | iso-tp | host | host | nothing | none in its standard |
 | j1939 | host | host | nothing | none in J1939-21 |
-| kafka | clear | clear | nothing | TLS; SASL |
+| kafka | Xmip TLS | Xmip TLS | a certificate; SASL PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512 | SASL OAUTHBEARER and AWS_MSK_IAM, waiting for the owner |
 | knx | clear | clear | nothing | KNX IP Secure; KNX Data Secure |
 | lorawan | LoRaWAN AES | LoRaWAN AES | session keys | joining over the air |
 | m-bus | host | host | nothing | EN 13757-7's security modes |
-| mariadb | Xmip TLS | Xmip TLS | a user's password | — |
+| mariadb | Xmip TLS | Xmip TLS | a user's password, a certificate | — |
 | mdns | clear | clear | nothing | none in its standard |
 | mllp | clear | clear | nothing | none in its standard |
 | modbus | clear | clear | nothing | Modbus/TCP Security |
 | mqtt | clear | clear | a user's password | TLS |
 | msmq | clear | Xmip TLS | nothing | TLS on receive (68) |
 | mssql | clear | clear | a user's password | TLS, refused where required; Windows login |
-| mysql | Xmip TLS | Xmip TLS | a user's password | — |
+| mysql | Xmip TLS | Xmip TLS | a user's password (caching_sha2 or native), a certificate | — |
 | named-pipe | host | host | nothing | none in its standard |
 | nats | clear | clear | nothing | TLS; a token, a user's password or an NKey |
 | nats-jetstream | clear | clear | nothing | TLS; a token, a user's password or an NKey |
@@ -4811,7 +4811,7 @@ own too, and classical (below).
 | profinet | host | host | nothing | PROFINET's Security Classes |
 | rabbitmq | clear | clear | a user's password | TLS |
 | redis-streams | clear | clear | nothing | TLS; AUTH |
-| redpanda | clear | clear | nothing | TLS; SASL |
+| redpanda | Xmip TLS | Xmip TLS | a certificate; SASL PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512 | SASL OAUTHBEARER, waiting for the owner |
 | s7comm | clear | clear | nothing | none in its standard |
 | secs-gem | clear | clear | nothing | none in its standard |
 | serial | host | host | nothing | none in its standard |
@@ -4980,6 +4980,25 @@ HTTP part; SASL, SCRAM, Windows login, SMB's signing and IBM MQ's user;
 the hybrid SSH key exchange; then each industrial and radio protocol's
 own, in the order its users ask. Which first among the last is the
 owner's.
+
+Narrowed 2026-12-04 (the owner, 2026-12-03: *So mediate*; 2026-12-04:
+*Each authentication should be in its module aka repo*; *outwards we
+just have to present an identity. It is no joke*). db2 is linked with its
+TLS. Clause 3 is applied: a Send Location presents the identity the chain
+resolves, its own `secret` or its Party's. Kafka and Redpanda speak Xmip's
+TLS, mutual TLS, SASL PLAIN and SCRAM-SHA-256 and -512 in both directions;
+IBM MQ speaks Xmip's TLS with the channel name as SNI and the named
+CipherSpec held, mutual TLS and MQCSP. FTPS, MySQL, MariaDB and db2 present
+a certificate. Every sign-in mechanism is said by its own module under
+`authenticate/` through one `Presenter` trait and proved inward by the same
+module: SCRAM and PLAIN left `net::sasl`; AWS Signature Version 4, Azure
+Shared Key and Shared Access Signature, and MySQL's native and
+caching_sha2 passwords left their transports for modules of their own.
+Still not spoken: Kafka's SASL OAUTHBEARER and AWS_MSK_IAM, waiting for the
+owner; IBM MQ's SSLPEER, AMS (problem 52) and channel exits; HTTP's client
+certificate on send; SSH key and NTLM outward, next. PostgreSQL's MD5 and
+SCRAM logins are not built, and Oracle has no real O5LOGON: a real listener
+refuses it.
 
 ## 279. EDI is validated, and neither acknowledged nor agreed per Party
 
@@ -5195,6 +5214,74 @@ a slow ftps listing or handshake on the Mac, or never, which the node's audit
 of the ftps Receive Location's arrivals tells. Needed: that answer, and the
 same run on Linux.
 
+## 286. An archive presents no identity a node hands it
+
+**At GA:** required. A BizTalk user's tracking database and a Mule user's
+object store ask a secret at sign-in; an archive that cannot present one
+archives only where nothing is asked.
+
+Found 2026-12-04 moving every sign-in mechanism into its own module. A node
+hands its transports the presenters it links
+(`.src/service/built/authenticate.rs`) and its archives none.
+`archive/mariadb` logs in with no secret and refuses a configured password
+in words, since no login plugin's presenter reaches it (`src/lib.rs`,
+`NoSecret`). The S3 and Azure Blob archives sign with the `presenting` their
+builder hands them, which the System Test's cabinets do
+(`test/core/system-test/src/remote.rs`). Needed: the node hands each archive
+the presenters it links and the identity clause 3 of ADR-0019 resolves for
+it, as it does a Send Location.
+
+## 287. The HTTP writer takes a CR or LF inside a header
+
+**At GA:** required. A header value that ends a line splits the request
+(header injection), a known exploitable defect, which the Cyber Resilience
+Act asks a product to ship without; a moving user's far ends trust every
+request Xmip writes.
+
+Found 2026-12-04 by the round that moved the sign-in mechanisms.
+`net::head::write_fields` (`library/net/src/head.rs`) writes each name and
+value as handed, and every HTTP request and answer Xmip writes passes
+through it (`http/message.rs`, `framed`). The reader refuses a bare CR in a
+field already (`http/body.rs`), the writer does not: a value from a
+Message's context, a configured header or a secret holding CR, LF or NUL
+writes a header of its own. RFC 9110 section 5.5 allows none of the three in
+a field value. Needed: the writer refuses such a name or value in words, in
+the one place headers are written, with a test for each of the three.
+
+## 288. Xmip cannot act for the sender toward a Kerberos service
+
+**At GA:** after GA. BizTalk carries a Windows sender to its send side by an
+Enterprise Single Sign-On ticket mapped to stored secrets, not by Kerberos
+delegation; a moving user meets this only where a far end must see the
+original user.
+
+The owner, 2026-12-04, asked whether an identity can be carried through
+Xmip: *Impersonation via kerberos UPN and SPN is something to look at.*
+Today the sender's identity is carried as a record: the message's context
+holds the transport and the message identity, each with its evidence and
+Party, for the whole Journey (ADR-0019 clause 6), and outward a Send
+Location presents its own configured identity (clause 3); the sender's
+secret or ticket is never passed on. Inward Kerberos verifies an AP-REQ
+with the node's keytab (`authenticate/kerberos`); nothing asks a KDC for a
+ticket.
+
+Kerberos defines acting for a user in Microsoft's Service for User
+extensions (MS-SFU), which MIT Kerberos and Heimdal also speak: S4U2Self,
+where a service asks a ticket to itself for a user named by UPN, without the
+user's secret (protocol transition), and S4U2Proxy, where it uses that
+ticket to ask one for a target SPN the directory allows (constrained
+delegation, or resource-based on the target). To look at:
+
+- the outward side of `authenticate/kerberos`: a TGS exchange of Xmip's own
+  with the S4U extensions, presenting through the one `Presenter` trait;
+- which identity is the user: the Journey's message identity, its transport
+  identity, or a Party's mapping of either (clause 7);
+- what may ask it: protocol transition lets a node mint tickets for any user
+  to the SPNs it is allowed, so a Send Location asks it only where its
+  Party is authorized to, each ticket audited;
+- ADR-0022 clause 2: constrained and unconstrained delegation are distinct
+  identity contexts and run in distinct host processes.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5255,10 +5342,14 @@ C. A node runs          26   A provider other than core cannot plug in
                         277  A Kafka Location speaks no consumer groups,
                              compression or idempotent producer
                         278  Which transports protect their wire and
-                             present who they are: 52 of 86 lack some of
-                             their standard's, none presents a Party's
+                             present who they are: 51 of 86 lack some of
+                             their standard's
                         285  On the Mac, files dropped into the ftps
                              drop box are never taken
+                        286  An archive presents no identity a node hands
+                             it
+                        287  The HTTP writer takes a CR or LF inside a
+                             header
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
@@ -5280,7 +5371,8 @@ D. What a buyer checks  19   Tracking and message search
 After GA, recorded 2026-12-03: 282, `Start-XmipTest` tests the estate of
 the folder it is started in; 283, Xmip's TLS offers one of the three hybrid
 groups, and nothing signs post-quantum; 284, a test computer's copy keeps
-the sender's modification times, so cargo builds stale.
+the sender's modification times, so cargo builds stale. Recorded
+2026-12-04: 288, Xmip cannot act for the sender toward a Kerberos service.
 
 Phase D of 2026-09-23 named two things no problem recorded until
 2026-12-03: EDI acknowledgements and Party agreements (problem 279), and an

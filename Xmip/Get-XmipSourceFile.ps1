@@ -64,10 +64,11 @@ function Measure-XmipSourceCode {
 
         .DESCRIPTION
             Rust marks the boundary inside the file — everything from the
-            first `#[cfg(test)]` down is test, which is rust-style.md
-            section 2 and is what the gate has always counted. PowerShell and
-            C# mark it in the name instead, because the estate's rule is that
-            a test sits beside the code it tests in a file of its own.
+            first attribute that compiles only in a test build down is test
+            (Find-XmipRustTestLine), which is rust-style.md section 2.
+            PowerShell and C# mark it in the name instead, because the
+            estate's rule is that a test sits beside the code it tests in a
+            file of its own.
 
         .PARAMETER Line
             The file's lines.
@@ -101,13 +102,7 @@ function Measure-XmipSourceCode {
         return $Line.Count
     }
 
-    for ([int] $index = 0; $index -lt $Line.Count; $index++) {
-        if ($Line[$index] -match '^\s*#\[cfg\(test\)\]') {
-            return $index
-        }
-    }
-
-    return $Line.Count
+    return Find-XmipRustTestLine -Line $Line
 }
 
 

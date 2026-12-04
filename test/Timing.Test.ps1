@@ -109,9 +109,23 @@ BeforeAll {
 
     <#
         .SYNOPSIS
-            Where in `Line` a file's tests begin: its first `#[cfg(test)]`, or
-            the top of a file that is all test. With `Module`, the first
-            `#[cfg(test)]` that opens a module, past any attribute after it:
+            The next line in `Line` from `From` that compiles only in a test
+            build, as the module reads it once for every gate
+            (Find-XmipRustTestLine), or the line count.
+    #>
+    function Find-TestLine([string[]] $Line, [int] $From) {
+        return (& (Get-Module -Name Xmip) {
+                param($Line, $From)
+                Find-XmipRustTestLine -Line $Line -From $From
+            } $Line $From)
+    }
+
+    <#
+        .SYNOPSIS
+            Where in `Line` a file's tests begin: its first attribute only a
+            test build compiles, `#[cfg(test)]` or `#[cfg(all(test, ...))]`,
+            or the top of a file that is all test. With `Module`, the first
+            such attribute that opens a module, past any attribute after it:
             production code opens an account (`Spent::begin`), and a test
             item's own `#[cfg(test)]` above it does not make it a test's.
     #>
@@ -120,11 +134,8 @@ BeforeAll {
             return 0
         }
 
-        for ([int] $index = 0; $index -lt $Line.Count; $index++) {
-            if ($Line[$index] -notmatch '^\s*#\[cfg\(test\)\]') {
-                continue
-            }
-
+        for ([int] $index = (Find-TestLine -Line $Line -From 0); $index -lt $Line.Count;
+            $index = (Find-TestLine -Line $Line -From ($index + 1))) {
             [int] $next = $index + 1
             while ($Module -and $next -lt $Line.Count -and $Line[$next] -match '^\s*#\[') {
                 $next++

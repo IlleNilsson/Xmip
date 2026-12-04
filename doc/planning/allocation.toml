@@ -2654,3 +2654,26 @@ amendment of 2026-09-09) survived and the older one did not."""
 #   module/platform/persist/.src/storage/server.rs accept, and Watched
 #     -> .src/storage/server/accepting.rs accept, on net::accepting::each,
 #     and LISTENER; .src/storage/server/watched.rs Watched
+
+# Code placed once on 2026-12-04, the name a server's certificate is
+# checked for, once IBM MQ checked one too (ADR-0033, amendment
+# 2026-12-03):
+#   module/core/capability/transport/.src/sql/declared.rs TLS_NAME, which
+#   the SQL technologies and IBM MQ read
+#     -> .src/configured.rs TLS_NAME, transport::TLS_NAME
+
+# Code moved on 2026-12-04, each login of the MySQL family a mechanism in its
+# own module (ADR-0068, amendment 2026-12-04; the owner, 2026-12-04: *Each
+# authentication should be in its module aka repo*):
+#   module/core/library/mariadb/src/native_password.rs
+#     -> module/core/capability/authenticate/mysql-native-password, both
+#     directions; the library keeps the seams (src/authentication.rs) and
+#     the empty answer of a login with no secret (NoSecret)
+#   module/core/capability/transport/mysql/src/caching_sha2_password.rs
+#     -> module/core/capability/authenticate/caching-sha2-password, both
+#     directions, the server's RSA key and the far end's cache with them
+#   the client's plugin list and the far end's user and password in each
+#   MySQL-family technology
+#     -> module/core/capability/transport/.src/sql/plugins.rs, once: the
+#     presenters handed in as the client's plugins, an Admit handed in as
+#     the far end's check

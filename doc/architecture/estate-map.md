@@ -1,6 +1,6 @@
 # The Xmip estate
 
-336 repositories are declared and 292 of them are
+341 repositories are declared and 297 of them are
 mounted in this working tree.
 
 **Generated from `architecture.toml` and from the `.gitmodules` files
@@ -36,14 +36,14 @@ the estate tree, and are counted nowhere below.
 | Operation | 11 | 10 | 1 |
 | Platform | 4 | 4 | 0 |
 | Example | 4 | 4 | 0 |
-| Technology | 282 | 240 | 42 |
-| **Total** | 336 | 292 | 44 |
+| Technology | 287 | 245 | 42 |
+| **Total** | 341 | 297 | 44 |
 
 | Maturity | Declared | Mounted | Not mounted |
 | --- | ---: | ---: | ---: |
 | planned | 1 | 0 | 1 |
 | reserved | 43 | 0 | 43 |
-| scaffolded | 292 | 292 | 0 |
+| scaffolded | 297 | 297 | 0 |
 
 **Mounted means composed as a submodule, and composition happens at two
 levels** (ADR-0016, amended 2026-09-07). The root `.gitmodules` composes
@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 436720 lines of production
+Where each repository mounts and what it holds: 450008 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -580,56 +580,56 @@ hold no source to count.
 ├── module/
 │   ├── core/
 │   │   ├── capability/
-│   │   │   ├── transport                      10261
-│   │   │   │   ├── amqp                        2923
+│   │   │   ├── transport                      11560
+│   │   │   │   ├── kafka                       3833
+│   │   │   │   ├── ibm-mq                      3356
+│   │   │   │   ├── amqp                        2937
+│   │   │   │   ├── http                        2681
+│   │   │   │   ├── db2                         2555
 │   │   │   │   ├── opc-ua                      2551
-│   │   │   │   ├── db2                         2526
-│   │   │   │   ├── lorawan                     2483
+│   │   │   │   ├── lorawan                     2492
 │   │   │   │   ├── bluetooth                   2482
-│   │   │   │   ├── http                        2482
+│   │   │   │   ├── smb                         2246
 │   │   │   │   ├── nfs                         2235
-│   │   │   │   ├── smb                         2224
-│   │   │   │   ├── kafka                       2091
-│   │   │   │   ├── ibm-mq                      2002
 │   │   │   │   ├── serial                      1988
-│   │   │   │   ├── ftp                         1884
+│   │   │   │   ├── ftp                         1886
 │   │   │   │   ├── sftp                        1864
-│   │   │   │   ├── mssql                       1691
+│   │   │   │   ├── mssql                       1694
 │   │   │   │   ├── snmp                        1500
 │   │   │   │   ├── wireless-m-bus              1454
 │   │   │   │   ├── nats-jetstream              1422
 │   │   │   │   ├── as4                         1396
-│   │   │   │   ├── oracle                      1388
+│   │   │   │   ├── oracle                      1389
 │   │   │   │   ├── dns                         1303
 │   │   │   │   ├── s7comm                      1280
 │   │   │   │   ├── webdav                      1271
 │   │   │   │   ├── secs-gem                    1263
-│   │   │   │   ├── activemq                    1250
-│   │   │   │   ├── imap                        1232
-│   │   │   │   ├── mqtt                        1220
+│   │   │   │   ├── activemq                    1259
+│   │   │   │   ├── imap                        1243
+│   │   │   │   ├── mqtt                        1231
 │   │   │   │   ├── canopen                     1207
 │   │   │   │   ├── dicom                       1167
 │   │   │   │   ├── iec-61850                   1148
-│   │   │   │   ├── aws-s3                      1100
+│   │   │   │   ├── aws-s3                      1143
+│   │   │   │   ├── azure-blob                  1131
 │   │   │   │   ├── nats                        1091
-│   │   │   │   ├── azure-blob                  1087
+│   │   │   │   ├── aws-sns                     1063
+│   │   │   │   ├── google-cloud-storage        1062
 │   │   │   │   ├── m-bus                       1034
 │   │   │   │   ├── ethercat                    1032
-│   │   │   │   ├── google-cloud-storage        1028
-│   │   │   │   ├── aws-sns                     1017
+│   │   │   │   ├── aws-kinesis                 1018
 │   │   │   │   ├── as2                         1015
 │   │   │   │   ├── smtp                        1013
-│   │   │   │   ├── pop3                        1001
+│   │   │   │   ├── pop3                        1010
 │   │   │   │   ├── ethernet-ip                  983
+│   │   │   │   ├── azure-service-bus            982
 │   │   │   │   ├── hart                         968
-│   │   │   │   ├── aws-kinesis                  964
+│   │   │   │   ├── aws-sqs                      965
+│   │   │   │   ├── azure-event-grid             961
+│   │   │   │   ├── google-pub-sub               957
 │   │   │   │   ├── j1939                        955
 │   │   │   │   ├── uds                          948
-│   │   │   │   ├── azure-event-grid             944
-│   │   │   │   ├── azure-service-bus            940
-│   │   │   │   ├── google-pub-sub               922
 │   │   │   │   ├── redis-streams                914
-│   │   │   │   ├── aws-sqs                      911
 │   │   │   │   ├── profinet                     888
 │   │   │   │   ├── msmq                         884
 │   │   │   │   ├── cotp                         883
@@ -649,51 +649,56 @@ hold no source to count.
 │   │   │   │   ├── dds                          738
 │   │   │   │   ├── dnp3                         716
 │   │   │   │   ├── obd-ii                       676
+│   │   │   │   ├── redpanda                     669
 │   │   │   │   ├── ssdp                         651
 │   │   │   │   ├── ethernet                     645
+│   │   │   │   ├── azure-event-hubs             644
 │   │   │   │   ├── modbus                       641
 │   │   │   │   ├── coap                         640
-│   │   │   │   ├── redpanda                     623
-│   │   │   │   ├── azure-event-hubs             602
-│   │   │   │   ├── aws                          591
 │   │   │   │   ├── can-bus                      530
-│   │   │   │   ├── azure                        529
-│   │   │   │   ├── mysql                        509
 │   │   │   │   ├── bacnet                       505
 │   │   │   │   ├── sqlite                       504
 │   │   │   │   ├── mllp                         500
-│   │   │   │   ├── rabbitmq                     493
+│   │   │   │   ├── rabbitmq                     497
+│   │   │   │   ├── aws                          473
+│   │   │   │   ├── mariadb                      411
 │   │   │   │   ├── unix-socket                  396
 │   │   │   │   ├── named-pipe                   371
-│   │   │   │   ├── mariadb                      332
 │   │   │   │   ├── tcp                          305
-│   │   │   │   ├── postgresql                   273
-│   │   │   │   └── udp                          244
+│   │   │   │   ├── mysql                        302
+│   │   │   │   ├── postgresql                   274
+│   │   │   │   ├── udp                          244
+│   │   │   │   └── azure                        226
+│   │   │   ├── authenticate                    4327
+│   │   │   │   ├── scram                       1212
+│   │   │   │   ├── saml                         983
+│   │   │   │   ├── aws-sigv4                    814
+│   │   │   │   ├── kerberos                     797
+│   │   │   │   ├── ldap                         794
+│   │   │   │   ├── caching-sha2-password        757
+│   │   │   │   ├── oauth2                       610
+│   │   │   │   ├── ntlm                         580
+│   │   │   │   ├── azure-sas                    575
+│   │   │   │   ├── azure-shared-key             556
+│   │   │   │   ├── digest                       461
+│   │   │   │   ├── windows                      390
+│   │   │   │   ├── pam                          352
+│   │   │   │   ├── mysql-native-password        322
+│   │   │   │   ├── password                     303
+│   │   │   │   ├── ssh-key                      269
+│   │   │   │   ├── oidc                         226
+│   │   │   │   ├── jwt                          213
+│   │   │   │   ├── bearer                       165
+│   │   │   │   ├── api-key                      158
+│   │   │   │   ├── basic                        157
+│   │   │   │   ├── certificate                  153
+│   │   │   │   └── mutual-tls                   130
 │   │   │   ├── provision                       3831
 │   │   │   │   ├── internal-ca                 2553
 │   │   │   │   ├── acme                        1150
 │   │   │   │   ├── self-signed                   81
 │   │   │   │       declared, not built 1
 │   │   │   │       platform
-│   │   │   ├── authenticate                    2973
-│   │   │   │   ├── saml                         982
-│   │   │   │   ├── kerberos                     796
-│   │   │   │   ├── ldap                         781
-│   │   │   │   ├── oauth2                       597
-│   │   │   │   ├── ntlm                         579
-│   │   │   │   ├── digest                       448
-│   │   │   │   ├── scram                        393
-│   │   │   │   ├── windows                      377
-│   │   │   │   ├── pam                          339
-│   │   │   │   ├── ssh-key                      268
-│   │   │   │   ├── oidc                         225
-│   │   │   │   ├── jwt                          212
-│   │   │   │   ├── certificate                  152
-│   │   │   │   ├── api-key                       99
-│   │   │   │   ├── bearer                        94
-│   │   │   │   ├── password                      81
-│   │   │   │   ├── basic                         76
-│   │   │   │   └── mutual-tls                    74
 │   │   │   ├── process                         2863
 │   │   │   │   └── bpmn                        3498
 │   │   │   ├── prepare                         2422
@@ -707,26 +712,26 @@ hold no source to count.
 │   │   │   │       handlebars  jolt  jq  jsonata  liquid  mustache  tera
 │   │   │   │       xquery
 │   │   │   ├── expression                      2111
-│   │   │   ├── identify                        1454
+│   │   │   ├── identify                        1596
 │   │   │   │   ├── saml                         395
-│   │   │   │   ├── ip                           231
+│   │   │   │   ├── ip                           246
 │   │   │   │   ├── api-key                      226
-│   │   │   │   ├── dns                          194
+│   │   │   │   ├── dns                          208
 │   │   │   │   ├── username                     169
 │   │   │   │   ├── jwt                          166
+│   │   │   │   ├── header                       162
 │   │   │   │   ├── ntlm                         155
-│   │   │   │   ├── header                       148
+│   │   │   │   ├── cookie                       138
 │   │   │   │   ├── certificate                  130
 │   │   │   │   ├── oidc                         127
-│   │   │   │   ├── cookie                       124
+│   │   │   │   ├── transport                    124
 │   │   │   │   ├── kerberos                     116
-│   │   │   │   ├── transport                    109
-│   │   │   │   ├── party                         88
-│   │   │   │   ├── endpoint                      82
-│   │   │   │   ├── message                       81
-│   │   │   │   ├── mac                           71
-│   │   │   │   ├── ssh-key                       63
-│   │   │   │   └── contract                      52
+│   │   │   │   ├── party                        102
+│   │   │   │   ├── endpoint                      97
+│   │   │   │   ├── message                       96
+│   │   │   │   ├── mac                           86
+│   │   │   │   ├── contract                      68
+│   │   │   │   └── ssh-key                       63
 │   │   │   ├── secret                          1303
 │   │   │   │   ├── dpapi                        314
 │   │   │   │   ├── file                         198
@@ -804,17 +809,17 @@ hold no source to count.
 │   │   │   │   ├── http-api                     259
 │   │   │   │   └── grpc                         178
 │   │   │   ├── promote                          160
-│   │   │   ├── send                              88
+│   │   │   ├── send                             108
 │   │   │   ├── assign                            39
 │   │   │   ├── retain                            27
 │   │   │   │       declared, not built 5
 │   │   │   │       aws-s3  azure-blob  file  google-cloud-storage  sql
 │   │   │   └── migrate                            8
 │   │   ├── library/
-│   │   │   ├── net                            10002
-│   │   │   ├── codec                           6276
-│   │   │   ├── tls                             4297
-│   │   │   ├── mariadb                         1785
+│   │   │   ├── net                            10126
+│   │   │   ├── codec                           6415
+│   │   │   ├── tls                             4816
+│   │   │   ├── mariadb                         1939
 │   │   │   ├── ssh                             1749
 │   │   │   ├── sql                             1304
 │   │   │   ├── postgresql                       963
@@ -823,7 +828,7 @@ hold no source to count.
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/
-│   │       ├── operate                        54266  C# 33311 · Rust 20955
+│   │       ├── operate                        54267  C# 33311 · Rust 20956
 │   │       ├── cli                            12615
 │   │       ├── observe                         8830
 │   │       │   ├── otlp                         591
@@ -844,19 +849,19 @@ hold no source to count.
 │   │       ├── archive                         1435
 │   │       │   ├── sql                          253
 │   │       │   ├── parquet                      204
-│   │       │   ├── aws-s3                       163
-│   │       │   ├── google-cloud-storage         150
-│   │       │   ├── azure-blob                   138
+│   │       │   ├── aws-s3                       174
+│   │       │   ├── google-cloud-storage         153
+│   │       │   ├── azure-blob                   152
 │   │       │   ├── sqlite                       125
 │   │       │   ├── file                         105
-│   │       │   ├── mariadb                       87
+│   │       │   ├── mariadb                      101
 │   │       │   ├── postgresql                    62
 │   │       │   └── mssql                         59
 │   │       ├── declaration                      140
 │   │       └── diagnose                           9
 │   ├── foundation/
 │   │   ├── abi                                 8494  C# 4714 · Rust 3400 · PowerShell 380
-│   │   ├── core                                4694
+│   │   ├── core                                4716
 │   │   ├── message                             2117
 │   │   │   ├── avro                             300
 │   │   │   ├── json                             257
@@ -880,17 +885,17 @@ hold no source to count.
 │   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            55993
+│       ├── runtime                            56746
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
 │       │       declared, not built 1
 │       │       postgresql
-│       ├── configure                           5961
-│       └── cluster                             5217
+│       ├── configure                           6479
+│       └── cluster                             5218
 └── test/
     └── core/
-        ├── system-test                        19185
+        ├── system-test                        19506
         └── module                                83
 ```
 
@@ -947,7 +952,7 @@ Things Xmip does.
 | Repository | Maturity | Mount | Technologies |
 | --- | --- | --- | ---: |
 | `xmip-core-assign` | scaffolded | `module/core/capability/assign` | — |
-| `xmip-core-authenticate` | scaffolded | `module/core/capability/authenticate` | 18 |
+| `xmip-core-authenticate` | scaffolded | `module/core/capability/authenticate` | 23 |
 | `xmip-core-authorize` | scaffolded | `module/core/capability/authorize` | 14 |
 | `xmip-core-contract` | scaffolded | `module/core/capability/contract` | 20 |
 | `xmip-core-demote` | scaffolded | `module/core/capability/demote` | — |
@@ -972,13 +977,14 @@ Things Xmip does.
 | `xmip-core-transport` | scaffolded | `module/core/capability/transport` | 88 |
 | `xmip-core-unit` | scaffolded | `module/core/capability/unit` | — |
 
-### `xmip-core-authenticate`, 18 technologies
+### `xmip-core-authenticate`, 23 technologies
 
-All 18 composed in `module/core/capability/authenticate`.
+All 23 composed in `module/core/capability/authenticate`.
 
-- **scaffolded**, 18 — api-key, basic, bearer, certificate, digest, jwt,
-  kerberos, ldap, mutual-tls, ntlm, oauth2, oidc, pam, password, saml, scram,
-  ssh-key, windows
+- **scaffolded**, 23 — api-key, aws-sigv4, azure-sas, azure-shared-key, basic,
+  bearer, caching-sha2-password, certificate, digest, jwt, kerberos, ldap,
+  mutual-tls, mysql-native-password, ntlm, oauth2, oidc, pam, password, saml,
+  scram, ssh-key, windows
 
 ### `xmip-core-authorize`, 14 technologies
 

@@ -28,10 +28,12 @@ rewrite.
 Tests beside what they test get read and get updated; tests in a distant
 `test/` directory rot.
 
-So **the gate counts the lines above `#[cfg(test)]`**. A file that is 200 lines
-of code and 300 lines of tests is a well-tested file, not a long one, and a
-measure that cannot tell those apart would push tests out of the file to make a
-number go down.
+So **the gate counts the lines above `#[cfg(test)]`**, or above
+`#[cfg(all(test, ...))]`, which only a test build compiles too;
+`#[cfg(any(test, ...))]` and `#[cfg(not(test))]` are production. A file that
+is 200 lines of code and 300 lines of tests is a well-tested file, not a long
+one, and a measure that cannot tell those apart would push tests out of the
+file to make a number go down.
 
 ## 3. A function does one thing, and the number to read is branches
 

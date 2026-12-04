@@ -74,6 +74,34 @@ Describe 'Get-XmipSourceFile counts what a file holds' {
 
         New-FixtureFile -Path 'module/one/src/plain.rs' -Text @('a', 'b', 'c')
 
+        # Tests a feature gates as well. Until 2026-12-04 the count knew
+        # `#[cfg(test)]` alone, and ibm-mq's protection.rs, 213 lines of code,
+        # was gated as 471.
+        New-FixtureFile -Path 'module/one/src/featured.rs' -Text @(
+            'pub fn one() {}'
+            ''
+            '#[cfg(all(unix, any(windows, test), feature = "tls"))]'
+            'pub fn two() {}'
+            ''
+            '#[cfg(all(feature = "tls", test))]'
+            'mod tests {'
+            '    #[test]'
+            '    fn it() {}'
+            '}'
+        )
+
+        # Code a test build and another build both compile.
+        New-FixtureFile -Path 'module/one/src/either.rs' -Text @(
+            '#[cfg(any(test, feature = "fixture"))]'
+            'pub mod fixture {}'
+            ''
+            '#[cfg(not(test))]'
+            'pub fn real() {}'
+            ''
+            '#[cfg(all(not(test), unix))]'
+            'pub fn real_on_unix() {}'
+        )
+
         New-FixtureFile -Path 'module/one/target/generated.rs' -Text @(
             'this', 'was', 'not', 'written', 'by', 'anyone'
         )
@@ -113,6 +141,20 @@ Describe 'Get-XmipSourceFile counts what a file holds' {
         $file.Code | Should -Be 3
         $file.Tests | Should -Be 5
         $file.Total | Should -Be 8
+    }
+
+    It 'ends it at #[cfg(all(test, ...))] too, which compiles only in a test build' {
+        $file = $script:Found | Where-Object Path -eq 'module/one/src/featured.rs'
+
+        $file.Code | Should -Be 5
+        $file.Tests | Should -Be 5
+    }
+
+    It 'counts #[cfg(any(test, ...))] and #[cfg(not(test))] as production, built outside tests' {
+        $file = $script:Found | Where-Object Path -eq 'module/one/src/either.rs'
+
+        $file.Code | Should -Be 8
+        $file.Tests | Should -Be 0
     }
 
     It 'counts every line of a Rust file that has no test module' {

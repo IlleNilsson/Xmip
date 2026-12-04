@@ -5643,6 +5643,7 @@ dependencies = [
  "xmip-core-library-asn1",
  "xmip-core-library-codec",
  "xmip-core-library-jose",
+ "xmip-core-library-net",
  "xmip-core-library-ntlm",
  "xmip-core-library-tls",
 ]
@@ -5844,6 +5845,7 @@ dependencies = [
  "xmip-core-context",
  "xmip-core-identify",
  "xmip-core-library-codec",
+ "xmip-core-library-net",
 ]
 
 [[package]]
@@ -6082,6 +6084,7 @@ dependencies = [
  "xmip-core-process",
  "xmip-core-promote",
  "xmip-core-route",
+ "xmip-core-send",
  "xmip-core-transform",
 ]
 
@@ -7664,9 +7667,6 @@ dependencies = [
 [[package]]
 name = "xmip-core-send"
 version = "0.1.0"
-dependencies = [
- "xmip-core",
-]
 
 [[package]]
 name = "xmip-core-stream"
@@ -8320,6 +8320,7 @@ dependencies = [
  "xmip-core-context",
  "xmip-core-library-codec",
  "xmip-core-library-net",
+ "xmip-core-library-tls",
  "xmip-core-transport",
 ]
 
@@ -8400,6 +8401,7 @@ dependencies = [
  "xmip-core-event",
  "xmip-core-library-codec",
  "xmip-core-library-net",
+ "xmip-core-library-tls",
  "xmip-core-node",
  "xmip-core-resilience",
  "xmip-core-resilience-retry",

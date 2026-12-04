@@ -1179,3 +1179,111 @@ as Windows does, ignoring case; the far ends of AMQP, `RabbitMQ`,
 `ActiveMQ` and SMB are given the login they expect as a `transport::Login`
 (`logging_in`, SMB's `admitting`), where AMQP's and `RabbitMQ`'s took
 `Credentials`, and POP3's a `net::login::Check`, as FTP's is.
+
+## Amendment, 2026-12-03: clause 3 is applied, a Send Location presenting the first identity found
+
+The owner, 2026-12-03: *Xmip can offer its credentials or a safe
+configured credential, aka Party*; *We can offer more than BizTalk and
+MuleSoft. Do not cut this project short.* Until this day a Location
+presented its own secret alone (amendment 2026-10-29), and a Party's
+`send` identities were read and never presented (amendment 2026-11-06,
+*Not built*).
+
+- **Who presents is found once, as the node starts.** A Send Location
+  presents its own `secret`, or the Party its `party` names, never both;
+  naming neither, the Party its Send Port names, then the one its Send Port
+  Group names, then the Xmip Sending Process, which presents Xmip's own
+  certificate: the node's `[operate]` certificate and key (ADR-0034, the
+  `node` purpose). The first holder found is presented. One reading,
+  `configure::presenting::presents`, is the one the runtime resolves each
+  Send Location by and every editor shows. Send Ports leaving by one Send
+  Location agree on the Party they name, as do their Groups, or the node is
+  refused in words that say to name the Party on the Send Location.
+- **What is presented of the holder is decided by where the technology's
+  protocol carries an identity.** Each identity is resolved with its
+  mechanism, value and secret's name, never the secret. A Party presents
+  every `send` identity the technology carries, in the order it declares
+  them, each with its own secret, read as each connection is made
+  (`runtime::presenting`). A Party named on the Send Location that its
+  technology presents nothing of refuses the node in words. One named on
+  a Send Port or Group is passed over there, as is Xmip's own certificate
+  where the technology carries no client certificate or the node names
+  none. A Receive Location presents its own secret alone: the Parties it
+  takes are what it accepts.
+- **A certificate secret is one PEM text**: its chain, leaf first, then its
+  private key. FTPS, MySQL, MariaDB and Db2 present one where the server
+  asks, through `tls::ClientSettings::presenting` (ADR-0033, amendment
+  2026-12-03), as Kafka and IBM MQ do.
+- **A Departure records what was presented**: whose, at which level, and
+  each identity by mechanism, value and secret's name, in the words a
+  Journey shows: *sent to … presenting …*.
+
+Not built: a send over HTTP presents no client certificate, its TLS checked
+against the operating system's store alone.
+
+Provenance: the resolution order is clause 3's and ADR-0006's; the keys
+(`party` on a Send Location, Send Port and Send Port Group), the refusal's
+words and the record are the assistant's, 2026-12-03.
+
+## Amendment, 2026-12-04: each mechanism in its module, both directions, and a transport presents through a trait
+
+The owner, 2026-12-04: *Each authentication should be in its module aka
+repo*; *Identity, Authentication, Authorization*; *outwards we just have
+to present an identity. It is no joke.* Inward, an arrival passes the
+three gates of clause 2. Outward, Xmip presents the identity clause 3
+resolves and the far side does its own checking. Until this day the
+transports wrote what a mechanism says, each its own HTTP Basic, bearer
+line or SASL message, and `xcore` declared every mechanism in one list.
+
+- **A mechanism's two directions live in its one module**,
+  `xmip-core-authenticate-<mechanism>`: the `Authenticator` that checks it
+  inward and the `Presenter` (`authenticate::present`) that presents it
+  outward. `api-key`, `basic`, `bearer`, `mutual-tls`, `password`, `scram`,
+  `aws-sigv4`, `azure-sas`, `azure-shared-key`, `mysql-native-password`
+  and `caching-sha2-password` present. HTTP's own Basic encoder
+  (`http/src/basic.rs`) is deleted.
+- **A protocol carries an identity in a frame**: an HTTP `Authorization`
+  value, SASL, a login, a key, a TLS client certificate, SSH user
+  authentication, a security token, a login plugin. A technology declares
+  the frames it carries (`transport::Configured::FRAMES`) and, where its
+  Location's own secret goes out in a form of its own, that form
+  (`Configured::OWN`, or `Configured::own` where a setting chooses it, as
+  Kafka's `sasl`). It keeps its framing and nothing more. A presenter says
+  what goes in the frame, told whether TLS protects the channel
+  (`authenticate::present::Channel`), and a mechanism whose standard
+  forbids a clear channel refuses there, as SASL PLAIN does (RFC 4616
+  section 5).
+- **A Party's identity goes out where a linked presenter of its mechanism
+  presents it in a frame the technology carries.** It is passed over
+  otherwise, refusing the node where the Party is the Send Location's own,
+  as the amendment of 2026-12-03 has it. A Location's own secret whose
+  forms no linked presenter presents refuses the node, naming the secret
+  and the forms.
+- **A mechanism is declared by the module that implements it**
+  (`Mechanism::declare`, naming the module). The program collects the
+  declarations of the modules it links (`runtime::linked::Linked::declared`),
+  and two modules declaring one name refuse the node, naming both
+  (`xcore::mechanism::Declared::collect`; ADR-0068, amendment 2026-12-04).
+  A Party's identity names its mechanism by a word looked up among them,
+  no longer in a list `xcore` kept (`xcore::mechanism::named` of the
+  amendment of 2026-11-06, deleted): a word no linked module declares
+  refuses the node, *the Party 'x' has an identity under 'y', a mechanism
+  no module this program links declares*.
+
+Decided by the assistant while building, for the owner to overrule:
+OAUTHBEARER is not presented by `bearer`, its SASL framing left to the
+technology that needs it; a mechanism several modules read is declared
+once by the capability they share, the identities the identify capability
+recognizes (`bearer`, `mutual-tls`, `ssh-key` and the rest) in
+`identify::mechanism`, and `password`, `circumstance` and
+`peer-credentials`, which only authentication reads, in
+`authenticate::mechanism`; a mechanism only tests use (`anonymous`,
+`edi-x12-interchange`, `passkey`) is a stand-in in those tests, declared by
+no module, and so is every mechanism in a test below the capabilities,
+which links no mechanism's module (`xcore::mechanism::stand_in`, behind
+`xcore`'s `test-support` feature); a transport whose own secret goes out in a form of its own brings
+that form's presenter as `xmip-service` is built (`transport-http` brings
+`authenticate-basic`).
+
+Provenance: the owner's three sentences, 2026-12-04; the frames, their
+names and the refusals' words are the assistant's, 2026-12-04.

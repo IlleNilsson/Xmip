@@ -309,3 +309,67 @@ seam was added.
 `http/src/event_wire.rs` at no `Instant` at all. Neither read it, so the
 count does not move: 94 production `Instant::now` readings, its ceiling.
 The assistant's, 2026-11-17.
+
+## Amendment, 2026-12-04: a transport presents and admits through traits, and the program collects the mechanisms
+
+The owner, 2026-12-04: *Each authentication should be in its module aka
+repo*; *outwards we just have to present an identity. It is no joke.*
+Until this day the transports carried their own code for what a mechanism
+says: HTTP's Basic encoder, the bearer lines of the Google technologies,
+the signatures of the vendors' requests. And `xcore` declared every
+mechanism Xmip implements in one list, `xcore::mechanism::named` looking a
+word up there, so the foundation knew every technology by name.
+
+- **A transport reaches an identity's mechanism through a trait alone.**
+  Outward it holds `authenticate::present::Presenter`, handed in by the
+  runtime as it resolves what a Location presents (ADR-0019 clause 3,
+  amendments 2026-12-03 and 2026-12-04). Inward, a far end steps a client
+  through `authenticate::admit`. The transport capability re-exports both
+  (`transport::Frame`, `Form`, `Said`, `Step`, `Exchange`, `Channel`,
+  `transport::admit`), so a technology has no Cargo edge to the
+  authenticate capability and none to a mechanism's module. A test that
+  needs a presenter has `transport::stand_in::StandIn`, which says the
+  secret as it is in any frame.
+- **Inward, a far end asks and never answers.** A far end that logs a
+  client in, or takes a signed request, is handed an
+  `authenticate::admit::Admit`, built where the mechanisms are linked:
+  `Gated` puts each mechanism's inward side (`Inward`, in its module)
+  before the gates (`Gates`). The far end opens each exchange with what
+  it knows as it opens (`Opening`: the channel, the user its protocol
+  named first, a nonce it issued), steps the client's messages through
+  it — SASL's in turn, a signed request in one, its challenge the request
+  as `net::http::signing` writes it — and serves only an
+  `Answer::Admitted`. The mechanism's module turns what the client
+  presents into a claim carrying its proof (`Claim::Presented`), and the
+  claim passes the inward chain every arrival passes: identify,
+  authenticate, authorize (ADR-0019 clause 2). A far end standing alone,
+  as the System Tests' do, has one authenticator as its gates
+  (`admit::Proving`). Every technology riding on HTTP signs a request and
+  admits one the one way (`http::signed`); a test that needs a far end
+  has a stand-in's (`http::fixture::admitting`, Kafka's
+  `tests/security/stand_in.rs`).
+- **`xmip-service` is the composition root.** It links each presenter
+  behind its feature (`authenticate-<mechanism>`), hands the runtime the
+  presenters (`runtime::linked::Linked::presenters`) and the mechanisms
+  its authenticators and presenters declare (`Linked::mechanisms`), which
+  the runtime joins with its identifiers' (`Linked::declared`), and a
+  transport whose own secret goes out in a form of its own brings that
+  form's presenter.
+- **Core holds the types, never the list.** `xcore::Mechanism` stays: a
+  mechanism's name, class, layer, assurance and the module that declares
+  it. A module implementing a mechanism declares it. The `Mechanisms`
+  trait answers the words a configuration writes, as a node builds its
+  Parties (`runtime::parties::Parties::of`), and
+  `xcore::mechanism::Declared::collect` builds one from what the program
+  links, refusing a name two modules declare, in words naming both. The
+  node refuses to start on that (`Linked::clashes`), as it does on a
+  scheme two transports declare.
+
+Edges added: `xmip-core-transport` to `xmip-core-authenticate`, the
+capability's trait crate; `xmip-core-transport` to
+`xmip-core-library-mariadb`, optional behind its `mariadb` feature, for the
+login plugins' framing. No technology gained an edge to a mechanism's
+module.
+
+Provenance: the owner's sentences, 2026-12-04; the traits' shape, the
+stand-in and the refusal's words are the assistant's, 2026-12-04.

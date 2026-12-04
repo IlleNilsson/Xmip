@@ -11,14 +11,19 @@ members = [
     "module/core/capability/assign",
     "module/core/capability/authenticate",
     "module/core/capability/authenticate/api-key",
+    "module/core/capability/authenticate/aws-sigv4",
+    "module/core/capability/authenticate/azure-sas",
+    "module/core/capability/authenticate/azure-shared-key",
     "module/core/capability/authenticate/basic",
     "module/core/capability/authenticate/bearer",
+    "module/core/capability/authenticate/caching-sha2-password",
     "module/core/capability/authenticate/certificate",
     "module/core/capability/authenticate/digest",
     "module/core/capability/authenticate/jwt",
     "module/core/capability/authenticate/kerberos",
     "module/core/capability/authenticate/ldap",
     "module/core/capability/authenticate/mutual-tls",
+    "module/core/capability/authenticate/mysql-native-password",
     "module/core/capability/authenticate/ntlm",
     "module/core/capability/authenticate/oauth2",
     "module/core/capability/authenticate/oidc",
@@ -495,8 +500,22 @@ identify-certificate = ["identify", "dep:xmip-identify-certificate"]
 # `mutual-tls` records what the handshake proved, for a Receive Location
 # whose `accept.mechanism` names it; `location` admits at each Receive
 # Location the node starts what its `accept` declares it takes. A site links
-# those it names.
+# those it names. A mechanism's module carries both its directions — what
+# checks it inward and what presents it outward — and declares the
+# mechanism, which the build collects into the mechanisms it knows (the
+# owner, 2026-12-04: *Each authentication should be in its module aka repo*;
+# ADR-0068, amendment 2026-12-04).
+authenticate-api-key = ["authenticate", "dep:xmip-authenticate-api-key"]
+authenticate-aws-sigv4 = ["authenticate", "dep:xmip-authenticate-aws-sigv4"]
+authenticate-azure-sas = ["authenticate", "dep:xmip-authenticate-azure-sas"]
+authenticate-azure-shared-key = ["authenticate", "dep:xmip-authenticate-azure-shared-key"]
+authenticate-basic = ["authenticate", "dep:xmip-authenticate-basic"]
+authenticate-bearer = ["authenticate", "dep:xmip-authenticate-bearer"]
+authenticate-caching-sha2-password = ["authenticate", "dep:xmip-authenticate-caching-sha2-password"]
 authenticate-mutual-tls = ["authenticate", "dep:xmip-authenticate-mutual-tls"]
+authenticate-mysql-native-password = ["authenticate", "dep:xmip-authenticate-mysql-native-password"]
+authenticate-password = ["authenticate", "dep:xmip-authenticate-password"]
+authenticate-scram = ["authenticate", "dep:xmip-authenticate-scram"]
 authorize-location = ["authorize", "dep:xmip-authorize-location"]
 
 # The transports xmip-service links and hands to the node it starts
@@ -522,7 +541,11 @@ authorize-location = ["authorize", "dep:xmip-authorize-location"]
 # terminates no TLS (ADR-0033, amendment 2026-11-13). The vendors' present
 # the secret their Location names, a password secret holding an access key's
 # secret, a shared key or a bearer token (ADR-0015, amendment 2026-11-25).
-# sftp takes files
+# A transport whose own secret goes out in forms of its own brings their
+# presenters: http Basic, the Google ones Bearer, kafka and redpanda
+# PLAIN and SCRAM, mysql and mariadb their login plugins, the AWS ones
+# Signature Version 4, Azure Blob its Shared Key and Event Hubs and Service
+# Bus their Shared Access Signature (ADR-0019 clause 3, amendment 2026-12-04). sftp takes files
 # from and puts them on an SFTP server, each under its name: the Parties'
 # far end the System Tests serve nodes on machines of their own (ADR-0028,
 # amendment 2026-10-22). CAN and what rides on it — canopen, iso-tp, j1939,
@@ -548,11 +571,31 @@ transport-activemq = ["dep:xmip-transport-activemq"]
 transport-amqp = ["dep:xmip-transport-amqp"]
 transport-as2 = ["dep:xmip-transport-as2", "xmip-transport-as2/tls"]
 transport-as4 = ["dep:xmip-transport-as4", "xmip-transport-as4/tls"]
-transport-aws-kinesis = ["dep:xmip-transport-aws-kinesis", "xmip-transport-aws-kinesis/tls"]
-transport-aws-s3 = ["dep:xmip-transport-aws-s3", "xmip-transport-aws-s3/tls"]
-transport-aws-sns = ["dep:xmip-transport-aws-sns", "xmip-transport-aws-sns/tls"]
-transport-aws-sqs = ["dep:xmip-transport-aws-sqs", "xmip-transport-aws-sqs/tls"]
-transport-azure-blob = ["dep:xmip-transport-azure-blob", "xmip-transport-azure-blob/tls"]
+transport-aws-kinesis = [
+    "dep:xmip-transport-aws-kinesis",
+    "xmip-transport-aws-kinesis/tls",
+    "authenticate-aws-sigv4",
+]
+transport-aws-s3 = [
+    "dep:xmip-transport-aws-s3",
+    "xmip-transport-aws-s3/tls",
+    "authenticate-aws-sigv4",
+]
+transport-aws-sns = [
+    "dep:xmip-transport-aws-sns",
+    "xmip-transport-aws-sns/tls",
+    "authenticate-aws-sigv4",
+]
+transport-aws-sqs = [
+    "dep:xmip-transport-aws-sqs",
+    "xmip-transport-aws-sqs/tls",
+    "authenticate-aws-sigv4",
+]
+transport-azure-blob = [
+    "dep:xmip-transport-azure-blob",
+    "xmip-transport-azure-blob/tls",
+    "authenticate-azure-shared-key",
+]
 transport-azure-event-grid = [
     "dep:xmip-transport-azure-event-grid",
     "xmip-transport-azure-event-grid/tls",
@@ -560,10 +603,12 @@ transport-azure-event-grid = [
 transport-azure-event-hubs = [
     "dep:xmip-transport-azure-event-hubs",
     "xmip-transport-azure-event-hubs/tls",
+    "authenticate-azure-sas",
 ]
 transport-azure-service-bus = [
     "dep:xmip-transport-azure-service-bus",
     "xmip-transport-azure-service-bus/tls",
+    "authenticate-azure-sas",
 ]
 transport-bacnet = ["dep:xmip-transport-bacnet"]
 transport-bluetooth = ["dep:xmip-transport-bluetooth"]
@@ -571,7 +616,7 @@ transport-can-bus = ["dep:xmip-transport-can-bus", "xmip-transport-can-bus/socke
 transport-canopen = ["dep:xmip-transport-canopen", "xmip-transport-can-bus/socketcan"]
 transport-coap = ["dep:xmip-transport-coap"]
 transport-cotp = ["dep:xmip-transport-cotp"]
-transport-db2 = ["dep:xmip-transport-db2"]
+transport-db2 = ["dep:xmip-transport-db2", "xmip-transport-db2/tls"]
 transport-dds = ["dep:xmip-transport-dds"]
 transport-dhcp = ["dep:xmip-transport-dhcp"]
 transport-dicom = ["dep:xmip-transport-dicom"]
@@ -585,14 +630,16 @@ transport-ftp = ["dep:xmip-transport-ftp", "xmip-transport-ftp/tls"]
 transport-google-cloud-storage = [
     "dep:xmip-transport-google-cloud-storage",
     "xmip-transport-google-cloud-storage/tls",
+    "authenticate-bearer",
 ]
 transport-google-pub-sub = [
     "dep:xmip-transport-google-pub-sub",
     "xmip-transport-google-pub-sub/tls",
+    "authenticate-bearer",
 ]
 transport-hart = ["dep:xmip-transport-hart"]
-transport-http = ["dep:xmip-transport-http", "xmip-transport-http/tls"]
-transport-ibm-mq = ["dep:xmip-transport-ibm-mq"]
+transport-http = ["dep:xmip-transport-http", "xmip-transport-http/tls", "authenticate-basic"]
+transport-ibm-mq = ["dep:xmip-transport-ibm-mq", "xmip-transport-ibm-mq/tls"]
 transport-iec-60870-5-104 = ["dep:xmip-transport-iec-60870-5-104"]
 transport-iec-61850 = ["dep:xmip-transport-iec-61850"]
 transport-imap = ["dep:xmip-transport-imap"]
@@ -602,18 +649,31 @@ transport-imap = ["dep:xmip-transport-imap"]
 transport-io-link = ["dep:xmip-transport-io-link", "dep:xmip-transport-serial"]
 transport-iso-tp = ["dep:xmip-transport-iso-tp", "xmip-transport-can-bus/socketcan"]
 transport-j1939 = ["dep:xmip-transport-j1939", "xmip-transport-can-bus/socketcan"]
-transport-kafka = ["dep:xmip-transport-kafka"]
+transport-kafka = [
+    "dep:xmip-transport-kafka",
+    "xmip-transport-kafka/tls",
+    "authenticate-password",
+    "authenticate-scram",
+]
 transport-knx = ["dep:xmip-transport-knx"]
 transport-lorawan = ["dep:xmip-transport-lorawan"]
 transport-m-bus = ["dep:xmip-transport-m-bus"]
-transport-mariadb = ["dep:xmip-transport-mariadb"]
+transport-mariadb = [
+    "dep:xmip-transport-mariadb",
+    "authenticate-caching-sha2-password",
+    "authenticate-mysql-native-password",
+]
 transport-mdns = ["dep:xmip-transport-mdns"]
 transport-mllp =["dep:xmip-transport-mllp"]
 transport-modbus = ["dep:xmip-transport-modbus"]
 transport-mqtt = ["dep:xmip-transport-mqtt"]
 transport-msmq = ["dep:xmip-transport-msmq", "xmip-transport-msmq/tls"]
 transport-mssql = ["dep:xmip-transport-mssql"]
-transport-mysql = ["dep:xmip-transport-mysql"]
+transport-mysql = [
+    "dep:xmip-transport-mysql",
+    "authenticate-caching-sha2-password",
+    "authenticate-mysql-native-password",
+]
 transport-named-pipe = ["dep:xmip-transport-named-pipe"]
 transport-nats = ["dep:xmip-transport-nats"]
 transport-nats-jetstream = ["dep:xmip-transport-nats-jetstream"]
@@ -627,7 +687,12 @@ transport-postgresql = ["dep:xmip-transport-postgresql"]
 transport-profinet = ["dep:xmip-transport-profinet", "xmip-transport-ethernet/packet"]
 transport-rabbitmq = ["dep:xmip-transport-rabbitmq"]
 transport-redis-streams = ["dep:xmip-transport-redis-streams"]
-transport-redpanda = ["dep:xmip-transport-redpanda"]
+transport-redpanda = [
+    "dep:xmip-transport-redpanda",
+    "xmip-transport-redpanda/tls",
+    "authenticate-password",
+    "authenticate-scram",
+]
 transport-s7comm = ["dep:xmip-transport-s7comm"]
 transport-secs-gem = ["dep:xmip-transport-secs-gem"]
 transport-serial = ["dep:xmip-transport-serial"]
@@ -694,7 +759,17 @@ xmip-assign = { workspace = true, optional = true }
 xmip-audit = { workspace = true, optional = true }
 xmip-audit-file = { workspace = true, optional = true }
 xmip-authenticate = { workspace = true, optional = true }
+xmip-authenticate-api-key = { workspace = true, optional = true }
+xmip-authenticate-aws-sigv4 = { workspace = true, optional = true }
+xmip-authenticate-azure-sas = { workspace = true, optional = true }
+xmip-authenticate-azure-shared-key = { workspace = true, optional = true }
+xmip-authenticate-basic = { workspace = true, optional = true }
+xmip-authenticate-bearer = { workspace = true, optional = true }
+xmip-authenticate-caching-sha2-password = { workspace = true, optional = true }
 xmip-authenticate-mutual-tls = { workspace = true, optional = true }
+xmip-authenticate-mysql-native-password = { workspace = true, optional = true }
+xmip-authenticate-password = { workspace = true, optional = true }
+xmip-authenticate-scram = { workspace = true, optional = true }
 xmip-authorize = { workspace = true, optional = true }
 xmip-authorize-location = { workspace = true, optional = true }
 xmip-cluster = { workspace = true, optional = true }
@@ -1300,7 +1375,17 @@ xmip-audit-file = { package = "xmip-core-audit-file", path = "module/core/operat
 xmip-audit-syslog = { package = "xmip-core-audit-syslog", path = "module/core/operation/audit/syslog" }
 xmip-audit-windows-event-log = { package = "xmip-core-audit-windows-event-log", path = "module/core/operation/audit/windows-event-log" }
 xmip-authenticate = { package = "xmip-core-authenticate", path = "module/core/capability/authenticate" }
+xmip-authenticate-api-key = { package = "xmip-core-authenticate-api-key", path = "module/core/capability/authenticate/api-key" }
+xmip-authenticate-aws-sigv4 = { package = "xmip-core-authenticate-aws-sigv4", path = "module/core/capability/authenticate/aws-sigv4" }
+xmip-authenticate-azure-sas = { package = "xmip-core-authenticate-azure-sas", path = "module/core/capability/authenticate/azure-sas" }
+xmip-authenticate-azure-shared-key = { package = "xmip-core-authenticate-azure-shared-key", path = "module/core/capability/authenticate/azure-shared-key" }
+xmip-authenticate-basic = { package = "xmip-core-authenticate-basic", path = "module/core/capability/authenticate/basic" }
+xmip-authenticate-bearer = { package = "xmip-core-authenticate-bearer", path = "module/core/capability/authenticate/bearer" }
+xmip-authenticate-caching-sha2-password = { package = "xmip-core-authenticate-caching-sha2-password", path = "module/core/capability/authenticate/caching-sha2-password" }
 xmip-authenticate-mutual-tls = { package = "xmip-core-authenticate-mutual-tls", path = "module/core/capability/authenticate/mutual-tls" }
+xmip-authenticate-mysql-native-password = { package = "xmip-core-authenticate-mysql-native-password", path = "module/core/capability/authenticate/mysql-native-password" }
+xmip-authenticate-password = { package = "xmip-core-authenticate-password", path = "module/core/capability/authenticate/password" }
+xmip-authenticate-scram = { package = "xmip-core-authenticate-scram", path = "module/core/capability/authenticate/scram" }
 xmip-authorize = { package = "xmip-core-authorize", path = "module/core/capability/authorize" }
 xmip-authorize-location = { package = "xmip-core-authorize-location", path = "module/core/capability/authorize/location" }
 xmip-cluster = { package = "xmip-core-cluster", path = "module/platform/cluster" }
