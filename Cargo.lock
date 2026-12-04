@@ -5313,7 +5313,17 @@ dependencies = [
  "xmip-core-audit-syslog",
  "xmip-core-audit-windows-event-log",
  "xmip-core-authenticate",
+ "xmip-core-authenticate-api-key",
+ "xmip-core-authenticate-aws-sigv4",
+ "xmip-core-authenticate-azure-sas",
+ "xmip-core-authenticate-azure-shared-key",
+ "xmip-core-authenticate-basic",
+ "xmip-core-authenticate-bearer",
+ "xmip-core-authenticate-caching-sha2-password",
  "xmip-core-authenticate-mutual-tls",
+ "xmip-core-authenticate-mysql-native-password",
+ "xmip-core-authenticate-password",
+ "xmip-core-authenticate-scram",
  "xmip-core-authorize",
  "xmip-core-authorize-location",
  "xmip-core-cluster",
@@ -5490,16 +5500,24 @@ dependencies = [
 name = "xmip-core-archive-aws-s3"
 version = "0.1.0"
 dependencies = [
+ "xmip-core",
  "xmip-core-archive",
+ "xmip-core-transport",
+ "xmip-core-transport-aws",
  "xmip-core-transport-aws-s3",
+ "xmip-core-transport-http",
 ]
 
 [[package]]
 name = "xmip-core-archive-azure-blob"
 version = "0.1.0"
 dependencies = [
+ "xmip-core",
  "xmip-core-archive",
+ "xmip-core-transport",
+ "xmip-core-transport-azure",
  "xmip-core-transport-azure-blob",
+ "xmip-core-transport-http",
 ]
 
 [[package]]
@@ -5643,9 +5661,9 @@ dependencies = [
  "xmip-core-library-asn1",
  "xmip-core-library-codec",
  "xmip-core-library-jose",
- "xmip-core-library-net",
  "xmip-core-library-ntlm",
  "xmip-core-library-tls",
+ "zeroize",
 ]
 
 [[package]]
@@ -5657,6 +5675,43 @@ dependencies = [
  "xmip-core-context",
  "xmip-core-identify",
  "xmip-core-library-codec",
+]
+
+[[package]]
+name = "xmip-core-authenticate-aws-sigv4"
+version = "0.1.0"
+dependencies = [
+ "xmip-core",
+ "xmip-core-authenticate",
+ "xmip-core-context",
+ "xmip-core-identify",
+ "xmip-core-library-codec",
+ "xmip-core-library-net",
+]
+
+[[package]]
+name = "xmip-core-authenticate-azure-sas"
+version = "0.1.0"
+dependencies = [
+ "xmip-core",
+ "xmip-core-authenticate",
+ "xmip-core-context",
+ "xmip-core-identify",
+ "xmip-core-library-codec",
+ "xmip-core-library-net",
+]
+
+[[package]]
+name = "xmip-core-authenticate-azure-shared-key"
+version = "0.1.0"
+dependencies = [
+ "xmip-core",
+ "xmip-core-authenticate",
+ "xmip-core-context",
+ "xmip-core-identify",
+ "xmip-core-library-codec",
+ "xmip-core-library-net",
+ "zeroize",
 ]
 
 [[package]]
@@ -5674,6 +5729,19 @@ dependencies = [
 name = "xmip-core-authenticate-bearer"
 version = "0.1.0"
 dependencies = [
+ "xmip-core",
+ "xmip-core-authenticate",
+ "xmip-core-context",
+ "xmip-core-identify",
+ "xmip-core-library-codec",
+]
+
+[[package]]
+name = "xmip-core-authenticate-caching-sha2-password"
+version = "0.1.0"
+dependencies = [
+ "rsa 0.10.0",
+ "sha1 0.11.0",
  "xmip-core",
  "xmip-core-authenticate",
  "xmip-core-context",
@@ -5756,6 +5824,17 @@ dependencies = [
  "xmip-core-authenticate",
  "xmip-core-context",
  "xmip-core-identify",
+]
+
+[[package]]
+name = "xmip-core-authenticate-mysql-native-password"
+version = "0.1.0"
+dependencies = [
+ "xmip-core",
+ "xmip-core-authenticate",
+ "xmip-core-context",
+ "xmip-core-identify",
+ "xmip-core-library-codec",
 ]
 
 [[package]]
@@ -5845,7 +5924,6 @@ dependencies = [
  "xmip-core-context",
  "xmip-core-identify",
  "xmip-core-library-codec",
- "xmip-core-library-net",
 ]
 
 [[package]]
@@ -7709,6 +7787,10 @@ dependencies = [
  "xmip-core-audit-syslog",
  "xmip-core-audit-windows-event-log",
  "xmip-core-authenticate",
+ "xmip-core-authenticate-aws-sigv4",
+ "xmip-core-authenticate-azure-shared-key",
+ "xmip-core-authenticate-caching-sha2-password",
+ "xmip-core-authenticate-mysql-native-password",
  "xmip-core-authenticate-password",
  "xmip-core-authenticate-ssh-key",
  "xmip-core-authorize",
@@ -7886,10 +7968,12 @@ version = "0.1.0"
 dependencies = [
  "rustix",
  "xmip-core",
+ "xmip-core-authenticate",
  "xmip-core-context",
  "xmip-core-library-asn1",
  "xmip-core-library-codec",
  "xmip-core-library-file",
+ "xmip-core-library-mariadb",
  "xmip-core-library-net",
  "xmip-core-library-sql",
  "xmip-core-library-tls",
@@ -8395,6 +8479,7 @@ dependencies = [
  "xmip-core",
  "xmip-core-audit",
  "xmip-core-audit-file",
+ "xmip-core-authenticate",
  "xmip-core-authorize-party",
  "xmip-core-cluster",
  "xmip-core-configure",
@@ -8519,11 +8604,7 @@ dependencies = [
 name = "xmip-core-transport-mysql"
 version = "0.1.0"
 dependencies = [
- "rcgen",
- "rsa 0.10.0",
- "sha1 0.11.0",
  "xmip-core",
- "xmip-core-library-codec",
  "xmip-core-library-mariadb",
  "xmip-core-library-sql",
  "xmip-core-library-tls",

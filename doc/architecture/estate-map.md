@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 450008 lines of production
+Where each repository mounts and what it holds: 448733 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -582,7 +582,7 @@ hold no source to count.
 │   │   ├── capability/
 │   │   │   ├── transport                      11560
 │   │   │   │   ├── kafka                       3833
-│   │   │   │   ├── ibm-mq                      3356
+│   │   │   │   ├── ibm-mq                      3098
 │   │   │   │   ├── amqp                        2937
 │   │   │   │   ├── http                        2681
 │   │   │   │   ├── db2                         2555
@@ -591,7 +591,7 @@ hold no source to count.
 │   │   │   │   ├── bluetooth                   2482
 │   │   │   │   ├── smb                         2246
 │   │   │   │   ├── nfs                         2235
-│   │   │   │   ├── serial                      1988
+│   │   │   │   ├── serial                      1985
 │   │   │   │   ├── ftp                         1886
 │   │   │   │   ├── sftp                        1864
 │   │   │   │   ├── mssql                       1694
@@ -733,9 +733,9 @@ hold no source to count.
 │   │   │   │   ├── contract                      68
 │   │   │   │   └── ssh-key                       63
 │   │   │   ├── secret                          1303
-│   │   │   │   ├── dpapi                        314
-│   │   │   │   ├── file                         198
-│   │   │   │   ├── keychain                     107
+│   │   │   │   ├── dpapi                        238
+│   │   │   │   ├── file                         114
+│   │   │   │   ├── keychain                      77
 │   │   │   │       declared, not built 5
 │   │   │   │       aws-kms  azure-key-vault  keyring  pkcs11  vault
 │   │   │   ├── contract                         987
@@ -828,7 +828,7 @@ hold no source to count.
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/
-│   │       ├── operate                        54267  C# 33311 · Rust 20956
+│   │       ├── operate                        53648  C# 33311 · Rust 20337
 │   │       ├── cli                            12615
 │   │       ├── observe                         8830
 │   │       │   ├── otlp                         591
@@ -885,7 +885,7 @@ hold no source to count.
 │   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            56746
+│       ├── runtime                            56541
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
