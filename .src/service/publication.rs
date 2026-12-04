@@ -6,7 +6,9 @@
 //! The runtime says what the node is (`Running::publication`), observe
 //! writes it whole or not at all (`observe::Publication::write`) and states
 //! what moved over the window this keeps from one publication to the next
-//! (`observe::topology::window`), and this decides only where and when.
+//! (`observe::topology::window`), and the pressure on what the node bounds
+//! across the window this keeps of it (`observe::pressure::sustained`;
+//! ADR-0076 clause 2), and this decides only where and when.
 //! **Where**: `<data>/snapshot.xmip`, in its
 //! data directory (`[service] data`); the
 //! service declares it (ADR-0053, `snapshot`), so whoever finds the process
@@ -42,8 +44,8 @@ use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
 use xmip_audit::program_audit::ProgramAudit;
-use xmip_observe::Publication;
 use xmip_observe::topology::window::Window;
+use xmip_observe::{Publication, Sustained};
 use xmip_runtime::plane::{Board, Published};
 use xmip_runtime::running::Running;
 use xmip_runtime::running::publication::stopped;
@@ -80,6 +82,9 @@ pub struct Publisher<'a> {
     failing: Option<Failing>,
     board: Arc<Board>,
     window: Window,
+    /// The pressure on what the node bounds, read across its window from
+    /// one publication to the next (ADR-0076 clause 2).
+    sustained: Sustained,
 }
 
 impl<'a> Publisher<'a> {
@@ -101,6 +106,7 @@ impl<'a> Publisher<'a> {
             failing: None,
             board: Arc::default(),
             window: Window::new(),
+            sustained: running.sustained(),
         }
     }
 
@@ -136,7 +142,8 @@ impl<'a> Publisher<'a> {
 
     /// Publish what the node says of itself now.
     pub fn publish(&mut self, running: &Running) {
-        let publication = running.publication(self.program, &mut self.window);
+        let publication =
+            running.publication(self.program, (&mut self.window, &mut self.sustained));
         self.write(&publication);
         self.last = Some(publication);
     }

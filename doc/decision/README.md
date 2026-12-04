@@ -1082,7 +1082,7 @@ surface. Where the organization has subscribed an authorized Party to
 capacity Events, the advice is also sent as a capacity request; Xmip
 never adds a node, a machine or a resource itself.**
 
-→ [Capacity is explained and requested, never taken, in full](ADR-0076-capacity-is-explained-and-requested-never-taken.md) — **still Proposed**
+→ [Capacity is explained and requested, never taken, in full](ADR-0076-capacity-is-explained-and-requested-never-taken.md)
 
 ---
 
@@ -1503,4 +1503,4 @@ is nowhere else.
 | [0073](ADR-0073-languages-beyond-american-english-are-an-opportunity.md) | Languages beyond American English are an opportunity | **Proposed** |
 | [0074](ADR-0074-the-runtime-stays-in-rust.md) | The runtime stays in Rust | |
 | [0075](ADR-0075-packages-for-developers.md) | Packages for developers | |
-| [0076](ADR-0076-capacity-is-explained-and-requested-never-taken.md) | Capacity is explained and requested, never taken | **Proposed** |
+| [0076](ADR-0076-capacity-is-explained-and-requested-never-taken.md) | Capacity is explained and requested, never taken | |

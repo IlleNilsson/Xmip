@@ -293,7 +293,9 @@ When deployed the sections regarding a node will be sliced to that node.*
   ADR-0018, amendment 2026-12-02; the owner, 2026-12-02: *Yes, go
   ahead*), the large lane's carries, places and chunks
   (`large_threads`, `large_chunks_per_thread`, built 2026-12-03; amendment
-  2026-12-03 below),
+  2026-12-03 below), the window and the share load is said by
+  (`pressure_window`, `exhausted_share`, built 2026-12-03; ADR-0076;
+  amendment 2026-12-03, pressure, below),
   the Storage client's timeouts and
   pass-over, and the longest a Storage node holds one node's wait on its
   queues (`storage_wait`, built 2026-11-12; ADR-0018, amendment
@@ -1232,3 +1234,24 @@ that change, with your recommendations in the work queue. Do not forget
 to update all related tools, operations, VS Code extension or what not*.
 The names, the defaults and the bounds are the assistant's drafting, for
 the owner to overrule.
+
+## Amendment, 2026-12-03, pressure: the window and the share `[tuning]` reads load by
+
+**Provenance.** ADR-0076, accepted 2026-12-03, clause 2: *The window and
+the limits are `[tuning]` keys with defaults, set per cluster and per node
+like every hardware assumption*; the owner, accepting it: *For the rest do
+as you recommend*.
+
+Two keys join `[tuning]`, declared once in `tuning::TUNING` with the rest,
+refused at phase 3 out of bounds, and offered with their meanings by every
+surface that offers the others:
+
+1. **`pressure_window`** (default `"1m"`, above nothing and at most an
+   hour; `observe::pressure::WINDOW`): how long work must wait for room in
+   a resource the node bounds — arrivals outrunning completions, the
+   oldest wait growing — before the resource is said Stressed.
+2. **`exhausted_share`** (default 90, 1 to 100;
+   `observe::pressure::EXHAUSTED_SHARE`): the share of its most, in
+   percent, a Stressed resource holds when it is said Exhausted.
+
+The defaults and why are ADR-0076's, clause 2.

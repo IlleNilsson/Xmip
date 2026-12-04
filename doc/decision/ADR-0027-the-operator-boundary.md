@@ -895,3 +895,31 @@ the repository it names. Where each file went is the assistant's.
 Built 2026-11-16, the assistant's. Held by xmip-core-operate's tests of
 every export, the runtime's tests of the plane and the loader, the .NET
 surfaces' tests over the library, and `test/Unsafe.Test.ps1`.
+
+## Amendment, 2026-12-03: what a figure and a mood mean, and the pressure on one line
+
+ADR-0076 clause 5: every surface shows the pressure on what a node bounds,
+every item carrying its meaning as its tooltip (ui-style.md section 1), the
+runtime's words and never a second copy of them. Section 4 gains the ten
+pressure kinds, `XMIP_COUNTED_THREADS` (7) to `XMIP_COUNTED_ROOM_BYTES`
+(16), and three thin forwarders are added, `XMIP_OPERATE_VERSION`
+unchanged, each bound as required as every symbol of its section is:
+
+| Symbol | Section | Forwards to |
+|---|---|---|
+| `xmip_counted_meaning_v1` | 7 | `observe::Figure::of`'s description: what a counted kind's figure means, in one sentence |
+| `xmip_health_meaning_v1` | 7 | `observe::Health::meaning`: what a mood means, in one sentence |
+| `xmip_pressure_line_v1` | 28.3 | `operate::surface::english::pressure`: the published pressure figures on one line, `threads 40  threads_most 48` |
+
+The two meanings are static, `XMIP_E_INVALID` for a value section 3 or 4
+does not define. The line takes ten flags and ten values in section 4's
+order, `XMIP_COUNTED_THREADS` first, and writes nothing for a figure not
+published. A screen gives a mood its meaning and its evidence as the mood's
+tooltip and each figure its meaning; a text surface prints the same words
+beside them (`xmip show`, `Get-XmipScope`'s `MoodMeaning` and each
+`PressureFigure`'s `Meaning`).
+
+Built 2026-12-03, the assistant's. Held by xmip-core-abi's tests of the
+header, xmip-core-operate's tests of each export, `Xmip.Abi.Test`,
+`Xmip.Operate.Test`, `Xmip.Surface.Test`, `Xmip.Gui.Test`, the command
+line's tests and the PowerShell module's.

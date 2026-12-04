@@ -3589,3 +3589,34 @@ every Message of a switched Location or Port, a large Message's content
 left unread for routing rather than its Location refused at start, the
 Dead Message's words, and the designer's mark and where it shows are the
 assistant's drafting, for the owner to overrule.
+
+## Amendment, 2026-12-03: what a node bounds says its pressure
+
+**Provenance.** ADR-0076, accepted 2026-12-03; the owner, accepting it:
+*For the rest do as you recommend*. Clause 11's bulkhead and the
+amendments of 2026-10-01, 2026-10-19 and 2026-12-03 bound each pool, each
+lane's carries and byte budgets, and the Send pool's and the Work pool's
+places; nothing said how near its most each stood or how long work waited
+for room.
+
+1. **Each bound keeps its pressure** (`runtime::pressure`): what it holds,
+   its most, the work waiting for room and since when the oldest of it
+   waits. A pool and a byte budget write it in atomics under the lock
+   they take anyway, and the node's publisher reads them without one;
+   the Send pool's places in each lane and the Work pool's turns are read
+   once a publication, under the lock their figures are read under, the
+   oldest Message with no place read from when Xmip Storage held it or its
+   retry fell due. A Receive Location waiting for its own pool to free a
+   thread is waiting for room; one carrying in order is not.
+2. **Published as figures and a mood** at `<node>/pressure/<resource>`
+   (ADR-0076, clauses 1 and 2): Working while work waits and the resource
+   keeps up, Stressed and Exhausted only from pressure sustained across
+   `[tuning] pressure_window` (a minute), Exhausted at `exhausted_share`
+   of its most (ninety percent), both per cluster and per node (ADR-0031,
+   amendment 2026-12-03, pressure). Beside them at `<node>/storage`, the
+   Ledger's sync time and the room left where Xmip Storage keeps its
+   files.
+
+Tests: the runtime's `pressure`, `pool`, `budget`,
+`work_step::admission` and `tuning` tests, and observe's
+`pressure::sustained` tests.

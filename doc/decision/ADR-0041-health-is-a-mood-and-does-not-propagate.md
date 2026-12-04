@@ -182,6 +182,17 @@ Tests: the runtime's `plane::gather::tests` and `tests/plane/gathered.rs`,
 observe's `health::tests::a_mood_measured_no_finer_carries_its_own_severity`,
 and the CLI's `gathered_cluster`.
 
+**Load, said from pressure, 2026-12-03** (ADR-0076, accepted, clauses 1
+and 2 built). A node now says Working, Stressed and Exhausted of each
+resource it bounds, at `<node>/pressure/<resource>`: Working while work
+waits for room and the resource keeps up, Stressed where the pressure is
+sustained across `[tuning] pressure_window`, Exhausted where it is
+Stressed at `exhausted_share` of its most
+(`observe::pressure::sustained`). A resource where nothing waits is Fine.
+What a mood means does not change; its severity there is the publisher's
+finer measure — the share of its most a resource holds, or what waits
+against it — in place of `Health::severity`.
+
 ## Provenance
 
 Both moves are the owner's, 2026-09-06: *the worst must not propagate to the

@@ -127,7 +127,11 @@ Three consequences that are otherwise surprising:
 
 **Backpressure is the normal state, not an incident.** A growing queue means
 the estate is absorbing more than it can process this second, which is what it
-is for. Alerting on queue depth alone reports weather.
+is for. Alerting on queue depth alone reports weather. A node says what it
+bounds is Working while work waits for room and it keeps up, and Stressed or
+Exhausted only from pressure sustained across `[tuning] pressure_window`:
+what waits never cleared, ends no smaller than it began, and the oldest wait
+spans the window (ADR-0076, clauses 1 and 2; `observe::pressure`).
 
 **Ordering is a property of the queue, not of the code.** Anything needing
 sequential processing gets it from queue discipline, never from work happening

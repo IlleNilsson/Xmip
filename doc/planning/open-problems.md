@@ -16,11 +16,24 @@ for.
 **Resolved problems stay**, at the end, with what resolved them. A register
 that deletes its answers cannot be told from one nobody has read.
 
+**Every unresolved problem says what Xmip's first Linear release needs of
+it**, in one line directly under its heading: `**At GA:** required.`,
+`**At GA:** after GA.` or `**At GA:** not needed.`, then one sentence in a
+user's terms: what a BizTalk Server or MuleSoft user moving to Xmip meets at
+GA without it, why they can wait, or why the problem should be closed (the
+owner, 2026-12-03: *For the rest do as you recommend*). A problem filed
+carries its line from the start; a resolved problem carries none.
+`test/OpenProblem.Test.ps1` holds both.
+
 ---
 
 # Runtime safety
 
 ## 13. Nothing bounds a publication chain — **option A landed**
+
+**At GA:** after GA. Neither BizTalk nor MuleSoft detects a publication loop at
+all, and Xmip's depth ceiling already refuses one naming its Subscription and
+Work Process; cycle detection and a budget can follow.
 
 *Option A landed 2026-09-03 as ADR-0026. B and C stay open, which is what
 the lean below said would happen.*
@@ -79,6 +92,10 @@ Artifact Definition or a module-provided validation capability.
 
 ## 15. Succession
 
+**At GA:** after GA. A moving user's Messages and operators meet nothing of it;
+a buyer's procurement may ask who succeeds one personal account, which problem
+274, where Xmip lives at GA, answers in part.
+
 AGPL protects the code. The name, the GitHub account, the manifest registry and conformance
 have no successor. Everything currently depends on one personal account.
 
@@ -98,6 +115,10 @@ already holding. C matters only once someone else wants the name.
 # Capabilities
 
 ## 16. Can a Receive Location bind to a discovered endpoint?
+
+**At GA:** after GA. Neither BizTalk nor MuleSoft binds a receive endpoint to a
+device found by discovery, so a moving user configures fixed addresses as they
+do today.
 
 **Not a filing question.** `mdns`, `ssdp`, `dns` and `dhcp` are transports and
 that is settled — `repository-model.md` section 5 explains why what a Stream
@@ -133,61 +154,13 @@ message flow has no configuration anyone can read.
 
 ---
 
-# The Ledger
-
-## 17. How does work reach another node?
-
-**Answered 2026-10-01.** The owner, validated part by part with the
-assistant: *There is nothing local about either RocksDB or SQLite, they are
-cluster services running on one or more nodes*, and *All DB records have to
-be central and clusterable, if one node fails another one should be able to
-pick up*. The work store, renamed the Ledger, belongs to the cluster: every
-node reaches it through Xmip Storage, the nodes declaring the Storage role,
-round robin, and behind them is a database server IT runs (option A, chosen)
-or, on a single machine, an embedded Storage node; work moves by a
-time-limited claim in that database (`runtime-model.md` section 3,
-`deployment-model.md` sections 7 and 9). Of the options below it is nearest
-B — a shared write path — with the difference that no node writes the
-database directly, only Xmip Storage's operations do. The database server's
-failover and the balancing of incoming traffic are IT's. Built since: a
-node's work reaching another node through Xmip Storage over the wire in the
-assembled service, a Message a receiving node published sent by a sending node, and
-embedded Storage nodes as a primary and its standbys (2026-10-22; problems
-45 and 46); the database server is not. The question as it
-stood before the ruling:
-
-The work store was per node and written only by its owner, which was meant to
-remove the shared write path BizTalk's MessageBox never escaped. The cost was
-that a Message in node A's store was node A's work, and nothing moved it.
-
-That is fine for an estate where each node owns its own Receive Locations. It is
-not fine when a Receive node should hand processing to an Executing node, which
-`deployment-model.md` node capabilities explicitly anticipate.
-
-| option | effect |
-|---|---|
-| **A. Nodes hand off over the Xmip node-to-node protocol** | explicit, auditable, and the Journey records the hop. Needs that protocol to exist — see problem 18 |
-| **B. Receive nodes write directly into the target node's store** | fewest moving parts, and it reintroduces the shared write path this design exists to avoid |
-| **C. Work stays where it lands; placement decides at receive time** | no movement at all. Requires the receive-side configuration to know the whole topology, and a saturated node cannot shed load |
-
-**Lean: A.** B is the BizTalk shape wearing a different name. C is defensible
-for edge estates where the device that receives is the device that processes,
-and it is probably right for the purpose-compiled runtime — but it cannot be the
-only answer for a server cluster.
-
-2026-09-26: ADR-0067 gives a node one address with operate, sync and alive as
-listeners on it; option A's protocol is the sync listener.
-
-2026-09-19: the System Tests hand work R -> P -> S between node processes through
-per-node inboxes in the cluster's shared directory, each hop recorded. This is
-option A rehearsed in the rig only; it rules nothing for the runtime, which stays
-the owner's to decide.
-
----
-
 # Carried in from must-remember.md
 
 ## 19. What `must-remember.md` still knew when it was retired
+
+**At GA:** required. A BizTalk administrator queries tracked messages and opens
+their bodies in the Administration Console; no Xmip surface finds a Message by
+a promoted property or shows its body.
 
 Carried in on 2026-08-30, when that file was deleted. Most of it had gone
 false — it said the submodules were planned when 43 were real, that no module
@@ -241,6 +214,10 @@ Three of its items are still open, and this register is where they belong:
 
 ## 20. An operator session is a host process, and nobody has said which
 
+**At GA:** not needed. Close it: every surface operates a node through the
+node's operate listener and holds no runtime state, option C in effect, so no
+operator session sits beside a node's identity contexts.
+
 ADR-0014's amendment of 2026-08-26 made every operator surface a client of
 the ABI, loaded in-process. So a PowerShell session calling it holds runtime
 state, which makes it a host process — and ADR-0022 clause 3 says different
@@ -270,6 +247,10 @@ than working under it.
 
 ## 21. Packaging does not cover a surface that ships native libraries
 
+**At GA:** required. BizTalk's administration tools install on an
+administrator's workstation, while Xmip's packages carry no PowerShell module
+or Operation Desktop with the native library each needs.
+
 The .NET surfaces P/Invoke a C ABI, so `powershell` and `gui` carry native
 libraries per platform and per architecture — Windows, Linux, macOS, x64 and
 arm64, and arm64 is not optional under ADR-0015.
@@ -294,6 +275,10 @@ fails them. C is the tidiest and it defeats the point: an operator surface that
 only runs on the server is a shell prompt with extra steps.
 
 ## 22. Nothing starts Xmip on a device
+
+**At GA:** after GA. Neither BizTalk nor MuleSoft runs on a microcontroller,
+and service managers on Windows, Linux and macOS already start a node, so a
+board's reset and watchdog can wait.
 
 `deployment-model.md` section 6 says the installer registers the Xmip Service
 **where services exist**, and section 8 says a configured node has the service
@@ -335,68 +320,11 @@ holds; it answers nothing here.
 
 ---
 
-## 23. Recovery is decided but undemonstrated, and unbuilt below the contracts
-
-A power cut during a System Tests run on 2026-09-06 asked the plain question: what
-survives a shutdown, a network drop, or an attached device going away. The model
-is decided and recorded; almost none of it is built, and nothing demonstrates it.
-
-**Decided (recorded, coherent).** *Durability precedes execution*
-(`runtime-model.md`): nothing runs on arrival, every Stream, Message and Journey
-is written to the Ledger, synced, before anything acts on it, so an accepted
-Message cannot be lost to a crash: a write counts only once the database
-behind Xmip Storage has it durably (2026-10-01). A Message not yet delivered resumes from its last
-checkpoint, position and Message generation together (ADR-0013). Exactly-once is
-internal — one runtime owns a unit of work by the durable claim (ADR-0024),
-checkpoints bound reprocessing — so delivery is at-least-once and edge effects
-must be idempotent (`DeduplicationRecord`). A dropped connection is a transport
-error over already-durable state, retried under `resilience`. An inbound claim is
-an atomic rename, so a schedule finds an artifact claimed-or-gone and moves on.
-
-**Built (thin).** `xmip-core-persist` is types and a trait only —
-`DurableRecordIdentity`, `DurableExecutionCheckpoint`, `DurableJourneyState`,
-`RecoveryLease`, `DeduplicationRecord`, the `RuntimeStore` trait — with **no
-backend implementing it**. `schedule` was a stub — unmounted 2026-09-19, the
-repository kept on GitHub, and mounted again on 2026-11-13 with the
-runtime's receive rest and retry due times, its first code (ADR-0058,
-amendments of both days); `resilience` is types. So
-recovery is not executable today: the contracts exist, the durable store behind
-them does not.
-
-**Open (recorded as open).** Cross-node Journey recovery is left open by ADR-0024
-— a Journey mid-flight in node A's store is node A's work, and moving it to node B
-when A dies ("work does not move by itself", Problem 17) is undesigned.
-*Decided 2026-10-01, not built:* the Ledger is the cluster's, and a dead node's
-time-limited claims lapse so another node resumes (ADR-0024, amendment
-2026-10-01); a kill test at each step and the failover tests are the proofs
-owed (`runtime-model.md` section 3). A device
-mount that vanishes after a claim-rename but before completion is the same gap in
-the attached-device case. Single-node restart recovers; failover does not.
-
-**Undemonstrated.** The System Tests are a harness — in-memory scenario state,
-temp dirs rebuilt each run — so a power cut just re-rolls them and they prove
-nothing about recovery. A **blackout** scenario (kill a node mid-Journey,
-restart, assert resume from checkpoint with no loss and no double-effect) is the
-missing proof, and it only becomes real once a `RuntimeStore` backend exists.
-
-| option | effect |
-|---|---|
-| **A. Build a minimal file-backed `RuntimeStore`, then the blackout scenario** | makes recovery executable and demonstrable at the smallest cost; the file backend is also the on-device default |
-| **B. Blackout scenario against an in-memory store first** | proves the resume *logic* now, but not durability across a real process death — the thing the power cut actually tested |
-| **C. Leave until the runtime queue reaches persistence** | honest sequencing, but recovery stays prose until then |
-
-**Lean: A**, small and it unblocks the demonstration.
-
-**Disaster & Recovery is a separate, later concern** — this problem is *runtime*
-recovery (a node coming back to its own durable state). D&R is *host* recovery:
-standing a node's operating system, dependencies and configuration back up on
-new hardware, to be done with **DSC and Ansible** as the provisioning surface,
-not by anything inside the runtime. Parked deliberately; recorded here so the two
-are not conflated when D&R is taken up.
-
-Filed 2026-09-06, prompted by a power cut mid-test.
-
 ## 24. There is no serial bus, so no serial protocol is proved on one — **option A landed**
+
+**At GA:** after GA. M-Bus, HART and CAN buses are no BizTalk adapter or
+MuleSoft connector, and the bus in process and Linux's pseudo-terminal prove
+them already; com0com on Windows can wait.
 
 *Option A landed 2026-09-24, on the owner's "get it done":
 `serial::bus::Bus`, an in-process multi-drop bus with addressed devices,
@@ -494,6 +422,10 @@ verified the same hour.
 # Consolidation
 
 ## 25. The estate still says one thing in several places
+
+**At GA:** required. A team that watches BizTalk through SCOM or Mule through
+Anypoint Monitoring finds xmip-service links neither the OTLP nor the
+Prometheus exporter; the other open rows can wait.
 
 The owner, 2026-09-23: *Let's consolidate, refactor and re-engineer if needed.
 Look at competition, what do we need for Xmip.* Four read-only audits that day,
@@ -601,6 +533,10 @@ it.
 
 ## 26. A provider other than core cannot plug in
 
+**At GA:** required. A BizTalk user with a custom adapter, or a Mule user with
+a connector built on the Mule SDK, finds no transport a third party can load
+through the C ABI and no versioned SDK to build one on.
+
 The owner, 2026-09-24: *Put yourself in a provider's position — would you be
 pleased with the documentation, tools and opportunities?* No, and in this
 order of how soon a provider would stop:
@@ -643,6 +579,10 @@ refuses a module newer in `trait_minor` than itself, as ADR-0012 and now
 `specification.md` say (ADR-0057, amendment of 2026-09-19).
 
 ## 27. A running node obtains no certificate yet, and identity is tested once
+
+**At GA:** after GA. BizTalk and Mule use certificates that IT installs, and
+Xmip's cluster authority already issues, revokes and warns before renewal; a
+node's own ACME client and Let's Encrypt can follow.
 
 The owner, 2026-09-24: *The identity test has to be split into two. One local,
 on-prem version and one using ACME when a node is online* — and then *ACME has
@@ -734,6 +674,10 @@ provider stay open.
 
 ## 28. A node cannot run under a group Managed Service Account
 
+**At GA:** required. BizTalk Server 2020 runs host instances under a group
+Managed Service Account that reaches SQL Server and shares with its Kerberos
+ticket; an Xmip node installs under no gMSA.
+
 The owner, 2026-09-25: *where it exists it should be supported* (ADR-0019,
 amendment 2026-09-25). A node installs as a service — the Windows service
 control manager, systemd or launchd (`runtime::registration`) — as the
@@ -749,23 +693,10 @@ platform's default account or a named one, and none of them as a gMSA.
 **Open for the owner before step 2 can be proven:** a test domain — a domain
 controller Xmip's tests may use, or one the System Tests stand up.
 
-## 29. Xmip stores nothing, encrypts nothing at rest, and has no home for keys
-
-The owner, 2026-09-25, chose RocksDB for the runtime store and SQLite for
-management (ADR-0015, amendment) and required Xmip's own traffic and storage
-encrypted (ADR-0063). Since 2026-08-20 `xmip-core-persist` has held the types
-and no engine.
-
-| step | what |
-|---|---|
-| 1 | the key home, **decided 2026-09-25** (ADR-0063 clause 4): `xmip-core-secret`, a new capability, created and declared; the platform key store its first technology per platform (DPAPI/CNG, the kernel keyring or a service-only file, the keychain), PKCS#11 and vaults after. **Built 2026-09-25:** `KeyStore`, `DataKey` (the one AES-256-GCM, HKDF and HMAC), `dpapi` tested on Windows, `file` on AlmaLinux, `keychain` built and not run on macOS; `pkcs11`, `vault`, `azure-key-vault`, `aws-kms` reserved; `keyring` reserved, because the kernel keyring forgets a key at a restart — the owner decides what it is for |
-| 2 | `persist` gains its encryption layer: AES-256-GCM per record, lookup keys by keyed hash, a record that fails its tag audited as a failure. **Built 2026-09-25:** `EncryptedStore` over the `Engine` trait, and a `RuntimeStore`; a failed tag is `PersistError::Refused` with scope and reason, audited by the caller — wiring that caller to `xmip-core-audit` is open |
-| 3 | `persist-rocksdb`, a technology under `persist`, the runtime store; the C++ toolchain and libclang in `prerequisite.toml`; built and tested on the AlmaLinux guest. **Built 2026-09-25**, Windows and AlmaLinux |
-| 4 | `persist-sqlite`, the management store. **Built 2026-09-25**, Windows and AlmaLinux |
-| 5 | the web host and the remote surfaces over TLS; the node-to-node protocol (problems 17, 18) mutual TLS from its first line. **Web host and remote surfaces built 2026-09-25:** `SecureSurface` in `Xmip.Surface` (PEM certificate, key and anchors; HTTPS always, plain HTTP on loopback only), `SurfaceBinding` in `Xmip.Surface.Relay` (plain HTTP beyond loopback refused before listening, the loopback binding logged and audited, a client certificate checked and required at the hub), `RemoteOperator` presenting and checking; `Start-XmipOperationWeb -Certificate -PrivateKey -TrustAnchor`; proved over mutual TLS on a loopback port, wrong certificates refused. The TLS is the platform's through Kestrel, not `xmip-core-library-tls`; the node-to-node protocol is open |
-| 6 | the .NET programs' TLS through `xmip-core-library-tls`, not the platform's (the owner, 2026-09-26; ADR-0063, amendment): the web host's and the remote surface's connections terminate in the Rust library — through the runtime's library as a stream the .NET side reads and writes, or a Rust front in the web host's process — so the hybrid exchange holds on every Xmip connection |
-
 ## 30. HTTP/3 is declared and not built
+
+**At GA:** after GA. A moving user's Parties are reached over HTTP/1.1 and
+HTTP/2, both built, and HTTP/3 adds speed on lossy links, not reach.
 
 `architecture.toml` declares the http technology over *IETF RFC 9110, with
 the applicable HTTP/1.1, HTTP/2 and HTTP/3 documents*. HTTP/1.1 is
@@ -796,6 +727,10 @@ service advertises it (step 5). No one writes code to get HTTP/3.
 
 ## 31. No Xmip path places a node's slice on a remote node
 
+**At GA:** required. BizTalk's Administration Console and Mule's Runtime
+Manager apply a change to every server, while the Operation Desktop saves and
+slices a cluster and ships a slice to its own node alone.
+
 The owner, 2026-10-05 (ADR-0031, amendment): *When editing is done, the
 cluster TOML file is sliced into node TOML files and shipped to each node on
 save.* The Operation Desktop slices on save through `xmip_cluster_slices_v1`
@@ -816,6 +751,9 @@ TCP; the node validates and answers.
 
 ## 32. Every dependency is a trait, handed in — where the estate breaks it
 
+**At GA:** after GA. How code takes its dependencies is internal structure;
+nothing a moving user's Messages or operators meet changes with it.
+
 ADR-0068 (the owner, 2026-10-05). The audit of 2026-10-05 found, outside the
 one composition root (the root crate's features and `.src/service/built.rs`):
 
@@ -835,6 +773,10 @@ handed-in `Bus`, archive's `Dialect`, audit's `AuditSink`, the cluster's
 `IOperatorSurface` and the hosts' DI containers.
 
 ## 33. The assembled service authenticates by two mechanisms alone, and keeps no credentials
+
+**At GA:** required. A user whose HTTP receives take Basic, an API key or a
+bearer token, whose sends present a client certificate or sign SMB, or whose
+state lives on a database server finds none of them at GA.
 
 Found 2026-10-06 while documenting what is built: `xmip-service`
 (`.src/service/built.rs`) links no authenticator and no authorization policy,
@@ -1283,44 +1225,10 @@ database server client, is not built: each data domain's table is read and
 checked, and a node naming a server is refused as it starts
 (`database-server`, decided).
 
-## 34. The failure backlog lives in the node's memory
-
-Found by the outside review of 2026-10-08. The send step keeps every
-Journey that failed waiting in a queue it sends, with its reason
-(`send_step::figures`), so a Port's failed count and its oldest hundred
-can be published; admission bounds what is in flight, not this. Repaired the
-same day: a Journey read Failed again is found by its Journey at once, not
-by looking through all of them, and a whole read of a queue forgets every
-place passed over that has left it. What remained: memory still grew with
-the number of failed Messages kept. Needed: the count, and an index of
-the failed Journeys of each queue, kept by Xmip Storage in the Ledger and
-read from it, with the node keeping a bounded window of the oldest.
-
-Repaired 2026-10-16. The hand-on that writes a Journey Failed names its
-queue and why (`HandOn::failed`), and Xmip Storage enters it at the end of
-that queue's index of failed Messages — the `failed_message` and
-`failed_message_places` tables, numbered as every queue is — and marks its
-place in the queue failed (`held.failed`), in that one write; an operator's
-Retry or Dismiss takes it out in its own (`HandOn::cleared`). How many wait
-is one read of the index's places (`XmipStorage::read_failed`). The node
-keeps per Send Port that count and the oldest `[tuning] failed_window` (a
-hundred by default), read again only where the index's places moved, and
-publishes them; `xmip_failed_messages_v1` pages the rest from the index,
-each page one read, its `next` a place in the index. A scan passes over a
-place marked failed without reading its Journey, except where it blocks a
-Sequential Port's sequence (`runtime-model.md` section 10, corrected
-2026-10-16; `tests/ledger/send_bounded.rs`). What remains: a Journey
-written Failed before this change, or by a writer that does not name its
-queue, is in no index — before the first release nothing migrates it; and
-a publication's list (`SnapshotOperator`,
-`PublicationReading.FailedMessagesWithin`) still pages by the place in the
-Send Port's queue while a node's own list pages by the place in the index:
-a publication carries no index places. Said so precisely, the same day, in
-`IOperatorSurface.FailedMessages`, `xmip message --offset` and
-`Get-XmipScope -Offset`; making the two one would mean publishing each
-Journey's place in the index.
-
 ## 36. A green root CI run is not evidence for the composed estate
+
+**At GA:** after GA. A moving user never runs Xmip's root CI or its landing
+tool, so the evidence each landing publishes is the estate's own record.
 
 Raised by the outside review of 2026-10-08. The root workflow
 (`.github/workflows/rust.yml`) resolved the dependencies from the branches
@@ -1337,6 +1245,10 @@ ran.
 
 ## 37. A configuration has no revision a node accepts or runs
 
+**At GA:** after GA. A node already says which signed revision it runs and why
+it refused another; the saved revision shown beside it on every surface can
+follow the delivery of slices.
+
 Raised by the outside review of 2026-10-12. Repaired the same day: a
 save's write and its slices' delivery are one step under the cluster
 file's lock, a delivery whose cluster text a newer save replaced delivers
@@ -1352,6 +1264,10 @@ one older than it holds, and the four surfaces answering the same four
 questions: saved, accepted, running, and what resolves the failure.
 
 ## 38. Admission bounds Journeys, not bytes
+
+**At GA:** after GA. Messages larger than memory stream, take the large lane or
+are refused in words at a node's ceiling; what is left trims memory peaks and
+wording and loses nothing.
 
 Raised by the outside review of 2026-10-12. The send pool admits a bounded
 number of Journeys, and each reads its Message whole before its transport
@@ -1602,6 +1518,10 @@ What remains:
 
 ## 42. The setup packages are written and not yet built
 
+**At GA:** required. A BizTalk user installs from Microsoft's signed setup,
+while Xmip has no MSI or winget package, no macOS package, a .deb installed
+nowhere and nothing signed.
+
 The owner, 2026-10-13: *Leave it as a quest for later, but it has to be
 done.* `xmip-service --install` and the portable archive are built and run on
 Windows (ADR-0015, amendment 2026-10-13). What remains, each needed before a
@@ -1623,6 +1543,10 @@ release:
   local tools more than Observer (ADR-0014, amendment 2026-10-13).
 
 ## 45. Embedded Storage nodes have no witness, and a standby behind is copied whole
+
+**At GA:** required. Where BizTalk's MessageBox fails over with SQL Server's
+clustering, embedded Storage never promotes a standby when its primary is gone,
+and a restarted primary can lose what it had not handed on.
 
 Built 2026-10-22, drafted (ADR-0056, amendment 2026-10-22): embedded
 Storage nodes are a primary and its standbys, settled among themselves.
@@ -1656,6 +1580,9 @@ Three things are left:
   primary had not handed on, under load.
 
 ## 46. A delivery across nodes is 1.2 ms behind one node's in the System Tests
+
+**At GA:** after GA. A delivery across nodes 1.2 ms behind one node's loses
+nothing, where BizTalk's MessageBox is polled every 500 ms by default.
 
 One defect by the millisecond rule, open. What is built (2026-11-12;
 ADR-0018, ADR-0066, ADR-0027, ADR-0028 and ADR-0067, amendments of that
@@ -1717,6 +1644,10 @@ ADR-0018, second amendment 2026-11-12).
 
 ## 47. Debatching on receive is decided, not built
 
+**At GA:** required. A BizTalk user whose XML or flat file disassembler splits
+an interchange, or a Mule user's For Each, finds no debatching a running node
+does, on receive or in a Work Process.
+
 Decided 2026-10-22 and 2026-10-27 (ADR-0031, amendments of both dates;
 ADR-0066, amendment 2026-10-27): debatching runs on receive and in an Xmip
 Work Process, one splitting implementation called from both, a splitting
@@ -1727,12 +1658,17 @@ complete and routed only once every record is split and validated, each
 then a Journey of its own carrying three values that keep the records
 together (drafted `debatch.message`, `debatch.position`, `debatch.count`).
 
-**Built**: a Batch (`xmip:batch`) and a Debatch (`xmip:debatch`) run from
-the Ledger in a Work Process (`xmip-core-runtime`'s `work_step`); the
-splitting placed once, `xmip-core-runtime`'s `split`; a refused record
-throwing `record-refused` with its position; the `debatch` capability,
-`[[debatches]]`, the `debatch` attachment on a Receive Location or Port
-and their refusals (`configure::step`).
+**Built**: a Batch (`xmip:batch`) runs from the Ledger in a node's
+Work Process (`xmip-core-runtime`'s `work_step`), needing no unit; a Debatch
+(`xmip:debatch`) runs from the Ledger only in tests
+(`tests/ledger/work_debatch.rs`, on the fixture's `LinesUnits`), since a
+node hands its Work Processes no unit (`work_step/opened.rs`, `NoUnits`)
+and a Debatch there throws `no-unit` (corrected 2026-12-03, found by the
+register's audit: this said both ran); the splitting placed once,
+`xmip-core-runtime`'s `split`; a refused record throwing `record-refused`
+with its position; the `debatch` capability, `[[debatches]]`, the
+`debatch` attachment on a Receive Location or Port and their refusals
+(`configure::step`).
 
 **Open**, the receive's half: `arrival` calling `split::Splitting` after
 Message creation, which needs three things not built — the Contract run on
@@ -1745,6 +1681,10 @@ gives a Work Process no unit yet, so a Debatch throws `no-unit`). Until
 then a node refuses to start a Location or Port attaching a Debatch.
 
 ## 48. The surfaces' library carries no technology's declaration
+
+**At GA:** after GA. Every transport's settings are already offered and checked
+on every surface; the contracts' settings there too is editing comfort a moving
+user can wait for.
 
 Decided by the owner, 2026-10-22 (ADR-0064, amendment 2026-10-22): the
 runtime library the surfaces load carries every technology's declaration —
@@ -1781,6 +1721,10 @@ technologies carry a declaration to the surfaces at all.
 
 ## 50. Validation and the path languages hold a Stream whole
 
+**At GA:** after GA. Every Contract validates a Message up to the node's
+ceiling, which `[tuning] whole_chunks` raises, so a moving user's sizes
+validate; streaming the other formats lowers memory alone.
+
 The standard units stream (ADR-0066, amendment 2026-10-22), and the
 contract technologies Validate calls, and the path languages Promote and
 Demote call, mostly do not: they read `Stream::text` or `Stream::load`, so
@@ -1816,6 +1760,10 @@ owner's to decide.
 
 ## 51. A module is updated only on the end user's request, and no surface asks yet
 
+**At GA:** after GA. An operator updates a module by saving its new version in
+the configuration, much as a BizTalk or Mule user redeploys to update; an
+update act on every surface can follow.
+
 Decided by the owner, 2026-10-22 (ADR-0045, amendment 2026-10-22): *The
 offline units may be updated, but on the end user's request, after a
 review.* A module's version is pinned by the configuration
@@ -1826,6 +1774,9 @@ end user's approval, audited (ADR-0062). Not built: no surface offers the
 act, and no review is shown.
 
 ## 52. CMS and JOSE have no engine
+
+**At GA:** required. A BizTalk user who signs or encrypts with the MIME/SMIME
+Encoder outside AS2 finds no CMS engine at GA; the JOSE engine can follow.
 
 Encryption and Signature take `format = "cms"` and `format = "jose"`
 (ADR-0066, amendment 2026-10-22), and no engine implements either: a step
@@ -1843,6 +1794,9 @@ compact or flattened, signed flattened, its keys over aws-lc-rs — is
 engine would build on; JWE is not built.
 
 ## 53. The XSLT engine pulls in url's DNS lookup
+
+**At GA:** required. BizTalk maps are XSLT 1.0, and no node links an XSLT
+engine, so a moving BizTalk user runs none of their maps.
 
 Stylesheet's first engine was `xrust` (XSLT 1.0, Apache-2.0), built as
 `xmip-core-transform-xrust`. It depends on `url`, not optionally, and
@@ -1864,6 +1818,10 @@ reads with its own parser (problem 237).
 
 ## 54. Human tasks and waiting on people
 
+**At GA:** after GA. Neither BizTalk nor Mule 4 runs human tasks itself,
+BizTalk users adding SharePoint or another product, so a moving user keeps that
+work outside Xmip at first.
+
 The owner, 2026-10-22, of the Work Process's BPMN 2.0 subset: *Human tasks,
 waiting for an email, text or a phone call can wait.* A BPMN `userTask` or
 `manualTask` is refused in words today (`xmip-core-process-bpmn`'s
@@ -1884,6 +1842,10 @@ refuses a remote reference at design and compile time (the owner,
 explicitly work offline!*).
 
 ## 55. Failures are accumulated and reported as a summary with details
+
+**At GA:** after GA. BizTalk stops a pipeline at its first failure, so
+gathering every failure of a step into one report goes beyond what a moving
+user has today.
 
 Decided by the owner, 2026-10-27 (ADR-0013, amendment 2026-10-27):
 *Failures during processing (Receive, Promote, Transform, Processing,
@@ -1920,6 +1882,10 @@ steps, a receive's Streams, a send's Locations — is each stage's to say.
 
 ## 56. A store capability has no module ABI section
 
+**At GA:** after GA. A store section in the module ABI removes duplicated store
+code and opens a seam for third parties; a moving user does not meet its
+absence.
+
 Decided by the owner, 2026-10-27, resolving problem 7: *Why not use the
 ABI, there shall not be any duplication of code unless it is modulewise.*
 A store is a capability with a section of its own in `xmip_module.h`; each
@@ -1931,6 +1897,10 @@ Rust mirror in `xmip-core-abi`, and the five moved onto it.
 
 ## 58. Resilience and exclusiveness are not pluggable
 
+**At GA:** after GA. Xmip's own resilience and exclusiveness serve a moving
+user as BizTalk's and Mule's built-in ones do; making them pluggable can
+follow.
+
 Decided by the owner, 2026-10-27, resolving problem 9: *I thought we left
 exclusiveness behind us* (ADR-0024), and *There might be someone else who wants
 to do better on 'resilience' and 'exclusiveness'.* Resilience and
@@ -1940,6 +1910,10 @@ own the built-in default. Not built: both sections, and Xmip's own
 resilience guards and Sequence behind them.
 
 ## 59. A claim no authenticator checked
+
+**At GA:** after GA. Every claim is checked before authorization on receive, on
+the operate plane and at Xmip's SSH and FTP servers; hardening against a
+compromised web host goes beyond either platform.
 
 The owner, 2026-10-29: *First you present your identity, then you get
 identified. Then we look to authentication, does your identification hold
@@ -2033,6 +2007,10 @@ Landed 2026-11-01 (ADR-0019, amendment 2026-11-01):
 
 ## 60. What each transport does with what it refuses, and where it resumes
 
+**At GA:** required. A Mule user's Kafka listener resumes at its committed
+offset, while Xmip's Kafka and Kinesis Locations read again after a restart,
+and a refused IBM MQ message never reaches its backout queue.
+
 Follow-ups queued while transports were built in October, written down on
 2026-11-05 from working notes that never reached a record. None is the
 owner's ruling; each is a gap in a built transport.
@@ -2051,6 +2029,9 @@ owner's ruling; each is a gap in a built transport.
 
 ## 61. No test holds an FTPS data connection to resuming its login's session
 
+**At GA:** after GA. FTPS data connections already resume their login's TLS
+session; only the test against a server that insists on it is missing.
+
 Found 2026-11-10, when TLS session resumption was turned off in
 `xmip-core-library-tls` (ADR-0033, amendment 2026-11-10). The ftp
 transport builds a client configuration for each login
@@ -2061,6 +2042,10 @@ nothing, so no test fails if they stop resuming. Left: a test against a
 far end that refuses a data connection that is not `Resumed`.
 
 ## 62. A Party per Location
+
+**At GA:** after GA. Traffic is drawn from and to the Party facing each node;
+drawing it at the Party each Location takes is a finer view a moving user can
+wait for.
 
 Found 2026-11-11, building motion that follows traffic (ADR-0052,
 amendment 2026-11-10). The traffic between real nodes is drawn since the
@@ -2086,6 +2071,10 @@ node.
 
 ## 63. The board and the Topology measure a rate in two places
 
+**At GA:** after GA. The board and the Topology state one traffic over
+different windows; nothing is lost or misplaced, and stating one rate is a
+refinement.
+
 Found 2026-11-11, in the review of motion that follows traffic. The
 Monitor board and the prompt read a rate of Streams, Journeys and Messages
 from `FigureFlow.Between` in `Xmip.Surface`: the rise between the two
@@ -2099,6 +2088,10 @@ is deleted, and every reader takes what was stated — the ABI, the CLI,
 PowerShell, the prompt and the GUIs alike.
 
 ## 64. The configuration groups routes in Xmip Applications, not integrations
+
+**At GA:** required. The owner chose the integration in place of the Xmip
+Application with no alias, so every cluster file a moving user writes at GA
+would break if the change came after it.
 
 Decided by the owner, 2026-11-11 (ADR-0064, amendment 2026-11-11), shown
 BizTalk's Applications: *I do not like the BizTalk way, I do not like
@@ -2144,6 +2137,10 @@ same Journey (`runtime-model.md` section 11).
 
 ## 65. Nothing shows how things are connected, integration by integration
 
+**At GA:** after GA. The VS Code designer draws each Application's routes and
+the Topology its traffic meanwhile; a Quest naming every gap per integration
+waits on the integration itself.
+
 Decided by the owner, 2026-11-11 (ADR-0072, amendment 2026-11-11): *What I
 would like is a dependency tree, a Quest, to tell me how things are
 connected within Xmip*; and *There is no such thing as a working
@@ -2178,6 +2175,10 @@ It waits on problem 64 for the integration it reports by.
 
 ## 66. No binding's draining, call back or latency is tested
 
+**At GA:** after GA. Subscribing to Events from a C, .NET, Java or Python
+program of its own goes beyond what BizTalk or MuleSoft give; its tests return
+once a test can serve a node in its own process.
+
 Since 2026-11-11 a program subscribing to Events names no Party: it is the
 Party the account its process runs as proves to be, resolved through the
 Parties of a node serving in that process (ADR-0019 and ADR-0065,
@@ -2197,6 +2198,10 @@ the drain, call back and latency tests return in every binding.
 
 ## 67. A node hands its process's hub no policy, and an act names its own actor
 
+**At GA:** after GA. The process's hub admits nobody until it is handed a
+policy and is reached only from inside the node's own process; tying it to the
+node's policy and proven caller can follow.
+
 Found by the trust path's review, 2026-11-11, and outside its piece.
 Nothing in the runtime calls `Hub::process().authorize_by` as a node
 starts, so the only policy an in-process subscriber is judged by is the
@@ -2209,6 +2214,10 @@ build: a serving node hands the process's hub its configured policy, which
 actor is the proven caller (`plane::caller::local_of`), never an argument.
 
 ## 68. A receive riding on HTTP terminates no TLS
+
+**At GA:** required. BizTalk's HTTP and AS2 receives run over HTTPS in IIS and
+Mule's HTTP Listener takes TLS, while Xmip's HTTP, AS2, AS4, Peppol and MSMQ
+Receive Locations listen in the clear alone.
 
 Found by the design review of 2026-11-10; the owner wants every protocol
 to come directly into the node and to be safe on an open network. HTTP,
@@ -2241,6 +2250,10 @@ refused at bind as now.
 
 ## 72. An S3-compatible endpoint that ignores `If-Match` receives an object twice
 
+**At GA:** after GA. Only an S3-compatible store that ignores the `If-Match` S3
+documents is affected, for an object rewritten during its pickup; a conforming
+store avoids it.
+
 *Narrowed 2026-11-20 (ADR-0024, amendment 2026-11-20): two nodes listing
 one bucket never both receive one object. A listing claims each object it
 hands over by writing `<name>.xmip-claim` only where none lies (S3 and
@@ -2264,6 +2277,10 @@ another compatible endpoint honors them is not checked yet.
 
 ## 75. An S3-compatible endpoint that ignores `If-None-Match: *` writes an archived item over
 
+**At GA:** after GA. Only a store that ignores `If-None-Match: *` is affected,
+where an archived item can be written over and an object received twice; a
+conforming store avoids it.
+
 ADR-0040, amendment 2026-11-19, never writes an archived item over; the
 aws-s3 archive holds that only where the endpoint honors
 `If-None-Match: *` on PUT. An S3-compatible endpoint that ignores it
@@ -2274,11 +2291,18 @@ twice, never lost.
 
 ## 77. The file and Parquet archives need hard links
 
+**At GA:** after GA. The archive is beyond what BizTalk or MuleSoft ship, and
+it refuses in words on a volume without hard links, while NTFS, ext4 and XFS
+take it.
+
 An item is created whole by linking it to its name (`link(2)`,
 `CreateHardLinkW`; ADR-0040, amendment 2026-11-19). On FAT, exFAT or a
 share without hard links an archive is refused, not written.
 
 ## 82. A carried file's own share rises with the machine's load faster than its bound
+
+**At GA:** after GA. Xmip's sub-millisecond share of a carried file grows with
+the machine's load, while every file still arrives whole and in order.
 
 Found 2026-11-20 when the root's `measured` program failed once at
 landing on Windows: `carried 50 files: 22.6763ms fastest of five, Xmip's
@@ -2311,6 +2335,9 @@ yet probed; each Publication still reads its own record from RocksDB
 
 ## 83. How long a start takes to become a member is not measured
 
+**At GA:** after GA. How soon a started node becomes a member is unmeasured,
+but the node serves meanwhile, so no Message waits on it.
+
 Found 2026-11-20 when the runtime's stop test failed at a landing on
 Windows under load: `a_node_stops_cleanly_and_lets_its_listener_go`
 panicked at `tests/running/main.rs` reading the node's membership record
@@ -2325,6 +2352,10 @@ own revision (no poll), and the runtime's timing program holding the delay
 from serving to member, fastest of five.
 
 ## 84. Two root service tests fail when the machine is heavily loaded
+
+**At GA:** required. Under load, files dropped just before a Storage primary's
+stop had not arrived 30 s after it returned, and a moving user must know that
+failover loses no Message before trusting it.
 
 Found 2026-11-20 on the Linux build machine, the whole workspace's tests
 run with 20 threads beside two other test runs (load average 30 on 20
@@ -2360,6 +2391,10 @@ looked into.
 
 ## 85. On Linux a dropped file is claimed by the receive poll, never by the directory's notice
 
+**At GA:** after GA. On Linux a dropped file waits for the one-second poll
+instead of the file system's notice, so it arrives under a second late and is
+never lost.
+
 Found 2026-11-20 on the Linux build machine in the root's `measured`
 program, and measured again on 2026-11-21 in three runs of three:
 `carried::a_file_dropped_in_arrives_whole_in_the_send_directory_under_its_name`
@@ -2375,6 +2410,10 @@ own share of the same files holds its bound (313.938µs and 345.261µs), and
 on Windows both tests pass.
 
 ## 86. A post among eight senders is answered in 14 ms on Linux, beside a bound of 5 ms
+
+**At GA:** after GA. The bound of 5 ms includes the disk's own sync; whether
+Xmip's share stays under it is a question of what is measured, and nothing is
+lost or misplaced.
 
 Found 2026-11-20 on the Linux build machine in the runtime's `measured`
 program, and measured again on 2026-11-21 in two runs of two:
@@ -2392,6 +2431,9 @@ disk's time is never Xmip's and never held to a bound (ADR-0018, amendment
 as the carried file's does, is open.
 
 ## 89. A unit test of the System Tests wait twenty seconds for timeouts
+
+**At GA:** after GA. A unit test of the System Tests waits instead of working,
+and no BizTalk or MuleSoft user runs the System Tests.
 
 Found 2026-11-21, when it stopped a landing: the System Tests'
 `round_trip::tests::harsh_sizes_are_carried_or_refused_with_a_reason` ran
@@ -2411,12 +2453,19 @@ what it waits on and why it exhausts ports are still open.
 
 ## 90. On Linux the System Tests' roll ends as it starts, saying nothing
 
+**At GA:** after GA. The System Tests' roll on a Linux developer's computer is
+the estate's own; no user runs it.
+
 Found 2026-11-21, once the roll could be started on Linux at all (problem 88):
 `Start-XmipTest -Suite Core.System` built, started the roll,
 and the roll ended within its first second, its standard output and error
 empty and its run record unchanged. Not looked into.
 
 ## 91. Windows blocks a program the System Tests start, its firewall prompt unanswered
+
+**At GA:** after GA. Only the System Tests' own programs on one Windows
+computer meet the firewall prompt; a deployed node's ports are opened from what
+it reports listening.
 
 Found 2026-11-21 driving the Hyper-V environment's real nodes: the roll's
 Parties' far end listened on `0.0.0.0:7422`, the machines timed out
@@ -2430,6 +2479,10 @@ System Tests should stand with Windows Firewall on one computer, a rule of
 its own made once by the elevated install or none needed, is open.
 
 ## 93. A backlog behind a Receive Location's sequence drains through a Work Process one Message a pass
+
+**At GA:** required. After an outage an operator sees no figure for what waits
+behind a sequence's head in a Work Process's queue, and the repaired drain is
+unmeasured on a real cluster.
 
 Found 2026-11-22 on the Hyper-V environment's real cluster. The System Tests'
 Parties dropped files for five and a half hours while Windows Firewall kept
@@ -2482,6 +2535,10 @@ written by the new build alone is still to be measured there.
 
 ## 99. A chunk's size line ends at a bare LF, and its extension is passed over unread
 
+**At GA:** required. An HTTP Receive Location behind a proxy that reads a
+chunk's size line another way can be smuggled a request, which a moving user's
+security review looks for.
+
 Found 2026-11-22 by the round's workers, building problem 97: the shared
 HTTP reader reads a chunked body's size line as any line, ended at a bare
 LF (`net::read::line`), and passes over the chunk extension after its `;`
@@ -2493,6 +2550,9 @@ to refuse both, as such readers do, is open.
 
 ## 100. On Windows a standby Storage node's stop waits for its read's 50 ms watch
 
+**At GA:** after GA. On Windows a standby's stop takes up to 50 ms longer than
+on Linux; no Message is lost or delayed.
+
 Found 2026-11-22 by the round's workers, building problem 94: a stop ends a
 standby's following by shutting the socket it reads its primary on, at
 once on Linux and macOS. Windows leaves a receive blocked on a socket
@@ -2503,6 +2563,10 @@ that wait is a defect. Needed: a receive in the net library that a stop
 can cancel on Windows too.
 
 ## 101. The send step reads its queue whole and claims again what waits behind a head
+
+**At GA:** required. After a Party's outage a Send Port's backlog is read whole
+and claimed again at every scan, so the catch-up a BizTalk user expects as
+routine drains slowly.
 
 Found 2026-11-22 by the round's workers, building problem 93 (ADR-0066,
 amendment 2026-11-22): the send step does not keep what waits behind a
@@ -2518,6 +2582,10 @@ keeping the next of a sequence taken up beside the send ahead of it
 
 ## 102. A standby says its primary went silent when the primary closed the connection
 
+**At GA:** after GA. Failover still proceeds; only the reason a standby gives
+when its primary closes the connection points an operator at a network fault
+that is not there.
+
 Found 2026-11-22 by the round's workers, building problem 92: a standby
 following its primary opens every receive that failed with *heard nothing
 for* its silence bound (`standby::follow`; 1 s by default, 400 ms in the
@@ -2527,6 +2595,10 @@ gone silent, and an operator reading it looks for a network fault that is
 not there.
 
 ## 103. A Work Process's queue entry the step cannot read heads its sequence, released unread and unaudited
+
+**At GA:** after GA. At GA no queue of an earlier release exists, so nothing
+unreadable heads a sequence; it must be settled before the first upgrade
+between releases.
 
 Found 2026-11-22 on the Hyper-V environment, proving problem 93. Building
 93 changed a Work Process queue entry's body from the identity facts to the
@@ -2547,6 +2619,9 @@ wrote is dropped with its Storage, not read, so neither choice is built yet.
 
 ## 105. A node started with `--console` panics after its stop once nobody reads its output
 
+**At GA:** after GA. Only a node started with `--console` whose reader has gone
+records a false panic after its stop; a service manager keeps the output open.
+
 Found 2026-11-22 in the served rolls of the System Tests' cluster: a node
 started as `xmip-service --console` panics once its stop is recorded, if
 the program that read its output has gone: "failed printing to stdout: The
@@ -2558,6 +2633,9 @@ reads it.
 
 ## 106. A standby cannot finish a whole copy from a primary of an earlier build
 
+**At GA:** after GA. At GA every Storage node runs one release, so mixed builds
+first meet at the first upgrade, which must settle this before it ships.
+
 Found 2026-11-22 on the Hyper-V environment, its two Storage nodes upgraded
 one after the other: DS1, on the new build, came back a standby of DS2, the
 primary on the earlier build, and alternated every 2 to 10 s between
@@ -2568,6 +2646,10 @@ it plainly rather than trying again, is not decided.
 
 ## 107. A node calls a standby copied whole "following", and a cluster one standby short "fine"
 
+**At GA:** required. An operator sees a cluster built for high availability as
+fine while a Storage standby is stopped and no copy of its writes exists, and a
+standby still copying is called following.
+
 Found 2026-11-22 on the Hyper-V environment, proving problem 95: a node
 shows a standby being copied whole as "a standby following the primary",
 the words it shows a ready standby by, and its record's mood stays fine
@@ -2577,6 +2659,9 @@ see both apart.
 
 ## 108. A Storage node's stop drains for 150 to 264 ms
 
+**At GA:** after GA. A planned Storage node stop drains for a quarter of a
+second, a timing refinement that loses or misplaces nothing.
+
 Found 2026-11-22 on the Hyper-V environment, proving problem 94: each stop
 of a Storage node, standby or primary, ended in 0.41 to 0.61 s, its drain
 alone 150 to 264 ms, with little load. By the millisecond rule anything
@@ -2584,6 +2669,9 @@ over a millisecond beyond load is a defect; what the drain waits for is not
 looked into.
 
 ## 109. A roll's stop counts what was carried before it judges the last round
+
+**At GA:** after GA. The System Tests' roll counts before it judges its last
+round; the verdict is the estate's own, never a user's.
 
 Found 2026-11-22 in the served rolls of the System Tests' cluster: a roll's
 stop says *N of M carried* before it judges the last round's arrivals, so a
@@ -2593,6 +2681,9 @@ verdict, not a count taken while the last round is still in flight.
 
 ## 110. A served roll under load publishes a fastest delivery of 0 ns
 
+**At GA:** after GA. A figure of the System Tests' roll under load; no user's
+delivery reads it.
+
 Found 2026-11-22 in a served roll of the System Tests' cluster, the host at 0
 to 2 % headroom: two Receive Locations published "0ns the fastest" from
 drop to arrival, a time no whole file can take. The far end stamps its own
@@ -2601,6 +2692,9 @@ it timed a drop on hearing of it; what gives 0 ns under load is not
 diagnosed.
 
 ## 111. From a Linux host no Windows machine is made
+
+**At GA:** after GA. Making Windows machines from a Linux host goes beyond what
+BizTalk or MuleSoft deploy; a user makes Windows nodes from Windows meanwhile.
 
 Found 2026-11-22, bringing the libvirt example to the owner's node plan:
 from a Linux host neither technology makes a Windows machine yet. Its
@@ -2615,6 +2709,9 @@ the owner's choice.
 
 ## 112. On libvirt a Windows 11 machine's installation is never seen done
 
+**At GA:** after GA. Windows 11 machines on libvirt are test machines, while
+nodes run Windows Server, whose installation libvirt sees done.
+
 Found 2026-11-22, bringing the libvirt example to the owner's node plan: on
 libvirt a machine counts as installed once WinRM answers on port 5985.
 Windows Server runs WinRM; Windows 11 does not by default, so the
@@ -2623,6 +2720,9 @@ installed.
 
 ## 113. A libvirt machine is never compared with its environment file once made
 
+**At GA:** after GA. A libvirt machine's later changes are applied by hand
+meanwhile; Hyper-V machines are already kept to their environment file.
+
 Found 2026-11-22, bringing the libvirt example to the owner's node plan: a
 libvirt machine's domain is defined once, at installation, and never
 compared with the environment file afterwards, so a changed memory,
@@ -2630,6 +2730,10 @@ processor count or TPM does not reach a machine already made, where the
 Hyper-V machine resource finds and fixes a machine that differs.
 
 ## 114. A deploy from a module loaded before its templates changed fails in dsc's words
+
+**At GA:** after GA. Only a console holding an older Xmip module after an
+upgrade meets dsc's words; reloading the module clears it, and a clearer
+refusal can follow.
 
 Found 2026-11-23, the owner's first run of the node plan on Hyper-V: his
 console had held the Xmip module since before the machine template took
@@ -2644,6 +2748,10 @@ module's load as its likely cause.
 
 ## 116. A failed deploy step's log keeps dsc's words and not its resource's
 
+**At GA:** after GA. A failed deploy step still refuses and names its step, and
+the resource's own words are found by running it again by hand; keeping them in
+the log can follow.
+
 Found 2026-11-23 with problem 115: `run.log` keeps dsc's own error, *JSON:
 expected value at line 1 column 1*, and none of what the resource itself
 wrote, so the cause was not in the log and was found only by running the
@@ -2651,12 +2759,18 @@ resource again with its errors captured.
 
 ## 117. A Systems Tests result is labeled Core.System
 
+**At GA:** after GA. A label in the estate's own test results; no user runs the
+Systems Tests.
+
 Found 2026-11-23 with the split of the System Tests and the Systems Tests
 (ADR-0028, amendment 2026-11-23): `Get-XmipTestResult` labels every result
 of a snapshot `Core.System`, a Systems Tests run's too, since the snapshot
 does not say which suite rolled it.
 
 ## 119. Every mutual-TLS connection to a Storage node is a full handshake
+
+**At GA:** after GA. A node reconnecting at failover spends a few milliseconds
+on a full TLS handshake, and nothing is lost.
 
 Found 2026-11-23 building problem 92: Xmip's TLS client keeps no session
 (`configuration.rs` keeps no TLS 1.3 ticket), so each new connection to a
@@ -2668,12 +2782,19 @@ handshake under a millisecond.
 
 ## 120. A successor reads its primary's stop late while a new connection to it opens
 
+**At GA:** after GA. A successor reads its primary's stop 3 ms late on Linux, a
+timing refinement that loses or misplaces nothing.
+
 Found 2026-11-23 building problem 92: on Linux, while a writing node opens
 a new connection to the successor, the successor reads its primary's
 `Stopped` frame 3.1 to 3.4 ms late, where it reads it in 9 µs otherwise.
 Not diagnosed.
 
 ## 121. A Message whose hand-on was refused at a primary's stop waits for its claim to lapse
+
+**At GA:** required. A send refused as its Storage primary stops, a planned
+switchover routine for patching, waits 30 s for its claim to lapse and arrives
+twice at the far end.
 
 Found 2026-11-23 building problem 92, and older than it: a send whose
 hand-on Xmip Storage refused as its primary stopped is sent again only
@@ -2685,6 +2806,9 @@ stands in until the claim is carried on.
 
 ## 122. On Windows a timing test of a whole copy exceeds its bound before any change
 
+**At GA:** after GA. On Windows a timing test of a whole copy runs a
+millisecond over its bound before any change, and the copy completes.
+
 Found 2026-11-23 building problem 92: persist's timing test
 `stopped::a_primary_handing_on_a_whole_copy…` takes 1.75 to 2.40 ms on
 Windows against its 1.07 ms bound, built from the commit before the change
@@ -2692,6 +2816,10 @@ as well; on Linux it takes 0.38 ms. A Windows run of persist's timing
 program fails it.
 
 ## 123. With three or more Storage nodes a standby not named can race the named successor
+
+**At GA:** required. With three or more Storage nodes a planned switchover can
+promote no one, so Messages wait until the stopped primary returns, the outage
+high availability exists to prevent.
 
 Found 2026-11-23 building problem 92: a primary stopped in order names the
 first standby handed every write its successor. With three or more Storage
@@ -2701,11 +2829,17 @@ return, as it did before the switchover.
 
 ## 124. On Windows a Storage node's console stop takes seconds
 
+**At GA:** after GA. A Storage node's console stop takes seconds on Windows, a
+timing refinement that loses or misplaces nothing.
+
 Found 2026-11-23 building problem 92: in the service's failover test a
 Storage node run in a console took 4.5 s to stop on Windows and 0.2 to
 0.3 s on Linux. No earlier figure exists to compare with.
 
 ## 125. On Linux and macOS a detached run's log is empty once the pwsh that started it exits
+
+**At GA:** after GA. Logs of the estate's detached test and build runs on Linux
+and macOS; development tooling only.
 
 Found 2026-11-23 running the internal tests on another computer: there
 `Start-Process` copies a redirected stream through the process that
@@ -2718,6 +2852,9 @@ demo lose their logs on Linux and macOS too. A start through
 
 ## 126. Two callers of ssh
 
+**At GA:** after GA. Two callers of ssh, in the deploy resources and the test
+tooling, both work; making them one is consolidation.
+
 Found 2026-11-23 the same day: the Microsoft DSC resources reach a machine
 through `deploy/dsc/msdsc/environment/EnvironmentSsh.ps1` and the Xmip
 module reaches a test computer through `Invoke-XmipTestComputerShell`. One
@@ -2725,11 +2862,17 @@ concern, two homes.
 
 ## 127. A run of the internal tests beside a landing overwrites the landing's logs
 
+**At GA:** after GA. The internal tests and a landing on one computer share a
+log folder; development tooling only.
+
 Found 2026-11-23 the same day: `Core.Internal` and a landing on the same
 computer both write their part logs and the runtime copy under
 `.local-work/landing`, so running both at once overwrites the landing's.
 
 ## 128. A topology test of the operator GUI fails under full parallelism
+
+**At GA:** after GA. An operator GUI unit test times out under full parallelism
+in the estate's own run, which users never run.
 
 Found 2026-11-24 building Node capabilities: on Windows
 `TopologySelectionTest.ASelectedLinkIsReadAgainFromEachPublicationAndClearedOnlyWhenItIsGone`
@@ -2740,6 +2883,10 @@ alone.
 
 ## 129. The oauth2 and OPA technologies' reach off the machine is wired to nothing
 
+**At GA:** after GA. Neither the oauth2 nor the OPA technology is linked into a
+running node yet, so their unwired reach off the machine meets no user until
+they are.
+
 Found 2026-11-24 the same day: both technologies' builders carry an online
 setting that nothing in production sets, before Node capabilities and
 after. Their READMEs say they reach off the machine only where the node
@@ -2747,11 +2894,17 @@ declares the Node capability `online`; nothing passes it to them yet.
 
 ## 130. A `requires` word in the designer has no definition to go to
 
+**At GA:** after GA. Going to a `requires` word's definition in the VS Code
+designer is a convenience a moving user can do without at GA.
+
 Found 2026-11-24 the same day: the VS Code designer offers `requires` on
 work and `capabilities` on a node, but a required word has no
 go-to-definition and no choices drawn from the words the nodes declare.
 
 ## 132. PowerShell lists a cluster's nodes in their names' order
+
+**At GA:** after GA. The order a tester sees in the estate's PowerShell test
+tooling, on which placement no longer depends.
 
 Found 2026-11-24 the same day: `Get-XmipClusterNodeRole` sorts the nodes
 by name, so a run's cluster file and the default `-Nodes` list come in
@@ -2759,6 +2912,9 @@ names' order, not the file's. Placement no longer depends on it (open
 problem 104), but what the tester sees differs from the file.
 
 ## 133. The operator GUI's module cannot be verified on Linux
+
+**At GA:** after GA. Verifying the operator GUI's module on a Linux developer's
+computer; users install built packages.
 
 Found 2026-11-24 running the internal tests on Linux: `Xmip.Operations`
 targets Windows and phones through MAUI, and its build there stops at
@@ -2768,6 +2924,10 @@ module's other projects go unverified there.
 
 ## 144. A Storage handover leaves no record an operator can find
 
+**At GA:** required. After a Storage failover no audit record, Event or surface
+tells an operator it happened, where BizTalk operators read a failover in
+Windows' event log and their monitoring.
+
 Found 2026-11-24 by the same review: neither a hand-over nor a promotion
 writes an audit record or raises an Event; one in-memory sentence, written
 over by the next, and the epoch are all that say it happened. Readiness and
@@ -2775,6 +2935,10 @@ the switchover reach no ABI, CLI, PowerShell or GUI surface, and the
 Resilience Report is not built.
 
 ## 150. A node opens no Promote unit a module library holds
+
+**At GA:** required. A BizTalk user's custom C# pipeline component, rebuilt
+from the .NET module template as a Promote unit, is refused by every node that
+loads it.
 
 Found 2026-11-24 building the packages for developers (ADR-0075): a
 library holding a Promote unit is opened by the runtime's loader in a test
@@ -2785,12 +2949,19 @@ standard units, its settings read from the module's declaration.
 
 ## 151. Only the Promote unit and the Work Process have a table across the module boundary
 
+**At GA:** required. The custom C# decoders, disassemblers, encoders and map
+helpers a BizTalk estate holds have no unit to cross the module boundary as;
+only Promote and Work Process do.
+
 Found 2026-11-24 the same day: Prepare, Demote, Transform, Validate as a
 unit and Debatch have no table in `xmip_module.h` and no class in
 `Xmip.Module`; a .NET Work Process unit needs the process's turn form
 across the boundary; Rust has no export macro for a Promote unit.
 
 ## 152. No landing builds a .NET module or the template's content
+
+**At GA:** after GA. Landing coverage of the .NET module template; its proof
+runs on purpose and can gate the release a developer installs.
 
 Found 2026-11-24 the same day: the proof that a module made from
 `dotnet new xmip-module` promotes through the C ABI runs only on purpose
@@ -2799,12 +2970,20 @@ landing builds the template's projects, so either can break unseen.
 
 ## 153. The PowerShell module and the GUIs reach a remote node through the native library
 
+**At GA:** after GA. An operator's machine installs the native library with the
+PowerShell module or Operation Desktop, as BizTalk's administration tools need
+their own installation.
+
 Found 2026-11-24 the same day: they reach another machine's node through
 `xmip_operate.h`'s remote operator, so a machine with no installation
 needs Xmip's native library, where ADR-0075 says code on another machine
 reaches Xmip only over the operator API on HTTP/2 with no native library.
 
 ## 155. A Rust provider's module still compiles AGPL code into itself
+
+**At GA:** after GA. Moving users write custom code in C#, whose module
+boundary is Apache-2.0 already; the Rust route matters to Rust module authors
+alone.
 
 Found 2026-11-24 making the module boundary Apache-2.0 (ADR-0061,
 amendment 2026-11-24): a Rust provider's contract compiles
@@ -2814,6 +2993,10 @@ a .NET one now is. Its permissive route is the crates.io `xmip-module`
 crate ADR-0075 names, not built.
 
 ## 156. Eclipse and Visual Studio have no Xmip extension
+
+**At GA:** after GA. Xmip's designer lives in VS Code, on which MuleSoft's own
+Anypoint Code Builder is built, and a BizTalk developer runs it beside Visual
+Studio.
 
 The owner, 2026-11-24: *if possible include Eclipse and Visual Studio ...
 If it is easy, do it.* It is not easy: Xmip's configuration rules live in
@@ -2826,6 +3009,9 @@ same server.
 
 ## 157. A deployed switchover still spends milliseconds on a handshake and the key stores
 
+**At GA:** after GA. A planned switchover spends milliseconds on a handshake
+and on opening key stores; Messages wait that long and none is lost.
+
 Found 2026-11-24 building open problems 134 to 143: a deployed-like
 switchover on Windows (three Storage nodes, on-disk engines, the platform
 key store, four writers) serves again 10.6 to 16.1 ms after the stop. Two
@@ -2836,11 +3022,17 @@ defects.
 
 ## 158. A stop just after a node is told it follows still costs a handshake
 
+**At GA:** after GA. A stop in the narrow window after a node is told it
+follows costs a few milliseconds of handshake, a timing refinement.
+
 Found 2026-11-24 the same day: a node opens its further connections to a
 standby a few milliseconds after it learns the standby follows, so a stop
 in that window costs a handshake, 6.0 ms in memory.
 
 ## 159. Giving up positions sometimes waits for a SQLite checkpoint
+
+**At GA:** after GA. Giving up positions waits some 5 ms when SQLite
+checkpoints during a primary's stop; timing only, nothing lost.
 
 Found 2026-11-24 the same day: an unsynced SQLite commit can checkpoint
 for 2.3 to 3.1 ms, so a stopping primary's giving up of its positions
@@ -2848,11 +3040,18 @@ takes about 5 ms where it takes 0.2 ms otherwise.
 
 ## 161. A failover test lost files once under the whole parallel run on Linux
 
+**At GA:** required. Files dropped around a Storage primary's stop went missing
+once under load, lost or late unknown, and a moving user must trust that
+failover loses no Message.
+
 Found 2026-11-24 the same day: `failover::every_file_dropped_arrives_once…`
 missed files 20 to 23 and 25 to 39 once in a full Linux run of the
 internal tests and passed in every rerun, alone and whole.
 
 ## 162. A test computer's folder can make a socket path too long
+
+**At GA:** after GA. A socket path's length in the estate's test computer
+tooling, which no user runs.
 
 Found 2026-11-24 the same day: a test computer's folder named in its
 computer file becomes part of a Unix socket path, and `w/switchover2`
@@ -2861,12 +3060,18 @@ tooling is to refuse or shorten such a path in words.
 
 ## 163. A test computer's answer is rebuilt by PowerShell's CLIXML reader
 
+**At GA:** after GA. How the estate's test tooling reads a test computer's
+answer; development tooling only.
+
 Found 2026-11-24 building open problems 145 to 149: what a test computer
 answers is still deserialized here as CLIXML, which rebuilds objects from
 what the other computer wrote. Answering as JSON would leave nothing to
 rehydrate.
 
 ## 164. The internal tests with every feature still unify features across crates
+
+**At GA:** after GA. A check of crate features in the estate's internal tests;
+users install built releases.
 
 Found 2026-11-24 the same day: only the default build is checked for each
 crate alone; the test run with every feature unifies the features of all
@@ -2875,6 +3080,9 @@ another's is not caught.
 
 ## 165. A send to a test computer takes 11 to 25 seconds on a busy machine
 
+**At GA:** after GA. How fast the estate is sent to a test computer;
+development tooling only.
+
 Found 2026-11-24 the same day: the walk takes 1.9 s idle and some 200
 `git check-ignore` processes add about 2 s; under load the whole send
 takes 11 to 25 s. The ssh sessions, the module import per remote command,
@@ -2882,10 +3090,16 @@ the walk itself and the 5 s slot poll are untouched.
 
 ## 166. A send runs whichever `tar` comes first on the path
 
+**At GA:** after GA. Which `tar` the estate's test tooling runs; development
+tooling only.
+
 Found 2026-11-24 the same day, older than it: started from Git Bash, GNU
 tar read `D:` in the archive's path as a host and the send failed.
 
 ## 167. A Pester failure of the internal tests is named only in its part's log
+
+**At GA:** after GA. Where the estate's internal test record names a Pester
+failure; development tooling only.
 
 Found 2026-11-24 the same day: cargo and dotnet failures are recorded one
 per crate or project and test, but a Pester failure, the root's or a
@@ -2893,6 +3107,10 @@ module's, is named only in the part's log, the run's record carrying its
 last lines.
 
 ## 173. `--listening` reports a UDP Location's port as TCP
+
+**At GA:** required. A UDP Receive Location, syslog, SNMP traps or CoAP among
+them, has TCP opened for it from what `--listening` reports, so nothing sent to
+it gets through.
 
 Found 2026-11-24 the same day, older than it: noted in `listening.rs` and
 wider now that DDS, DNS, KNX, SNMP, syslog and UDP are linked, so an
@@ -2908,6 +3126,10 @@ The DSC and Ansible templates already read `/udp`.
 
 ## 182. The domain controller as the network's way out has not run on a machine
 
+**At GA:** after GA. Users put nodes on networks they already route; the domain
+controller as the network's way out serves an isolated environment Xmip's
+templates build.
+
 Found 2026-11-24 building it (ADR-0015, amendment 2026-11-24): the
 templates make the gateway machine's second adapter, its NAT and what
 keeps that adapter out of DNS, NetBIOS and inbound traffic, tested with
@@ -2922,6 +3144,9 @@ past the network, each of the three observed and recorded.
 
 ## 183. A deploy step's refusal is buried in terminal color codes
 
+**At GA:** after GA. A deploy step's refusal already carries its reason, buried
+among terminal color codes; an operator can find it, and plain text can follow.
+
 Found 2026-11-25 in the owner's redeploy of the Hyper-V environment:
 `Invoke-XmipDeployStep` refused EXTTX1 with *dsc set exit 2* followed by
 what dsc and both pwsh hosts wrote to standard error, every PowerShell
@@ -2934,6 +3159,10 @@ says each distinct line once, and a test that a refusal carries no escape.
 
 ## 184. Two Storage succession tests fail under a full parallel run and pass alone
 
+**At GA:** after GA. Two Storage succession tests fail only under a loaded
+parallel run, where the failure was the intended refusal to promote a standby
+still copying.
+
 Found 2026-11-25 by two workers' full runs: the runtime's
 `storage::tests::a_node_reaches_the_storage_nodes_listed_and_reads_on_as_the_primary_stops_in_order`
 failed once with *a Storage node finding its primary … copying, not
@@ -2942,6 +3171,9 @@ each passed alone, the first 3 of 3 in 0.35 to 0.43 s. Needed: what each
 waits on found, and the wait bounded by the event, never by more time
 (the millisecond rule), so a loaded machine changes nothing.
 ## 185. Core.System and Core.Systems run the same roll
+
+**At GA:** after GA. The two System Tests suites are the estate's own rig; no
+moving user runs a roll.
 
 Found 2026-11-25 building the switch: the owner, *System Tests tests the
 internals, Systems Tests tests how nodes interacts*, and both suites stay,
@@ -2952,6 +3184,9 @@ System Tests' of the internals, each the suite's alone.
 
 ## 186. A far end's SFTP port and `--slice --bind` to one far end are reached by no run
 
+**At GA:** after GA. Code no run reaches and no user configures; whether to
+delete or keep it can wait.
+
 Found 2026-11-25: with every far end on a machine of its own or a process of
 its own, the far end the rig served on the host is deleted, so
 `configure::placed::FAR_END_PORT` and `xmip-service --slice --bind` to one
@@ -2960,11 +3195,18 @@ keep.
 
 ## 187. Ansible makes no far end's machine
 
+**At GA:** after GA. A far end's machine is System Tests scaffolding that msdsc
+already makes; a user's nodes are deployed by templates of their own.
+
 Found 2026-11-25: `deploy/dsc/ansible` has no role for a System Tests far
 end, where msdsc places and starts one. Needed: the role, or a refusal
 naming msdsc.
 
 ## 189. How a run runs is not shown beyond PowerShell
+
+**At GA:** after GA. Whether a test run ran as processes, machines or
+containers matters to the estate's testers, not to an operator watching
+Messages.
 
 Found 2026-11-25: `[run] runs_as`, `Process`, `VirtualMachine` or `Container`, is
 in the run's record and `Get-XmipTestStatus`, but not in operate's
@@ -2972,11 +3214,18 @@ in the run's record and `Get-XmipTestStatus`, but not in operate's
 
 ## 190. The account's own Xmip folder is found twice
 
+**At GA:** after GA. Two spellings of where an account keeps its Xmip folder is
+duplication inside the estate; nothing a user configures or sees changes.
+
 Found 2026-11-25: `runtime::signed::own_folder` (Rust) and
 `Get-XmipAccountFolder` (PowerShell) each spell where an account keeps its
 Xmip state. Needed: one, the other asking it through the ABI.
 
 ## 196. No network Stream without TLS is received by the assembled service
+
+**At GA:** required. A plain TCP, MLLP or UDP Receive Location refuses every
+sender without a TLS client certificate, where BizTalk's MLLP adapter takes
+such HL7 senders daily.
 
 Found 2026-11-25 linking far ends: a node built with the `ip` identifier
 refuses every Stream over a network transport not mutually authenticated by
@@ -2986,12 +3235,19 @@ authenticator for `ip`, or the refusal said in words at the Location.
 
 ## 197. The serial technology opens every port 8N1
 
+**At GA:** after GA. Serial parity matters for HART modems and M-Bus level
+converters, lines neither BizTalk nor MuleSoft drives, and 8N1 serves every
+other serial device.
+
 Found 2026-11-25 with the pseudo-terminal far ends: a HART modem speaks odd
 parity and an M-Bus level converter even, so neither works on a real line
 until a Location can set parity. Needed: parity, data and stop bits on a
 serial Location, each protocol's default its own.
 
 ## 200. A Journey retried after its turn failed on a timer is written Active
+
+**At GA:** required. An operator who retries a Journey that failed on its timer
+sees it Active and queued, not waiting on its timer where it stood.
 
 Found 2026-11-25 building Retry and Dismiss of a Work Process Journey: a
 Journey whose turn failed while it waited for its timer, without failing its
@@ -3000,11 +3256,19 @@ back to waiting, as a retried deadline turn of a failed Instance does.
 
 ## 201. A retried Journey goes to the end of its Work Process's queue
 
+**At GA:** required. A retried Journey goes to the back of its Work Process's
+queue, so a later Message of the same key overtakes it, breaking the order a
+BizTalk sequential convoy keeps.
+
 Found 2026-11-25 with 200: unless its Instance failed or a Correlation
 blocks, a later Message of the same key can be turned before the retried
 one. Needed: a retried Journey turned in its own order.
 
 ## 202. A node's published Instances are current only for what it turned
+
+**At GA:** required. In a cluster of several nodes the live view shows an
+Instance another node turned as it was, a stale Waiting or Failed, where
+BizTalk's console reads one MessageBox.
 
 Found 2026-11-25 with 192: a node publishes the newest 20 Instances of each
 Work Process, but only for Instances it read at start or turned itself, so
@@ -3013,11 +3277,18 @@ window read from the Ledger, or each node's turns published to the others.
 
 ## 203. The VS Code designer is not checked with data objects
 
+**At GA:** after GA. The process and BPMN crates already read and test BPMN
+data objects, so only a test in the VS Code designer is missing.
+
 Found 2026-11-25 with 191: a Work Process design keeps an Instance's values
 in BPMN data objects, which the process and bpmn crates read and test, but
 no test opens such a design in the VS Code designer. Needed: that test.
 
 ## 205. A writer's first audit record still reads the file back to its chain
+
+**At GA:** after GA. A writer's first audit record takes a read that grows with
+the audit file; nothing is lost or misplaced, and the cost is paid once per
+writer.
 
 Found 2026-11-25 resolving 180: a writer's first record in a process finds
 its chain's last record by searching the audit file back from its end, now
@@ -3027,12 +3298,19 @@ in any file.
 
 ## 206. A newly built program's first start on Windows waits before its first line
 
+**At GA:** after GA. A wait of up to four seconds at the first start of a newly
+built program on Windows is paid once per build, never per Message.
+
 Found 2026-11-25 resolving 180: the first start of a newly built image took
 0.4 to 4 s on Windows before its first line, the operating system's, paid
 once per build, since each far end's image is a hard link to it. Needed:
 what Windows does in that time measured and named, and whether a signed or
 excluded image is spared it.
 ## 207. An Ethernet Receive Location takes every frame its interface carries
+
+**At GA:** after GA. Raw Ethernet frames are neither a BizTalk adapter nor a
+MuleSoft connector, and until a Location filters by EtherType it suits a
+dedicated interface.
 
 Found 2026-11-25 linking Ethernet on a kernel link: the raw socket is bound
 to every EtherType (`ETH_P_ALL`, the only one nix's `SockProtocol` names for
@@ -3043,6 +3321,10 @@ waiting said per link.
 
 ## 209. Windows nodes run in Linux containers
 
+**At GA:** after GA. Only the System Tests' container runs give Windows nodes
+the Linux build, and BizTalk runs in no container, so a moving user loses
+nothing.
+
 Found 2026-11-25 resolving 188: a run in containers gives every node and
 far end the Linux build; the Windows Server Core containers on containerd of
 ADR-0015's amendment of 2026-11-23, with the isolation the owner chose on
@@ -3052,6 +3334,9 @@ Windows container find each other by name.
 
 ## 210. A roll in containers that ends on its own leaves its containers
 
+**At GA:** after GA. Containers left after a roll that ends on its own belong
+to the estate's test rig, which no user runs.
+
 Found 2026-11-25 resolving 188: a roll that ends by `-Rounds` or `-Duration`
 leaves its containers running until the cluster's next start, since
 `Stop-XmipTest` refuses a run that has ended. Needed: the end of the run
@@ -3059,17 +3344,26 @@ takes them away.
 
 ## 211. Runs in containers are unproven on Podman
 
+**At GA:** after GA. Proving runs in Podman's containers is work on the
+estate's rig; how a user runs a node is the user's choice.
+
 Found 2026-11-25 resolving 188: `-Container` ran in WSL containers on
 Windows; the Linux test computer has no Podman, and installing it takes
 root. Needed: Podman there, and a run in its containers.
 
 ## 212. WSL containers are made one after another
 
+**At GA:** after GA. Making the test containers one after another costs minutes
+before a roll, and only the estate's testers wait for it.
+
 Found 2026-11-25 resolving 188: `wslc` makes, fills and starts one
 container in about 12 s, so seventeen take some 3.5 minutes before the roll
 starts. Needed: made side by side.
 
 ## 213. A Google Location's bearer token expires within the hour
+
+**At GA:** required. A Google Location stops working within the hour as its
+bearer token expires, until an operator sets the secret again by hand.
 
 Found 2026-11-25 linking google-cloud-storage and google-pub-sub: they
 present the bearer token the Location's secret holds, and a token Google
@@ -3079,6 +3373,9 @@ connects (a signed JWT, RFC 7523).
 
 ## 215. A test computer's copy fails the Offline test until fetched
 
+**At GA:** after GA. A test computer's offline check needs one fetch first; the
+estate's rig alone.
+
 Found 2026-11-26 on a newly made test computer folder: Cargo.lock is not
 tracked, each start's copy removes it, and nothing fetches every
 platform's packages there, so `cargo metadata --offline` fails until one
@@ -3086,6 +3383,10 @@ platform's packages there, so `cargo metadata --offline` fails until one
 (`Install-XmipTestComputerLibrary`) fetches.
 
 ## 216. A declaration's documentation links to code it is built without
+
+**At GA:** after GA. Developer documentation that does not build without the
+implementation is the estate's documentation gate; no Message or operator meets
+it.
 
 Found 2026-11-26 with the transports' and contracts' declarations: a
 crate's root documentation names items behind its default feature, so
@@ -3096,6 +3397,9 @@ http. No gate builds the documentation that way. Needed: a crate's root
 documentation whole in either build, and a gate that builds it.
 
 ## 217. The runtime's catalogue carries no contract
+
+**At GA:** after GA. The editors cannot list the contracts a Validate step may
+name, so an author types `xml-schema` or `csv` by hand meanwhile.
 
 Found 2026-11-26 giving the contracts their declarations: a Validate
 step names a contract by its `format`, the contract's
@@ -3109,6 +3413,9 @@ the module, and the gathering crate's `CONTRACTS` carried as
 `Capability::Contract`.
 
 ## 218. Wireless M-Bus is proven on no receiver stick
+
+**At GA:** after GA. Wireless M-Bus receiver sticks are no BizTalk adapter or
+MuleSoft connector, and proving one on real hardware can follow.
 
 Found 2026-11-27 giving wireless M-Bus a receiver stick on a serial port
 (ADR-0015, amendment 2026-11-27): the stick's protocol, IMST's Wireless
@@ -3124,6 +3431,9 @@ the test computer, and the transport driven through it.
 
 ## 219. A LoRaWAN Send Location reaches only a Class C device
 
+**At GA:** after GA. LoRaWAN is neither platform's, and a Send Location that
+reaches Class C devices alone can grow to Class A later.
+
 Found 2026-11-27 giving LoRaWAN the packet forwarder protocol (ADR-0051,
 amendment 2026-11-27): a Send Location sends each frame down at once, on
 its `frequency` at its `data_rate`, where a Class C device listens between
@@ -3135,6 +3445,9 @@ uplink's first window, timed from its `tmst`, as a confirmed uplink's
 answer already is; and a device's class a setting.
 
 ## 220. macOS's own git is below the estate's floor
+
+**At GA:** after GA. Git below the floor on macOS touches only the estate's own
+macOS test computer; a node needs no git.
 
 Found 2026-11-27 running Core.Estate on a macOS 15 test computer (ADR-0028,
 amendment 2026-11-27): its git is Apple's, 2.39.5 of the Xcode command-line
@@ -3157,6 +3470,9 @@ refuse a git below the floor.
 
 ## 221. The deployment's tests fail on macOS before what they test
 
+**At GA:** after GA. Deployment tests failing on a macOS test computer before
+what they test are the estate's rig's matter; no user runs them.
+
 Found 2026-11-27 running Core.Estate on a macOS 15 test computer: five tests
 of `test/DeployEnvironment.Test.ps1` — a second run of the environment
 refused, twice, and three of msdsc's — reach `Get-XmipDeployHypervisor`,
@@ -3166,6 +3482,9 @@ test. Needed: those tests given a host's hypervisor, or said SKIPPED where
 the host makes none.
 
 ## 222. The System Tests do not run on a test computer
+
+**At GA:** after GA. Starting the System Tests on a test computer is the
+estate's rig, which users never run.
 
 Found 2026-11-27 starting one node of every role on a macOS 15 test
 computer: `Start-XmipTest -Suite Core.System` with `-Cluster`, `-Nodes` and
@@ -3182,6 +3501,9 @@ observed and stopped by `Get-XmipTestStatus`, `Get-XmipTestResult` and
 `Stop-XmipTest -ComputerName`.
 
 ## 223. A run's placement is refused only after its build
+
+**At GA:** after GA. A run refused only after its build costs the estate's
+testers time, never a user's Messages.
 
 Found 2026-11-27 starting the System Tests with one node of every role on a
 macOS 15 test computer: one node in `-Nodes`, its `-NodeRole`
@@ -3201,6 +3523,10 @@ Needed: the placement asked before the build, as the roles are, and those
 capabilities said where `-NodeCapability` is.
 
 ## 224. A System Tests node is its own Storage only under a Storage name the Reference Environment gives
+
+**At GA:** after GA. The test roll's node file keeps the Reference
+Environment's Storage names, while a user's own cluster file names its own
+Storage nodes.
 
 Found 2026-11-27 starting one node of every role on a macOS 15 test
 computer. Each served node's file is sliced from the Reference Environment
@@ -3222,6 +3548,9 @@ one node is the cluster's only Storage node.
 
 ## 225. A roll dies at its first line once the pwsh that started it ends
 
+**At GA:** after GA. A roll or a web monitor the module starts dies off Windows
+once its starting pwsh ends; nodes run by systemd or launchd are untouched.
+
 Found 2026-11-27 on a macOS 15 test computer: the roll ended seconds after
 it started, its log and errors empty, and the audit holds *panicked at
 .../std/src/io/stdio.rs:1209:9: failed printing to stderr: Broken pipe (os
@@ -3242,6 +3571,10 @@ themselves, on every system.
 
 ## 226. A node's own Storage does not open on macOS outside a login session
 
+**At GA:** after GA. BizTalk never ran on macOS, and a macOS node started as a
+daemon already refuses in words and can start with the file key store
+meanwhile.
+
 Found 2026-11-27 on a macOS 15 test computer, over ssh, with nobody logged
 in at its screen: a node of every role, its own Storage node, refused at
 accept-work, *did not open: the store's data key: key store: keychain: User
@@ -3260,6 +3593,10 @@ without a login session, or the node refusing it in words before it
 starts; and the keychain crate's tests run on macOS.
 
 ## 229. Bluetooth is proven on no radio and against no other RFCOMM stack
+
+**At GA:** after GA. Bluetooth to phones and scanners is no BizTalk adapter or
+MuleSoft connector; Xmip to Xmip on Linux works, and real radios and pairing
+can follow.
 
 Found 2026-11-27 giving Bluetooth the kernel's L2CAP sockets (ADR-0015,
 amendment 2026-11-27): a Location reaches a controller through them on a
@@ -3280,6 +3617,9 @@ computer's own controller.
 
 ## 230. A Bluetooth Location reaches a controller on Linux alone
 
+**At GA:** after GA. Bluetooth on Windows and macOS extends what neither
+platform offers, and Linux nodes carry it today.
+
 Found 2026-11-27 with problem 229: off Linux a Location's device address
 is refused as its transport is opened, saying so, and `xmip-service` links
 bluetooth on Linux alone. Windows gives a program no L2CAP socket, only
@@ -3291,6 +3631,10 @@ controller.
 
 ## 231. Two Bluetooth Receive Locations on one controller need two PSMs
 
+**At GA:** after GA. Until they share one listener, two Bluetooth Receive
+Locations on one controller each take a PSM of their own, and no moving user
+relies on Bluetooth.
+
 Found 2026-11-27 with problem 229: each Receive Location binds a listener
 of its own at its controller and PSM, and serves whichever server channel
 a peer opens on it, so a second Location at the same controller and PSM is
@@ -3301,6 +3645,9 @@ serial port's do (ADR-0064, amendment 2026-11-15), each taking the data
 links of its own server channel.
 
 ## 232. Thread, Zigbee and WirelessHART are proven on no radio but Linux's virtual pair
+
+**At GA:** after GA. Thread, Zigbee and WirelessHART devices are no BizTalk or
+MuleSoft integration, and proving them on real radios can follow.
 
 Found 2026-11-27 giving the three an IEEE 802.15.4 interface of Linux's
 kernel (ADR-0051, amendment 2026-11-27): each is proven only through the
@@ -3316,6 +3663,9 @@ technology on its air.
 
 ## 233. WirelessHART's time slots are not kept on an 802.15.4 interface
 
+**At GA:** after GA. WirelessHART's time slots matter only for a mesh neither
+platform reaches, and a gateway's own interface is the likelier way in.
+
 Found 2026-11-27 (ADR-0051, amendment 2026-11-27): IEC 62591 is a
 time-slotted, channel-hopping mesh — ten-millisecond slots on a clock the
 network shares, each link in its slot on its channel — and the kernel's
@@ -3327,6 +3677,10 @@ network's slots and channels, which an 802.15.4 interface's does not, or a
 WirelessHART gateway's own interface to the mesh.
 
 ## 234. A node's Locations on one 802.15.4 interface each hear every frame
+
+**At GA:** after GA. Several 802.15.4 Locations on one interface hear each
+other's frames only on radios neither platform offers; one Location per
+interface works meanwhile.
 
 Found 2026-11-27 proving the three on one pair of radios (ADR-0015,
 amendment 2026-11-27): the kernel hands every frame sent to an interface
@@ -3343,6 +3697,10 @@ for them, as LoRaWAN's Locations share the gateways' socket
 
 ## 235. A test computer's copy in a longer folder puts the service tests' endpoints past a Unix socket's path
 
+**At GA:** after GA. A test computer's copy folder too long for a Unix socket
+path affects the estate's rig; a deployed node keeps its sockets in its own
+folder.
+
 Found 2026-11-27 running the root's tests on a Linux test computer from a
 copy in `w/xmiptest-reference`, the `folder` its
 `.local-work/test-computer/<name>.toml` names: `door` and `failover`
@@ -3357,6 +3715,9 @@ for any folder `Start-XmipTest -ComputerName` takes, or the folder refused
 in words before a run.
 
 ## 236. The examples are built and tested by nothing
+
+**At GA:** after GA. The C, Go, Java and Python examples are unproven, not
+known broken, and the loader they show is tested in the runtime.
 
 Found 2026-11-28 mounting them at `example/` (ADR-0016, amendment
 2026-11-28; the owner, that day: *Mount them all*). The C and C++, Go, Java
@@ -3377,6 +3738,10 @@ is the estate's work, since an external module handles its own compilation
 
 ## 237. The xrust engine reads XML with a parser of its own
 
+**At GA:** after GA. Which XML reader the XSLT engine parses with is the
+estate's rule of one reader per format, settled once the engine runs a moving
+user's maps.
+
 Found 2026-11-28 mounting `xmip-core-transform-xrust`: `xrust` parses the
 stylesheet and the document it transforms with `xrust::parser::xml`, a
 second reader beside the estate's one, `codec::xml` over `quick-xml`
@@ -3389,6 +3754,10 @@ filled from codec's reader, or the owner's word that an XSLT engine reads
 XML its own way as the XPath engine evaluates its own model.
 
 ## 238. Diagnosis and migration have their homes and no code
+
+**At GA:** required. Without BizTalk's bindings, schemas and maps read into
+Xmip, a moving BizTalk estate is rebuilt by hand, where Microsoft ships a
+migration tool toward Logic Apps; diagnosis can follow.
 
 Found 2026-11-28 mounting `xmip-core-diagnose` and `xmip-core-migrate`
 again (ADR-0058, amendment 2026-11-28): searched that day, nothing in the
@@ -3410,6 +3779,10 @@ diagnosis's first code and moves observe's advice with it (problem 275);
 the owner's word on that record answers the first question.
 
 ## 241. The VS Code extension falls short of the UI rules
+
+**At GA:** after GA. Developers design in the VS Code extension as they did in
+Visual Studio or Anypoint Studio, and its missing tooltips, keyboard canvas and
+help links can follow.
 
 Found 2026-11-28 holding every surface with a user interface against
 `doc/governance/ui-style.md`: its section 1, the tooltips, and the items of
@@ -3452,6 +3825,10 @@ Size: medium altogether, the process canvas's keyboard the largest part.
 
 ## 242. The Operation Desktop's own pages fall short of the UI rules
 
+**At GA:** required. In the Operation Desktop, Revoke ends a certificate for
+good on one click and Discard changes and both Keeps overwrite unasked, where
+an operator's console confirms such acts first.
+
 Found 2026-11-28 by the same audit, on what the Desktop draws beside the
 shared views (problem 243): Configure, Authority and Certificate, in
 `module/core/operation/gui/src/Xmip.Operations`. Its editing controls carry
@@ -3488,6 +3865,10 @@ monitor's DPI. What is missing:
 Size: large altogether, the command palette the largest part.
 
 ## 243. The web surface and the views it shares with the Desktop and the phone fall short of the UI rules
+
+**At GA:** required. An operator watching a cluster that does not answer sees
+it empty, and Replay, Remove and a secret's replacement act unconfirmed, unlike
+the console a moving operator knows.
 
 Found 2026-11-28 by the same audit, in the component library both hosts
 render, `module/core/operation/gui/src/Xmip.Gui`, and the web host
@@ -3556,6 +3937,9 @@ Size: large altogether, the resources the largest part.
 
 ## 244. The phone app falls short of the UI rules
 
+**At GA:** after GA. Neither BizTalk nor MuleSoft gives operators a phone app,
+so the phone's polish can follow.
+
 Found 2026-11-28 by the same audit, on the Android build of
 `module/core/operation/gui/src/Xmip.Operations`: an Observer following one
 node, the shared views (problem 243) and the Certificate page. Its targets
@@ -3584,6 +3968,9 @@ Size: small altogether.
 
 ## 245. One estate crate goes by up to four local names
 
+**At GA:** after GA. Which local name an estate crate goes by in the workspace
+is build hygiene nobody running Xmip sees.
+
 Found 2026-11-28 giving the estate's crates their dependencies by path
 (ADR-0005, amendment 2026-11-28): the root's `[workspace.dependencies]`
 holds a key for every local name a member gives an estate crate, 483 keys
@@ -3599,6 +3986,9 @@ second.
 
 ## 247. A crate published to crates.io cannot take an estate crate by path alone
 
+**At GA:** after GA. A moving user's transports are Xmip's own at GA, and a
+crates.io package for writing third-party modules can follow.
+
 Found 2026-11-28 with problem 245: `cargo publish` refuses a dependency
 with no version (*all dependencies must have a version requirement
 specified when publishing*), and the root's `[workspace.dependencies]`
@@ -3611,6 +4001,10 @@ and each of those crates published first, or `xmip-module` depending on
 none but the boundary.
 
 ## 248. A Work Process unit compiled from a design names its crate by a git URL that does not resolve
+
+**At GA:** required. A Work Process designed in VS Code, a moving user's
+orchestration or flow, generates a crate that fails at cargo's first step, so
+the design never becomes a running unit.
 
 Found 2026-11-28 with problem 245: the crate the process capability
 generates for a design, which the VS Code extension writes into a
@@ -3625,6 +4019,9 @@ working tree named by path where the developer has one, and a test that
 builds what is generated.
 
 ## 249. A roll rolls the Reference Environment alone, so two clusters at once cannot be rolled
+
+**At GA:** after GA. Rolling two clusters at once is the System Tests rig's
+need; a user's cluster runs from its own Cluster TOML.
 
 Found 2026-11-28 with the owner's ruling that a cluster's file names the
 cluster (*CT should not exist*; ADR-0028, amendment 2026-11-28). Until that
@@ -3646,6 +4043,10 @@ among runs by that path, never by a typed name.
 
 ## 250. The Reference Environment's drawing runs its operation node's lines past nodes they do not join
 
+**At GA:** after GA. A drawing whose operation lines pass nodes they do not
+join misleads the eye in one cluster shape, but changes no route, state or
+Message.
+
 Found 2026-11-28 when the Reference Environment became the test cluster
 (ADR-0028, amendment 2026-11-28): observe's
 `no_line_runs_through_a_node_it_does_not_join`, which the nine nodes of the
@@ -3664,6 +4065,10 @@ what it does not join — and the test running again.
 
 ## 252. Identifying a Stream's format reads the whole Stream
 
+**At GA:** after GA. Nothing in production identifies a Stream's format yet, so
+no Message pays for the whole read; the bounded look lands before the first
+caller.
+
 Found 2026-11-28 from an outside review checked against the code: where no
 media type decides it, `Contract::identify` in csv, hl7-v2, json-schema and
 xml-schema loads the whole Stream (`Stream::load`) to look at its first
@@ -3674,6 +4079,9 @@ memory. `Stream` offers `reader()` and `load()` alone. Needed: a bounded
 look at a Stream's start, used by every `identify`.
 
 ## 253. A landing leaves PowerShell's runtime library stale
+
+**At GA:** after GA. A stale runtime library trips the estate's own PowerShell
+checks in a developer's tree, never an operator's installed Xmip.
 
 Found 2026-11-28 after the round landed as `a734bb3d`: rebuilding the
 surfaces in the owner's tree rebuilt the language server, the extension,
@@ -3687,6 +4095,10 @@ refusing a library older than its source in words, naming the command that
 rebuilds it.
 
 ## 254. A web host's secure listener takes every connection, its handshake bounded read by read
+
+**At GA:** required. Anyone reaching a web host's secure port can tie up a
+thread per silent or trickling connection, a denial of service a moving user's
+security review rejects.
 
 Found 2026-12-02 while every other listener of Xmip's own parts was bounded
 (the outside review of 2026-11-28, on unbounded accepts; ADR-0031, amendment
@@ -3707,6 +4119,10 @@ defaults — and the handshake bounded in all over the recording
 
 ## 255. A probe does not judge a table that disagrees with its descriptor
 
+**At GA:** after GA. A node still refuses at start, in words, a module whose
+table disagrees with its descriptor; the probe's early "fine" misleads only a
+module author's check.
+
 Found 2026-12-02 while a node came to refuse such a module as it opens it,
 before any call on its table, whatever its trait (the outside review of
 2026-11-28, on table versions; ADR-0057, amendment 2026-12-02):
@@ -3720,6 +4136,10 @@ the probe judging the table's version against its descriptor wherever the
 module carries a table, in the node's words.
 
 ## 256. A Location or Port says whether it takes large Messages
+
+**At GA:** after GA. The switch is built and explained on every surface; the
+owner's word on routing that reads content, and design acts beyond VS Code, can
+follow.
 
 Decided 2026-12-02, built once the rounds before it have landed (the owner,
 2026-12-02: *What if we would have a switch, like Allow Large Message. Such
@@ -3812,6 +4232,9 @@ evidence's words alone, with no mark of its own a view can draw.
 
 ## 257. A standby is said ready only at the frame after its last write
 
+**At GA:** after GA. A standby just caught up from a whole copy says catching
+up until its primary's next beat; nothing is lost, and the beat sets it right.
+
 Found 2026-12-02 bounding Xmip Storage's follows (problem 160): a standby
 syncs what it took, and is said ready where that caught it up, only as a
 later frame arrives at least `SYNC`, 10 ms, after its last sync
@@ -3823,6 +4246,10 @@ failed once under load on pluto for it. Needed: what a standby took synced
 once no frame has come for `SYNC`, not on the next frame's arrival.
 
 ## 258. An SMB Send Location refuses Windows' forbidden characters only at the server
+
+**At GA:** after GA. An SMB name with a character Windows forbids still fails
+its send, in the server's words rather than Xmip's; nothing is lost or
+misplaced.
 
 Found 2026-12-02 resolving 172: `transport::file_name` holds a name to one
 file of its place — not empty, `.` or `..`, and no `/`, `\` or `:` — and an
@@ -3837,6 +4264,10 @@ system can call it.
 
 ## 259. The System Tests roll no Message to a Send Location that names what it writes beyond SFTP
 
+**At GA:** after GA. Far ends for the object store and file share Send
+Locations are System Tests coverage; the service's own test holds each
+technology's naming.
+
 Found 2026-12-02 resolving 172: the System Test package stands far ends for
 Send Ports over SFTP alone (`test/core/system-test/src/far_end.rs`), and
 its rounds of aws-s3, azure-blob, google-cloud-storage, smb, nfs and webdav
@@ -3850,6 +4281,9 @@ bytes.
 
 ## 260. A run on another computer builds the operator library on this one first
 
+**At GA:** after GA. Where a run on another computer builds is the estate's
+test tooling, which no user meets.
+
 Found 2026-12-02 verifying 172 on pluto: `Start-XmipTest -Suite
 Core.Internal -ComputerName pluto`, from a clone that had built nothing,
 ran `cargo build --lib` of `xmip-core-operate` here, the library the
@@ -3862,6 +4296,9 @@ this computer, or built on the test computer — and a test that a remote
 run starts no cargo here.
 
 ## 261. Two clones sending to one folder of a test computer overwrite each other without a word
+
+**At GA:** after GA. Two clones sending to one test computer's folder is the
+estate's rig's hazard, touching no user's cluster.
 
 Found 2026-12-02 verifying 172 on pluto: two clones whose test-computer
 files (`.local-work/test-computer/pluto.toml`) name one `folder` share the
@@ -3877,6 +4314,10 @@ refusing in words.
 
 ## 262. An SFTP Location does not follow the directory its address names
 
+**At GA:** required. An SFTP Location ignores its address's directory and sends
+to and takes from the login's home folder, where BizTalk's SFTP adapter and
+Mule's SFTP connector use the folder named.
+
 Found 2026-12-02 resolving 172: an SFTP Location's address names a
 directory, `sftp://user@host:22/dir`, which its declaration calls where a
 Receive Location takes files from and a Send Location puts them, but only
@@ -3888,6 +4329,9 @@ FTP changes to its own (`CWD`), and a test with a directory under the
 login's.
 
 ## 263. A module's .gitignore says why no lock is committed in words no longer true
+
+**At GA:** after GA. A stale comment in each module's .gitignore misleads only
+those building the estate, and the lock is kept out either way.
 
 Found 2026-12-02 resolving problem 246: 288 repositories' `.gitignore`, a
 copy GitHub wrote from the Rust template as each was made (284 of them
@@ -3904,6 +4348,9 @@ they are.
 
 ## 264. A test computer runs on a changed lock without the crates it names
 
+**At GA:** after GA. A test computer missing crates after a lock change is the
+estate's rig's chore, never met by a user running Xmip.
+
 Found 2026-12-02 landing the committed workspace lock (problem 246): the
 send to a test computer carries `Cargo.lock`, and a build there fetches
 only what its own platform builds, so `test/Offline.Test.ps1`'s `cargo
@@ -3914,6 +4361,9 @@ fetching on the test computer before the suite starts, as it builds the
 runtime library there (`Install-XmipTestComputerLibrary`).
 
 ## 265. A file sent to a test computer keeps a time older than the build there
+
+**At GA:** after GA. Stale outputs on a test computer mislead the estate's own
+checks; a user installs a built Xmip and never meets a send's file times.
 
 Found 2026-12-02 streaming the HTTP technologies' sends (problem 38): a
 file edited here while a run on a test computer was building is sent with
@@ -3931,6 +4381,10 @@ output.
 
 ## 266. The System Tests' rolling run carries no large Message
 
+**At GA:** after GA. The runtime's own tests carry a large Message through a
+switched Location, a refused start and a Dead Message; the rolling run adding
+them is rig coverage.
+
 Found 2026-12-03 building problem 256: what the switch does is proved by the
 runtime's own tests — a large Message through a switched Location
 (`tests/ledger/large.rs`, `bounded.rs`), a start refused
@@ -3947,6 +4401,10 @@ Messages and reading a large Message's routing as the node does.
 
 ## 267. A Receive Location's transport does not say whether it takes a Message whole
 
+**At GA:** required. A user who switches large Messages on at an HTTP, AS2 or
+queue Receive Location still has each held whole in memory, HTTP's up to 64
+MiB, unwarned at start.
+
 Found 2026-12-03 building problem 256: a send says whether its transport
 gathers a Message (`transport::Sending::gathered`), and a node refuses to
 start a Send Location that does under a Port that takes large Messages; a
@@ -3958,6 +4416,10 @@ and the start refusal reading it.
 
 ## 268. A message identifier does not say whether it reads a Message whole
 
+**At GA:** after GA. A large EDI interchange at a switched Location is refused
+in the ceiling's words as it arrives, nothing lost; refusing the configuration
+at start can follow.
+
 Found 2026-12-03 building problem 256: a message identifier that reads a
 Message's envelope through its whole Stream, as an interchange's does, at a
 Location that takes large Messages refuses each large Message in the
@@ -3968,6 +4430,9 @@ route technology's `Source::holds_whole` is read for a Correlation's keys.
 
 ## 269. A Replay of a large Message declines in other words than its arrival
 
+**At GA:** after GA. A replayed large Dead Message still declines and stays in
+its queue; only the reason's words differ from its arrival's.
+
 Found 2026-12-03 building problem 256: a large Message's promoted set says
 why each path into its content was left unread, and a Subscription filtering
 on one declines in those words; the Dead Message Queue keeps the promoted
@@ -3976,6 +4441,10 @@ promoted", the reason lost. It is a Dead Message still. Needed: the
 unread reasons kept with the Dead Message and read back by a Replay.
 
 ## 270. Xmip has no manual for the people who run it
+
+**At GA:** required. BizTalk documents its administration and development on
+Microsoft Learn and MuleSoft on its documentation site, while a moving user's
+operators have no manual to learn Xmip from.
 
 Found 2026-12-03, the owner asking what a large Message is: *Get that
 noted, we have to make a manual at one point.* The estate explains itself
@@ -3998,6 +4467,9 @@ manual; until then each term an operator meets is added to the list above.
 
 ## 271. A test computer without TypeScript's compiler passes the VS Code extension uncompiled
 
+**At GA:** after GA. Whether a test computer compiles the VS Code extension is
+the estate's landing check, unseen by a user installing the built extension.
+
 Found 2026-12-03 verifying problem 256's surfaces: Core.Internal of
 `module/core/operation/gui/vscode` on pluto said *SKIPPED: extension not
 compiled: TypeScript's native compiler is absent* and passed the module, so
@@ -4011,6 +4483,9 @@ checked failing its run rather than passing it.
 
 ## 272. A quick landing checks the modules it changes and not those that use them
 
+**At GA:** after GA. Which modules a quick landing checks is the estate's
+landing tool, and the daily full landing still builds every dependent.
+
 Found 2026-12-03 by the first full Core.Internal after e03837fe: 1269b455
 made the HTTP technologies take a request's body as `endpoint::Body`, read
 a piece at a time, and checked the modules it changed;
@@ -4022,6 +4497,10 @@ every module that depends on one, as `architecture.toml` lists them.
 
 ## 273. RoundTrip on the Mac's one node faults every leaf on a contract
 
+**At GA:** after GA. A moving user runs nodes on Windows Server or Linux, as
+BizTalk and Mule run in production, and RoundTrip passes there; the macOS fault
+can follow.
+
 Found 2026-11-27 running one node with all roles on XMIP-MAC01 by hand,
 recorded 2026-12-03: after one round every RoundTrip leaf was done with a
 contract fault there, where the same scenarios pass on Linux and Windows. Not
@@ -4029,7 +4508,29 @@ investigated. The Mac has not run a check since that day: 1269b455,
 e03837fe and this round landed verified on pluto alone. Needed: the fault's
 cause found, and a check on the Mac in a landing's round.
 
+Narrowed 2026-12-03: not every leaf faulted. The line read so was the
+worst leaf's, an injected fault; what failed every time was the unix-socket
+technology's receive, 20 of 20 leaves, each `setting the read timeout:
+Invalid argument`. Its sender writes and closes before the accept, and
+macOS refuses every option on a socket whose peer has gone (`EINVAL`, which
+POSIX allows for a socket shut down), where Linux and Windows set it. The
+one place a connection's reads are bounded, `transport::socket::settle`,
+takes that refusal as no failure where the system says the peer has hung
+up, for TCP and Unix domain sockets alike; held by its tests and
+unix-socket's, which bind on macOS now too: a test's name in their folder's
+label had made a socket's path longer than the 104 bytes macOS gives it.
+The Mac's one node then rolled 127 rounds of RoundTrip, started from a
+shell that waited on the roll (problem 225), and every unix-socket leaf
+was fine. What failed there beside the injected faults is not known to be
+macOS's: serial's sends, *what was taken back differs*, as on 2026-11-27,
+and the ftps drop box's files never taken, still growing at the end.
+Still needed: a check on the Mac in a landing's round.
+
 ## 274. Where Xmip lives at GA, its issues as issues and its changes as pull requests
+
+**At GA:** required. BizTalk users report defects to Microsoft support and Mule
+users to MuleSoft's help center, while Xmip names no public place to report
+defects and vulnerabilities and get fixes.
 
 Discussed 2026-12-03, nothing agreed. The owner: *When Xmip goes GA,
 Released, where should it be? Issues should be handled as Issues, PR as
@@ -4047,6 +4548,10 @@ moved into it.
 
 ## 275. Stressed and Exhausted are said from no load, and nothing explains or requests capacity
 
+**At GA:** required. BizTalk shows host throttling in performance counters and
+Anypoint Monitoring alerts on load, while Xmip says Stressed or Exhausted from
+no measured load; the capacity request Event can follow.
+
 Found 2026-12-03, on the owner's requirement: *Xmip should actively
 identify when it needs more nodes or resources and request them*, the
 organization keeping control of what is added. No mood comes from load: a
@@ -4061,7 +4566,725 @@ is Done, not Exhausted (ADR-0041, amendment 2026-12-03). Needed: the
 owner's word on ADR-0076, then its defaults and the advice's form on each
 surface.
 
+*Narrowed 2026-12-03.* ADR-0076 accepted (the owner: *For the rest do as
+you recommend*), its clauses 1 and 2 built: every resource a node bounds
+publishes its pressure at `<node>/pressure/<resource>` as ten figures of
+observe, exported and kept in history, and Working, Stressed and
+Exhausted are said from pressure sustained across `[tuning]
+pressure_window` (a minute), Exhausted at `exhausted_share` (ninety
+percent), on every surface. Left: clauses 3 to 6 — whether capacity
+helps, the capacity advice in `xmip-core-diagnose` and its form on each
+surface, shown to the owner first, and the capacity request's Event —
+and whether a node reads its machine's memory left.
+
+## 276. An SFTP or FTP send writes straight to its target name
+
+**At GA:** required. A Party's own poller can take a file Xmip is still
+writing, cut short with nothing to say so, where Xmip's own file Send Location
+writes beside its target and renames.
+
+Found 2026-12-03 marking the register for GA, and checked in the code. An
+SFTP Send Location opens the name it writes and writes the body into it as
+it is read (`transport/sftp/src/lib.rs`, `send_from`, `client::put`); an FTP
+one `STOR`s it under that name (`transport/ftp/src/lib.rs`, `send_from`,
+`client::store`). Since 0d6eaaf7 both name what they write through
+`transport::file_name::Naming`: the name the Message was received under, or
+the Location's pattern. A Party's poller at the far end can list and take
+the file while it grows, and a send that fails midway leaves a part under
+the real name. An Xmip receive cannot take it early: it takes a file only
+once its stamp is unchanged since the last listing, and still so once its
+turn is held (`transport::claim::Claiming::take`), ADR-0024 clause 5's second
+way. The file Send Location
+does not: it writes beside its target, renames into place once whole and
+says so (`Transport::holds_back`, `file/src/lib.rs`), so the runtime also
+overlaps its send with the Ledger's sync. ADR-0024 clause 5 already asks it
+of a producer: *a producer writes to a temporary name and renames, or a
+Location waits for a listing to stop changing*. SMB, NFS and WebDAV sends
+were not checked here.
+
+What a temporary name and a rename need:
+
+- **a name no receive takes**: beside the target under a mark the file
+  family's receives pass over, as they pass over a claimed name
+  (`transport::claim`, `.xmip-claim.`), or in a folder the Location names;
+- **the rename**: SFTP's `RENAME`, which version 3 refuses onto a name that
+  exists (draft-ietf-secsh-filexfer-02, section 6.5, as `sftp/src/site.rs`
+  says), so a target already there is removed first, a moment with no file,
+  or replaced at once where the server offers OpenSSH's
+  `posix-rename@openssh.com`; FTP's `RNFR` and `RNTO`, whose result onto a
+  name that exists each server decides;
+- **a part a failed send left** removed by the send, or by the next one to
+  that name;
+- **`holds_back`** said by both, so the runtime overlaps their sends with the
+  sync as it does the file's.
+
+| option | effect |
+|---|---|
+| **A. A temporary name beside the target, renamed once whole** | no new setting; Xmip's receives pass over the mark, and a Party's poller must be told to by its own mask |
+| **B. A temporary folder the Location names, renamed across** | a Party's poller sees nothing until it is whole; the folder must be on the target's file system, one setting more |
+| **C. Leave it; a reader waits for a listing to stop changing** | ADR-0024 clause 5's other way, put on every Party; a failed send still leaves a part |
+
+**Lean: A by default, B where a Location names a folder.** A is what the
+file Send Location does already; B serves a Party whose poller cannot be
+told to pass a name over.
+
+## 277. A Kafka Location speaks no consumer groups, compression or idempotent producer
+
+**At GA:** required. A Mule user's Kafka connector joins a consumer group,
+reads a compressed batch and produces idempotently, where Xmip's Kafka
+Location does none of that; its SASL and TLS are problem 278's.
+
+Found 2026-12-03 marking the register for GA, and checked in the code. The
+Kafka transport speaks Metadata v1, Produce v3 acknowledged by every
+in-sync replica and Fetch v4, on the one partition a Location names
+(`kafka://broker/orders/0`), and says so: *Consumer groups, SASL, TLS,
+compression and idempotent producers are the next layers*
+(`transport/kafka/src/lib.rs`). What that leaves:
+
+- **no consumer group**: no broker shares a topic's partitions among nodes
+  or keeps a committed offset for them; where a reader resumes, kept through
+  Xmip Storage, is problem 60's (what each transport does with what it
+  refuses, and where it resumes);
+- **no SASL and no TLS**: moved to problem 278 on 2026-12-03, which holds
+  every transport's wire and what it presents, Kafka's and Redpanda's
+  among them;
+- **no compression**: a batch is read as uncompressed (`records.rs`,
+  `decode_batches`), so one a producer compressed with gzip, Snappy, LZ4 or
+  zstd is not read; what Xmip writes is uncompressed, which every broker
+  takes;
+- **no idempotent producer**: a produce retried after a lost answer can
+  append twice.
+
+| option | effect |
+|---|---|
+| **A. Each layer written, after problem 278's TLS and SASL** | each proved on a broker |
+| **B. A Kafka client library behind the transport** | every layer at once; a third party |
+
+B puts a third party in the message path and brings an asynchronous runtime
+the estate does not bring in (problem 30's QUIC was written by hand for
+that reason).
+
+**Lean: A, decompression first**, since a batch a producer compressed is
+not read without it; TLS and SASL come before all of it, as problem 278
+orders them. Whether partitions are shared by Kafka's group protocol or by
+Xmip's own claims, with problem 60's offsets in Xmip Storage, is the
+owner's.
+
+## 278. Which transports protect their wire and present who they are
+
+**At GA:** required. A user moving to Xmip meets far ends that demand what
+their protocol's own standard defines, in both directions: the wire
+protected, by TLS or the protocol's own means, and proof of who Xmip is;
+52 of Xmip's 86 transports lack some of it, and none presents the identity
+a Party is configured with, where BizTalk's adapters and MuleSoft's
+connectors speak TLS and their far end's authentication.
+
+Found 2026-12-03 marking the register for GA, when the owner asked whether
+every transport has some kind of security, and checked in the code
+transport by transport. The owner, 2026-12-03: *Xmip can offer its
+credentials or a safe configured credential, aka Party*; *Hybrid TLS for
+one*; *We can offer more than BizTalk and MuleSoft. Do not cut this project
+short*. Recorded first the same day for IBM MQ alone, whose TLS and user are
+its row below now; Kafka's SASL and TLS moved here from problem 277.
+
+**What every transport has already: the three gates.** Every Stream any
+transport hands over passes the same three gates before it is a Message,
+whatever its transport (ADR-0019 clause 2): who is claimed, whether the
+claim holds, and whether that proven identity may use this Receive
+Location. A Receive Location takes a closed set of mechanisms and Parties
+(`accept.mechanism`, `accept.party`; clause 1) and refuses the rest at
+authentication, audited with the claim (ADR-0013 clause 1); each transport
+says what its arrival carries to the first gate (`transport::ArrivalIdentity`,
+problem 33); and every send is authorized again as it leaves
+(`runtime/src/departure.rs`, `depart_one`). In the assembled service a
+network receive that mutual TLS did not prove is refused today, since no
+authenticator verifies `ip` (problem 196). The gates decide who may; they
+neither keep a wire private nor prove Xmip to the far end. The table is
+about those two.
+
+**How to read the table.**
+
+- **receive**: the wire a Receive Location takes a Stream over. One that
+  polls or subscribes connects as a client, as a Send Location does; one
+  that listens terminates the wire.
+- **send**: the wire a Send Location connects over.
+- `Xmip TLS`: `xmip-core-library-tls`, where the address's scheme or
+  `tls = true` asks, the far end's certificate checked; its key exchange
+  offers the hybrid X25519MLKEM768 first, then X25519, P-256 and P-384
+  (`tls/src/lib.rs`, `KEY_EXCHANGE`). `Xmip mTLS`: the same, terminated with
+  the node's `receive` certificate, a client's verified against the anchors
+  the node was given before a byte of content is read
+  (`transport/.src/guard.rs`). `Xmip SSH`: `xmip-core-library-ssh`.
+  `LoRaWAN AES`: the frame's own encryption and integrity code, AES-128
+  under the device's session keys. `unpaired`: a radio link no pairing
+  encrypts. `clear`: nothing protects it. `host`: a local
+  object, a line or a bus, protected by the host: its file permissions and
+  accounts, or the line or bus it is wired to; *none in its standard* in
+  the last column where its standard defines no protection. `—`: the
+  transport does not take that side.
+- **presents**: what a Location presents to the far end, on a send and on
+  a receive that polls: the secret its own `secret` names, read as it
+  connects (`transport/.src/secured.rs`), beside the user its address or
+  settings name.
+- **not spoken yet**: what the protocol's standard defines for protecting
+  the wire or proving who Xmip is, and the transport does not speak. A
+  number in parentheses is a problem here.
+
+Each row is read from the transport's own account
+(`transport/<name>/src/lib.rs`), its `Cargo.toml`, and the feature the
+root's `Cargo.toml` links it into the service with (`transport-<name>`);
+rows that needed more name their files below the table. `aws` and `azure`
+are not transports: they hold the vendors' signing their technologies
+share.
+
+**No transport speaks another TLS.** None depends on `native-tls`,
+OpenSSL, a vendor's SDK or the platform's TLS, and none builds a `rustls`
+configuration of its own: every TLS in the table is `xmip-core-library-tls`,
+so each brings the hybrid key exchange with it (each transport's
+`Cargo.toml`; `rustls::` appears in no transport's source). SSH is Xmip's
+own too, and classical (below).
+
+| transport | receive | send | presents | not spoken yet |
+|---|---|---|---|---|
+| activemq | clear | clear | a user's password | STOMP over TLS |
+| amqp | clear | clear | a user's password | TLS |
+| as2 | clear | Xmip TLS | nothing | TLS on receive (68); S/MIME (52) |
+| as4 | clear | Xmip TLS | nothing | TLS on receive (68); WS-Security |
+| aws-kinesis | Xmip TLS | Xmip TLS | secret access key | — |
+| aws-s3 | Xmip TLS | Xmip TLS | secret access key | — |
+| aws-sns | clear | Xmip TLS | secret access key | TLS on its delivery endpoint |
+| aws-sqs | Xmip TLS | Xmip TLS | secret access key | — |
+| azure-blob | Xmip TLS | Xmip TLS | account key | — |
+| azure-event-grid | clear | Xmip TLS | topic key | an HTTPS webhook, as Event Grid requires |
+| azure-event-hubs | — | Xmip TLS | policy key, `key_name` | — |
+| azure-service-bus | Xmip TLS | Xmip TLS | policy key, `key_name` | — |
+| bacnet | clear | clear | nothing | BACnet Secure Connect |
+| bluetooth | unpaired | unpaired | nothing | pairing and link encryption |
+| can-bus | host | host | nothing | none in its standard |
+| canopen | host | host | nothing | none in its standard |
+| coap | clear | clear | nothing | DTLS (RFC 7252 section 9) |
+| cotp | clear | clear | nothing | none in its standard |
+| db2 | clear | clear | a user's password | TLS: built, not linked into the service |
+| dds | clear | clear | nothing | DDS Security |
+| dhcp | clear | clear | nothing | RFC 3118's authentication |
+| dicom | clear | clear | AE titles, no secret | TLS (PS3.15 Annex B) |
+| dnp3 | clear | clear | nothing | Secure Authentication (IEEE 1815-2012) |
+| dns | clear | clear | nothing | TSIG (RFC 8945) |
+| ethercat | host | host | nothing | none in its standard |
+| ethernet | host | host | nothing | none in its standard |
+| ethernet-ip | clear | clear | nothing | CIP Security |
+| file | host | host | nothing | none in its standard |
+| ftp | Xmip TLS | Xmip TLS | a user's password | — |
+| google-cloud-storage | Xmip TLS | Xmip TLS | bearer token | — |
+| google-pub-sub | Xmip TLS | Xmip TLS | bearer token | — |
+| hart | host | host | nothing | none in its standard |
+| http | clear | Xmip TLS | a user's password, Basic | TLS on receive (68) |
+| ibm-mq | clear | clear | nothing | TLS on the channel; a user's password |
+| iec-60870-5-104 | clear | clear | nothing | IEC 62351 |
+| iec-61850 | clear | clear | nothing | IEC 62351 |
+| imap | clear | clear | a user's password | TLS, implicit or STARTTLS |
+| io-link | host | host | nothing | none in its standard |
+| iso-tp | host | host | nothing | none in its standard |
+| j1939 | host | host | nothing | none in J1939-21 |
+| kafka | clear | clear | nothing | TLS; SASL |
+| knx | clear | clear | nothing | KNX IP Secure; KNX Data Secure |
+| lorawan | LoRaWAN AES | LoRaWAN AES | session keys | joining over the air |
+| m-bus | host | host | nothing | EN 13757-7's security modes |
+| mariadb | Xmip TLS | Xmip TLS | a user's password | — |
+| mdns | clear | clear | nothing | none in its standard |
+| mllp | clear | clear | nothing | none in its standard |
+| modbus | clear | clear | nothing | Modbus/TCP Security |
+| mqtt | clear | clear | a user's password | TLS |
+| msmq | clear | Xmip TLS | nothing | TLS on receive (68) |
+| mssql | clear | clear | a user's password | TLS, refused where required; Windows login |
+| mysql | Xmip TLS | Xmip TLS | a user's password | — |
+| named-pipe | host | host | nothing | none in its standard |
+| nats | clear | clear | nothing | TLS; a token, a user's password or an NKey |
+| nats-jetstream | clear | clear | nothing | TLS; a token, a user's password or an NKey |
+| nfs | clear | clear | `AUTH_UNIX` ids, no secret | RPCSEC_GSS |
+| obd-ii | host | host | nothing | none in its standard |
+| opc-ua | clear | clear | anonymous | Sign, SignAndEncrypt; a user's token |
+| oracle | clear | clear | a user's password | Oracle Net itself; TCPS |
+| peppol | clear | Xmip TLS | nothing | TLS on receive (68); WS-Security |
+| pop3 | clear | — | a user's password | TLS, implicit or STLS |
+| postgresql | clear | clear | a user's password, in the clear | TLS; SCRAM-SHA-256 |
+| profinet | host | host | nothing | PROFINET's Security Classes |
+| rabbitmq | clear | clear | a user's password | TLS |
+| redis-streams | clear | clear | nothing | TLS; AUTH |
+| redpanda | clear | clear | nothing | TLS; SASL |
+| s7comm | clear | clear | nothing | none in its standard |
+| secs-gem | clear | clear | nothing | none in its standard |
+| serial | host | host | nothing | none in its standard |
+| sftp | Xmip SSH | Xmip SSH | a user's password or key | hybrid key exchange; a second cipher |
+| smb | clear | clear | NTLMv2 of a user's password | signing; SMB 3 encryption; Kerberos |
+| smtp | clear | clear | nothing | STARTTLS; AUTH |
+| snmp | clear | clear | a community, a setting | USM authentication and privacy |
+| sqlite | host | host | nothing | none in its standard |
+| ssdp | clear | clear | nothing | none in its standard |
+| syslog | clear | clear | nothing | TLS (RFC 5425) |
+| tcp | Xmip mTLS | clear | nothing | TLS on send |
+| thread | clear | clear | nothing | 802.15.4 frame security |
+| udp | clear | clear | nothing | none in its standard |
+| uds | host | host | nothing | SecurityAccess; Authentication |
+| unix-socket | host | host | nothing | none in its standard |
+| webdav | Xmip TLS | Xmip TLS | nothing | HTTP authentication |
+| websocket | clear | clear | nothing | `wss://`, TLS |
+| wireless-hart | clear | clear | nothing | its network and session keys |
+| wireless-m-bus | clear | clear | nothing | EN 13757-7's security modes |
+| zigbee | clear | clear | nothing | network security |
+
+Read from more than the transport's own account:
+
+- **activemq, mqtt, nats-jetstream**: their accounts say TLS is
+  `xmip-core-library-tls`'s; none links it (each `Cargo.toml`), so none
+  speaks it.
+- **aws-sns, azure-event-grid**: a Receive Location binds in the clear
+  (`socket::bind_tcp`, each crate's `bind`); Event Grid delivers only to an
+  HTTPS webhook (Microsoft, *Webhook event handlers*,
+  learn.microsoft.com/azure/event-grid/handler-webhooks), so no
+  subscription of Azure's reaches one.
+- **http, as2, as4, peppol, msmq**: refuse a secure scheme as they bind
+  (`http/src/server.rs`, `listen`), its refusal citing problem 61 for what
+  is problem 68.
+- **as2, as4, peppol**: the one `Signer` is `Unsigned`
+  (`as2/src/signer.rs`, `as4/src/signer.rs`; Peppol's wraps AS4's), and
+  nothing in the runtime hands another; CMS has no engine (problem 52).
+- **bluetooth**: its L2CAP sockets ask for no security level
+  (`bluetooth/src/socket.rs`), so a channel opens at L2CAP's low security,
+  unpaired and unencrypted, as `controller/hci.rs` says of its virtual
+  controllers.
+- **db2**: TLS from the first byte is in the crate, behind its `tls`
+  feature (`db2/src/secured.rs`), and the root's `transport-db2` leaves the
+  feature out, so the service refuses `tls = true` in words
+  (`db2/src/configured.rs`): *TLS needs the db2 transport built with its tls
+  feature*. Its security mechanism 3 sends the password as it is.
+- **ibm-mq**: *No channel exit, no user identification record and no TLS
+  are spoken; a queue manager that demands them refuses the connection with
+  its reason* (`ibm-mq/src/lib.rs`). TLS from the first segment would take
+  the CipherSpec its
+  server-connection channel names, `SYSTEM.DEF.SVRCONN` by default
+  (`ibm-mq/src/declaration.rs`).
+- **mssql**: its pre-login says `ENCRYPT_NOT_SUP`, and it refuses a server
+  that requires encryption (`mssql/src/prelogin.rs`, `client.rs`); its
+  login's password is *obscured, not encrypted* (`mssql/src/login.rs`).
+- **nats, nats-jetstream**: `CONNECT` names no user, token or key
+  (`nats/src/client.rs`).
+- **nfs**: `AUTH_UNIX` is the one flavor (`nfs/src/rpc.rs`): a user and a
+  group id a Location sets, no secret.
+- **postgresql**: trust or a cleartext password; a server asking for MD5
+  or SCRAM is told they are not spoken (`postgresql/src/lib.rs`).
+- **sftp**: its key exchange is `curve25519-sha256` alone
+  (`ssh/src/kex.rs`), where OpenSSH has used the hybrid
+  `mlkem768x25519-sha256` by default since 10.0 (openssh.org,
+  `txt/release-10.0`); `aes256-ctr` is its one cipher.
+- **snmp**: v3 at noAuthNoPriv alone (`snmp/src/v3.rs`); a v2c community
+  is a setting, not a secret.
+- **tcp**: a Send Location takes no `tls` (`tcp/src/lib.rs`,
+  `tls_is_a_receive_setting_off_unless_said`).
+- **websocket**: refuses `wss://` both ways, *this transport speaking no
+  TLS* (`websocket/src/lib.rs`, `SCHEMES`).
+- **wireless-hart**: carries the DLPDU's and the session's MICs and leaves
+  them zero, holding no key (`wireless-hart/src/dlpdu.rs`, `npdu.rs`).
+- **wireless-m-bus**: sends a telegram unencrypted and sets no key on its
+  stick (`wireless-m-bus/src/hci.rs`, `SEND`).
+- **thread, zigbee**: neither crate holds a key or writes a security
+  header (their `src`, `transport/.src/ieee802154.rs`).
+
+Counted: 14 protect their receive, 12 of them by Xmip's TLS; 21 their send,
+19 by Xmip's TLS; 27 present a secret; 21 have none in their standard; 52
+lack some of what their standard defines; the 13 others lack none of it
+but a client certificate, which no transport presents, and sftp's hybrid
+key exchange. What it comes to:
+
+- **ADR-0019 clause 3 is resolved and applied by nothing.** A Send
+  Location presents the first identity found on the Location, its Send
+  Port, its Send Port Group, then the Sending Process, Xmip's own, and a
+  Party holds its identities per direction and mechanism, a `send` one
+  naming the secret Xmip presents (clause 4; `configure/src/party.rs`).
+  The runtime builds every Send Location with an empty chain
+  (`runtime/src/startup.rs`, `SendChain::default()`), and where a test's
+  chain resolves a Party, the departure records the identity and says *the
+  transport's `send` takes no identity, so a Location presents what its own
+  settings give it* (`runtime/src/departure.rs`, `Departed::Sent`). So the
+  27 that present read their own Location's `secret` alone
+  (`runtime/src/startup.rs`, `open`), and a Party's `send` identity reaches
+  none: a gap against clause 3 in every one. So is every transport that
+  presents nothing where its protocol has a way: nats, nats-jetstream,
+  kafka, redpanda, redis-streams, ibm-mq, smtp, webdav, opc-ua (anonymous),
+  snmp (a community in a setting) and dns (no TSIG). No transport presents
+  a certificate (problem 33): no TLS client offers one, and AS2's and AS4's
+  signatures are not built.
+- **Clients in the clear where their protocol has TLS**: activemq, amqp,
+  rabbitmq, mqtt, nats, nats-jetstream, kafka, redpanda, redis-streams,
+  ibm-mq, imap, pop3, smtp, mssql, postgresql, oracle, websocket, syslog,
+  tcp's send, and db2 as the service links it. The TLS client they need
+  is there, `tls::ClientSettings`, and ftp takes it already, as db2,
+  mariadb and mysql do, `transport::sql::client_tls` reading their `tls`
+  and `tls_name`. A server that demands TLS refuses them, and one that does not
+  reads a password off the wire: activemq's, amqp's, rabbitmq's, mqtt's,
+  imap's, pop3's and postgresql's go in the clear, mssql's obscured.
+- **Receives that listen, in the clear but tcp's.** The node hands its
+  guard to every transport it builds, and tcp alone keeps it
+  (`Configured::guarded_by`, `transport/.src/configured.rs`;
+  `tcp/src/lib.rs`). Every other receive that listens on TCP is in the
+  clear: http, as2, as4, peppol and msmq (problem 68's), aws-sns,
+  azure-event-grid, websocket, smtp, mllp, syslog, dicom, modbus, dnp3,
+  iec-60870-5-104, secs-gem and cotp. Each needs the guard tcp has, and
+  problem 196 is what a plain receive meets at the gates.
+- **Each protocol's own, its standard's.** TLS under a protocol's own
+  profile comes with the two above: BACnet Secure Connect, CIP Security,
+  Modbus/TCP Security, DICOM's, syslog's, and IEC 62351 for IEC 104 and
+  IEC 61850. The rest are each their protocol's own: DNP3's Secure
+  Authentication, OPC UA's signed and encrypted channel and user tokens,
+  CoAP's DTLS, SNMP's USM, DNS's TSIG, DDS Security, KNX IP Secure and
+  Data Secure, PROFINET's Security Classes, UDS's SecurityAccess and
+  Authentication, DHCP's RFC 3118; SASL for Kafka and Redpanda, SCRAM for
+  PostgreSQL, Windows login for SQL Server, Redis's AUTH, NATS's tokens,
+  RPCSEC_GSS for NFS, and SMB's signing, SMB 3's encryption and Kerberos
+  (problem 33). A far end that demands one refuses Xmip until it is spoken.
+- **Radios and meters keep their keys.** Zigbee's network security,
+  Thread's 802.15.4 frame security, WirelessHART's network and session
+  keys, Bluetooth's pairing and link encryption, and EN 13757-7's
+  security modes for wired and wireless M-Bus are none of them spoken.
+  LoRaWAN's frames are: AES-128 under session keys its Location's secret
+  holds (`lorawan/src/configured.rs`), and joining over the air is not.
+- **SSH is Xmip's own, and classical**: sftp's key exchange offers no
+  hybrid, where Xmip's TLS offers one first; its second cipher is item 2 of
+  the 2026-09-05 order below.
+- **Another TLS stack: none.** Nothing to replace for the hybrid key
+  exchange to reach a transport; it comes with each TLS above as it is
+  built.
+- **Beyond the wire**: AS2's S/MIME and AS4's and Peppol's WS-Security are
+  the message's own (problems 52 and 279).
+
+| option | effect |
+|---|---|
+| **A. One client and one server guard for every transport, placed once** | Xmip's TLS everywhere |
+| **B. Each transport as it is next touched** | the guard written again per transport |
+| **C. A TLS proxy beside the node** | a third party in the path, its key exchange not Xmip's |
+
+A: the capability reads a Location's `tls` and `tls_name` once, as
+`transport::sql::client_tls` does for the databases, and hands the client
+guard to every technology that connects and the node's server guard to
+every one that listens on TCP; each protocol keeps only how it starts TLS:
+from the first byte, `STARTTLS`, `AUTH TLS`, PostgreSQL's SSLRequest or
+TDS's pre-login. The identity clause 3 resolves is handed to the transport
+in place of its Location's own `secret`, the Location first in the chain
+as the clause has it. C leaves the gates no peer certificate to verify.
+
+**Lean: A**, in this order: db2 linked with its TLS (one line in the root's
+`Cargo.toml`); clause 3 applied, so a Party's `send` identity is what a
+Location presents; the client guard for the brokers, mail and databases;
+the server guard for every receive that listens on TCP, problem 68 its
+HTTP part; SASL, SCRAM, Windows login, SMB's signing and IBM MQ's user;
+the hybrid SSH key exchange; then each industrial and radio protocol's
+own, in the order its users ask. Which first among the last is the
+owner's.
+
+## 279. EDI is validated, and neither acknowledged nor agreed per Party
+
+**At GA:** required. A BizTalk user's agreements send 997, 999, TA1 and CONTRL
+acknowledgements, number interchanges and keep each Party's envelope and
+validation settings, where Xmip validates an interchange and does none of
+the rest.
+
+Found 2026-12-03 marking the register for GA: named in phase D since
+2026-09-23 (`market-position.md` section 8, item 5) and recorded nowhere
+until now. Checked in the code. What exists: the X12 and EDIFACT contracts
+read an interchange as sound, its control numbers and counts matching from
+envelope to set, and hold a set to its identifier and version where a
+Location names them (`contract/edi-x12/src/lib.rs`, `contract/edi-edifact`);
+both convert (problem 174, resolved). AS2 answers each message it receives
+with a synchronous MDN, and refuses a send whose MDN is missing, says
+anything but processed, or names another MIC (`transport/as2/src/lib.rs`).
+A Party is an identifier and the identities it is recognized by and
+presents (`[[parties]]`, `configure/src/party.rs`); `xmip-core-party` is
+declared and scaffolded (`architecture.toml`). Not built:
+
+- **acknowledgements**: 997 and 999 for X12's functional groups, TA1 for an
+  interchange, CONTRL for EDIFACT, each made on receive and awaited on
+  send, an overdue one said;
+- **control numbers**: an outgoing interchange, group and set numbered per
+  Party and kept in Xmip Storage, and an incoming one received twice found;
+- **batching**: sets gathered per Party into one interchange on a schedule
+  or a count; a Batch in a Work Process holds Messages together, not X12's
+  envelopes;
+- **agreements**: per pair of Parties, the envelope's identifiers and
+  qualifiers, its separators and version, which acknowledgements, what is
+  validated, and for AS2 signing, encryption, compression and whether an MDN
+  is asked for synchronously, asynchronously or not at all; an asynchronous
+  MDN is not built;
+- **the interchange's sender as an identity**: X12's ISA06 and ISA08 and
+  EDIFACT's UNB sender and recipient, read as a Party's identity on the
+  Message layer; `contract/edi-x12` reads ISA06 and declares no mechanism.
+  The `edi-x12-interchange` mechanism foundation/core declared was used by
+  tests alone and left the core on 2026-12-04 (ADR-0068: the core holds
+  types only); it returns declared by the module that reads it;
+- **the MDN and the acknowledgement tied to their Message**: each kept with
+  the sent Message's Journey as its proof of delivery, as BizTalk's EDI and
+  AS2 status reports show them.
+
+| option | effect |
+|---|---|
+| **A. Agreements in `xmip-core-party`, read by the EDI contracts and AS2; acknowledgements made by the contracts as Messages routed to the sending Party** | one home for what two Parties agreed, as BizTalk's Party agreements keep it |
+| **B. Acknowledgements and numbering as Work Process units the user designs** | no new configuration; every estate builds the same EDI plumbing again, which is what a buyer pays not to do |
+| **C. The settings per Location rather than per Party** | small; a Party's settings repeated on every Location it uses |
+
+**Lean: A.** Whether an agreement is configuration in the Cluster TOML or
+data in the Administration Database is the owner's.
+
+## 280. No release is signed as a whole or carries an SBOM
+
+**At GA:** required. A buyer's security review asks for a software bill of
+materials and a release it can verify, and the Cyber Resilience Act asks a
+manufacturer for an SBOM, where no Xmip release carries one or a signature.
+
+Found 2026-12-03 marking the register for GA: named in phase D since
+2026-09-23 (`market-position.md` section 8, item 12) and recorded nowhere
+until now. Checked in the estate. What exists: an `.rpm` and a Windows
+archive built, the MSI and the macOS package written and not built, and no
+package or program signed (problem 42, the setup packages); `SECURITY.md`
+takes reports privately and supports `main` alone until the first Linear
+release, and where reports go at GA is problem 274's (where Xmip lives at
+GA). Not found: an SBOM in any form, CycloneDX or SPDX; a checksum or a
+signature over a release's files; and a step in a landing or the root
+workflow (`.github/workflows/rust.yml`) checking the crates against the
+RustSec advisory database. The Cyber Resilience Act asks a manufacturer to
+draw up an SBOM in a commonly used, machine-readable format (Regulation
+(EU) 2024/2847, Annex I, Part II, point 1); its reporting duties began
+2026-09-11 (`market-position.md` section 8).
+
+Needed: an SBOM of every crate, .NET package and native library a release
+ships, made by the landing that builds it; the release's files checksummed
+and signed, the signature checked offline; the dependencies checked against
+published advisories at every landing, a known vulnerability failing it or
+recorded with its reason.
+
+| option | effect |
+|---|---|
+| **A. The landing makes the SBOM and signs a checksum file of the release with a key the owner keeps** | checked offline, as an estate behind an air gap needs; the key is one more to keep |
+| **B. A signing service with a public transparency log** | nothing to keep; checking it needs the network, which an air-gapped estate lacks |
+
+**Lean: A.** For the owner: whether Xmip is placed on the market by a
+manufacturer or is free software an open-source steward looks after, which
+the Act treats differently and which decides its duties.
+
+## 281. A stored record that fails its tag is refused and audited nowhere
+
+**At GA:** required. An operator whose store was altered at rest must see it
+in the audit, as a security review and NIS2's incident handling expect; today
+the read fails and nothing records why.
+
+Found 2026-12-03 marking the register for GA, when problem 29 (storage,
+encryption at rest and a home for keys) was resolved: its step 2 says a
+record that fails its tag is audited as a failure. `persist`'s
+`EncryptedStore::get` (`.src/encrypted_store.rs`) returns
+`PersistError::Refused` for it and its documentation says *the caller audits
+it as a failure with that scope and reason (ADR-0062)*; Xmip Storage's
+client passes the refusal on (`.src/storage/client/expected.rs`). No caller
+in the runtime or the audit capability matches `PersistError::Refused` to
+audit it.
+
+| option | effect |
+|---|---|
+| **A. `persist` audits the refusal where it detects it, through the audit trait handed in** | one place, every caller covered; `persist` takes an audit dependency it has no other use for |
+| **B. Each caller audits the refusal it receives** | no new dependency; every caller must remember, which is how it was missed |
+
+**Lean: A**, the rule placed once in the lowest layer that owns it.
+
+## 282. `Start-XmipTest` tests the estate of the folder it is started in
+
+**At GA:** after GA. The estate's own tooling, not what a user of Xmip
+meets; it cost a run's result on 2026-12-03 and will again.
+
+Found 2026-12-03: a worker imported the PowerShell module from its clone
+(`Import-Module <clone>\Xmip\Xmip.psd1`) and started `Start-XmipTest -Suite
+Core.Internal -ComputerName pluto` from another folder. The estate it sent
+and tested was the one the current folder lay in, the owner's tree, not the
+clone the module came from; the run took over that tree's copy on pluto,
+and the log of the full `Core.Internal` run started there at 21:51 was gone
+afterwards, its result lost. Importing the module with
+`XMIP_AUDIT_DIRECTORY` set also builds `Xmip.PowerShell` with dotnet on the
+computer it is imported on, which a machine kept free of builds cannot have.
+And on 2026-12-04, without that variable, workers starting runs from their
+clones built on the owner's computer, one for about four minutes: every TOML
+the module reads, a test computer's file first, goes through the operator
+module (`Read-XmipConfiguration`, `Import-XmipOperatorModule`) of the estate
+the current folder lies in, and that module is built with dotnet, after the
+runtime library with cargo (`Build-XmipRuntimeLibrary`), wherever its inputs
+changed since its last build, as a clone's do with every edit.
+
+| option | effect |
+|---|---|
+| **A. The estate is the one the imported module belongs to; a current folder in another estate is refused in words** | one rule, no silent switch of estate |
+| **B. The estate is the current folder's, and a module from another estate is refused in words** | the same safety; a worker must change folder first |
+
+**Lean: A.** Also: a start must never remove an earlier run's log, and the
+audit's build of the module and an import's build of the runtime library
+run where builds are allowed, or not at all.
+
+## 283. Xmip's TLS offers one of the three hybrid groups, and nothing signs post-quantum
+
+**At GA:** after GA. Every TLS path already offers the hybrid X25519MLKEM768
+first; what is missing protects against a later threat or serves a FIPS
+estate, and waits until after the demo of 2026-12-18.
+
+Found 2026-12-03 (the owner: *Hybrid TLS for one*). RFC 10024 (Proposed
+Standard, August 2026) defines three hybrid key agreements for TLS 1.3:
+X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. Xmip's TLS offers
+the first, then X25519, P-256 and P-384 (`library/tls/src/lib.rs`,
+`KEY_EXCHANGE`); in FIPS mode it offers P-256 alone
+(`library/tls/src/configuration.rs`). rustls 0.23 with aws-lc-rs provides
+`SECP256R1MLKEM768`, not SecP384r1MLKEM1024. Both halves of
+SecP256r1MLKEM768 are FIPS-approved (ML-KEM is FIPS 203), so a FIPS estate
+could agree a hybrid where aws-lc-rs's FIPS module allows ML-KEM; whether
+it does is to be checked against its validation. No certificate Xmip makes
+or checks is signed post-quantum (ML-DSA, FIPS 204), and no browser or
+public authority accepts one yet. Built for round 6 and taken out again
+the same night, so it lands with the owner's agreement and this record.
+
+| option | effect |
+|---|---|
+| **A. Offer SecP256r1MLKEM768 after X25519MLKEM768, and first in FIPS mode where the module allows; ask rustls for SecP384r1MLKEM1024** | the two groups rustls has, both offered; the third when upstream has it |
+| **B. Keep X25519MLKEM768 alone until a peer needs another** | nothing to carry; a FIPS estate stays classical |
+
+**Lean: A**, after the demo. ML-DSA certificates wait for the authorities.
+
+## 284. A test computer's copy keeps the sender's modification times, so cargo builds stale
+
+**At GA:** after GA. The estate's own tooling, not what a user of Xmip
+meets; it cost a Mac run on 2026-12-03 and will again.
+
+Found 2026-12-03 on XMIP-MAC01: a roll's build compiled
+`xmip-core-transport-unix-socket` against the transport crate as it was
+before the send (*expected `&TcpStream`, found `&UnixStream`*), though the
+new `socket.rs` lay in the copy. `Receive-XmipTestComputerEstate` unpacks
+what changed with `tar -xf`, and `Copy-XmipTestComputerTree` copies the
+mirror with `rsync -a`; both keep each file's modification time from the
+Windows computer it was edited on, here 22:49. A build begun at 22:23 on
+the tree as sent before had compiled the transport crate after 22:49, so
+cargo, which takes a crate as fresh where no source it read is newer than
+its last build, kept it; a file new to the crate (`socket/connection.rs`)
+is not among those it checks. Any change made while a test computer builds
+the previous send reaches it older than that build. Touching the three
+files built it right.
+
+| option | effect |
+|---|---|
+| **A. The mirror takes the time a file arrives (`tar -xmf`), and the copy keeps the mirror's** | a changed file is newer than every build before its send; nothing unchanged rebuilds |
+| **B. The copy compares content (`rsync --checksum`, no `--times`)** | the same, reading every file at every copy |
+
+**Lean: A.**
+
+## 285. On the Mac, files dropped into the ftps drop box are never taken
+
+**At GA:** required. A Receive Location that leaves a Party's files lying
+fails that Party on every system; whether the fault is Xmip's, the Mac's or
+the roll's judgment is not known yet, and only Xmip's stays required.
+
+Found 2026-12-04 on XMIP-MAC01, one node of every role but storage rolling
+RoundTrip at brutal (problem 273's run) for 127 rounds. The roll judges each
+file a Party drops into the drop box the receiving nodes share: taken by
+exactly one node within its grace (`drop_box/judged.rs`). Over file, ftp
+and sftp, files of the first bursts were never taken and the counts stopped
+there: file 24 of 4,265 by round 111, ftp 80 of 880, sftp 7. Over ftps they
+kept growing: 79 never taken of 400 by round 50, 114 of 880 by round 111,
+MC1 taking the rest once each. No Linux run since 2026-11-25 holds a drop
+box to compare. Not looked into: whether the node took them after the grace,
+a slow ftps listing or handshake on the Mac, or never, which the node's audit
+of the ftps Receive Location's arrivals tells. Needed: that answer, and the
+same run on Linux.
+
 # Suggested order
+
+Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
+recommend*, to mark each open problem by what a BizTalk or MuleSoft user
+needs at GA). The problems marked **At GA:** required come first, in the
+phases of 2026-09-23 below; those marked after GA follow, in the order a
+round chooses; the one marked not needed, problem 20, an operator session's
+host process, waits for the owner to close it.
+
+```text
+B. One home each        25   One thing in several places: row v, the
+                             OpenTelemetry and Prometheus exporters linked
+                             into the service
+C. A node runs          26   A provider other than core cannot plug in
+                        31   No Xmip path places a node's slice on a
+                             remote node
+                        33   Two authentication mechanisms, no credentials
+                             kept: HTTP receives, client certificates on
+                             sends, SMB signing, a database server
+                        45   Embedded Storage nodes have no witness
+                        47   Debatching on receive is decided, not built
+                        60   What a transport does with what it refuses,
+                             and where it resumes
+                        64   Routes in Xmip Applications, not integrations
+                        68   A receive riding on HTTP terminates no TLS
+                        84   Two root service tests fail under heavy load:
+                             files late or lost around a Storage stop
+                        93   A backlog behind a sequence drains one Message
+                             a pass
+                        99   A chunk's size line ends at a bare LF
+                        101  The send step reads its queue whole
+                        107  A cluster one standby short called fine
+                        121  A refused hand-on waits for its claim to lapse
+                        123  A standby not named races the named successor
+                        144  A Storage handover leaves no record
+                        150  A node opens no Promote unit a module holds
+                        151  Only Promote and Work Process cross the module
+                             boundary
+                        161  A failover test lost files once under load
+                        173  `--listening` reports a UDP port as TCP
+                        196  No network Stream without TLS is received
+                        200  A Journey retried after its timer failed is
+                             written Active
+                        201  A retried Journey goes to the end of its queue
+                        202  Published Instances current only for a node's
+                             own turns
+                        213  A Google Location's bearer token expires within
+                             the hour
+                        248  A designed Work Process names its crate by a
+                             git URL
+                        254  A web host's secure listener takes every
+                             connection
+                        262  An SFTP Location ignores its address's directory
+                        267  A Receive Location's transport does not say it
+                             holds a Message whole
+                        276  An SFTP or FTP send writes straight to its
+                             target name
+                        277  A Kafka Location speaks no consumer groups,
+                             compression or idempotent producer
+                        278  Which transports protect their wire and
+                             present who they are: 52 of 86 lack some of
+                             their standard's, none presents a Party's
+                        285  On the Mac, files dropped into the ftps
+                             drop box are never taken
+D. What a buyer checks  19   Tracking and message search
+                        21   Packaging for surfaces with native libraries
+                        28   No node runs under a group Managed Service
+                             Account
+                        42   The setup packages are not built or signed
+                        52   CMS has no engine (JOSE after GA)
+                        53   No node links an XSLT engine
+                        238  BizTalk migration has its home and no code
+                        242  The Operation Desktop's pages: confirmations
+                        243  The web views: an empty cluster, confirmations
+                        270  No manual for the people who run Xmip
+                        274  Where Xmip lives at GA
+                        275  Stressed and Exhausted said from no load
+                        279  EDI neither acknowledged nor agreed per Party
+                        280  No release signed as a whole or with an SBOM
+                        281  A stored record failing its tag is not audited
+```
+
+After GA, recorded 2026-12-03: 282, `Start-XmipTest` tests the estate of
+the folder it is started in; 283, Xmip's TLS offers one of the three hybrid
+groups, and nothing signs post-quantum; 284, a test computer's copy keeps
+the sender's modification times, so cargo builds stale.
+
+Phase D of 2026-09-23 named two things no problem recorded until
+2026-12-03: EDI acknowledgements and Party agreements (problem 279), and an
+SBOM with the signed release (problem 280).
 
 Rewritten 2026-09-23, and corrected to what is built on 2026-11-10. The
 owner asked what Xmip needs against the competition; the answer, surveyed
@@ -6077,3 +7300,211 @@ receive past its frame.
 
 It failed once more on 2026-11-28, in the full `cargo test --workspace` run of
 the merged round, and passed alone and with its crate (25 of 25).
+
+## 17. How does work reach another node? — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* work reaches another node
+through Xmip Storage over the wire
+(`module/platform/persist/.src/storage/client.rs`); a claim a node no longer
+renews lapses and another node takes the work up under a larger fence
+(`.src/storage/claim.rs`; `module/platform/runtime/tests/ledger/send_killed.rs`
+and `fenced.rs`); and embedded Storage nodes run as a primary and its standbys
+(`.src/storage/standby/`). The database server behind Xmip Storage, the one
+part not built, is open problem 33's, the assembled service's authentication
+and credentials.
+
+**Answered 2026-10-01.** The owner, validated part by part with the
+assistant: *There is nothing local about either RocksDB or SQLite, they are
+cluster services running on one or more nodes*, and *All DB records have to
+be central and clusterable, if one node fails another one should be able to
+pick up*. The work store, renamed the Ledger, belongs to the cluster: every
+node reaches it through Xmip Storage, the nodes declaring the Storage role,
+round robin, and behind them is a database server IT runs (option A, chosen)
+or, on a single machine, an embedded Storage node; work moves by a
+time-limited claim in that database (`runtime-model.md` section 3,
+`deployment-model.md` sections 7 and 9). Of the options below it is nearest
+B — a shared write path — with the difference that no node writes the
+database directly, only Xmip Storage's operations do. The database server's
+failover and the balancing of incoming traffic are IT's. Built since: a
+node's work reaching another node through Xmip Storage over the wire in the
+assembled service, a Message a receiving node published sent by a sending node, and
+embedded Storage nodes as a primary and its standbys (2026-10-22; problems
+45 and 46); the database server is not. The question as it
+stood before the ruling:
+
+The work store was per node and written only by its owner, which was meant to
+remove the shared write path BizTalk's MessageBox never escaped. The cost was
+that a Message in node A's store was node A's work, and nothing moved it.
+
+That is fine for an estate where each node owns its own Receive Locations. It is
+not fine when a Receive node should hand processing to an Executing node, which
+`deployment-model.md` node capabilities explicitly anticipate.
+
+| option | effect |
+|---|---|
+| **A. Nodes hand off over the Xmip node-to-node protocol** | explicit, auditable, and the Journey records the hop. Needs that protocol to exist — see problem 18 |
+| **B. Receive nodes write directly into the target node's store** | fewest moving parts, and it reintroduces the shared write path this design exists to avoid |
+| **C. Work stays where it lands; placement decides at receive time** | no movement at all. Requires the receive-side configuration to know the whole topology, and a saturated node cannot shed load |
+
+**Lean: A.** B is the BizTalk shape wearing a different name. C is defensible
+for edge estates where the device that receives is the device that processes,
+and it is probably right for the purpose-compiled runtime — but it cannot be the
+only answer for a server cluster.
+
+2026-09-26: ADR-0067 gives a node one address with operate, sync and alive as
+listeners on it; option A's protocol is the sync listener.
+
+2026-09-19: the System Tests hand work R -> P -> S between node processes through
+per-node inboxes in the cluster's shared directory, each hop recorded. This is
+option A rehearsed in the rig only; it rules nothing for the runtime, which stays
+the owner's to decide.
+
+## 23. Recovery is decided but undemonstrated, and unbuilt below the contracts — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* the backends exist,
+`module/platform/persist/rocksdb` and `module/platform/persist/sqlite`, and
+recovery is shown by kills: a receive killed before its Publication leaves
+nothing, and every Message acknowledged before a kill is there after it
+(`module/platform/runtime/tests/ledger/killed.rs`); a send killed at each of
+its steps is taken up by another node once its claim lapses (`send_killed.rs`,
+`fenced.rs`); a node killed mid-process starts again and finishes its Instance
+from the Ledger (`work_process.rs`); and a Storage node killed hard keeps every
+write it acknowledged and every hand-on whole or not at all (the root's
+`.src/test/storage/kill.rs`). What a kill does not prove, a machine losing
+power, the test says in its own words; a device mount that vanishes mid-claim
+is not shown.
+
+A power cut during a System Tests run on 2026-09-06 asked the plain question: what
+survives a shutdown, a network drop, or an attached device going away. The model
+is decided and recorded; almost none of it is built, and nothing demonstrates it.
+
+**Decided (recorded, coherent).** *Durability precedes execution*
+(`runtime-model.md`): nothing runs on arrival, every Stream, Message and Journey
+is written to the Ledger, synced, before anything acts on it, so an accepted
+Message cannot be lost to a crash: a write counts only once the database
+behind Xmip Storage has it durably (2026-10-01). A Message not yet delivered resumes from its last
+checkpoint, position and Message generation together (ADR-0013). Exactly-once is
+internal — one runtime owns a unit of work by the durable claim (ADR-0024),
+checkpoints bound reprocessing — so delivery is at-least-once and edge effects
+must be idempotent (`DeduplicationRecord`). A dropped connection is a transport
+error over already-durable state, retried under `resilience`. An inbound claim is
+an atomic rename, so a schedule finds an artifact claimed-or-gone and moves on.
+
+**Built (thin).** `xmip-core-persist` is types and a trait only —
+`DurableRecordIdentity`, `DurableExecutionCheckpoint`, `DurableJourneyState`,
+`RecoveryLease`, `DeduplicationRecord`, the `RuntimeStore` trait — with **no
+backend implementing it**. `schedule` was a stub — unmounted 2026-09-19, the
+repository kept on GitHub, and mounted again on 2026-11-13 with the
+runtime's receive rest and retry due times, its first code (ADR-0058,
+amendments of both days); `resilience` is types. So
+recovery is not executable today: the contracts exist, the durable store behind
+them does not.
+
+**Open (recorded as open).** Cross-node Journey recovery is left open by ADR-0024
+— a Journey mid-flight in node A's store is node A's work, and moving it to node B
+when A dies ("work does not move by itself", Problem 17) is undesigned.
+*Decided 2026-10-01, not built:* the Ledger is the cluster's, and a dead node's
+time-limited claims lapse so another node resumes (ADR-0024, amendment
+2026-10-01); a kill test at each step and the failover tests are the proofs
+owed (`runtime-model.md` section 3). A device
+mount that vanishes after a claim-rename but before completion is the same gap in
+the attached-device case. Single-node restart recovers; failover does not.
+
+**Undemonstrated.** The System Tests are a harness — in-memory scenario state,
+temp dirs rebuilt each run — so a power cut just re-rolls them and they prove
+nothing about recovery. A **blackout** scenario (kill a node mid-Journey,
+restart, assert resume from checkpoint with no loss and no double-effect) is the
+missing proof, and it only becomes real once a `RuntimeStore` backend exists.
+
+| option | effect |
+|---|---|
+| **A. Build a minimal file-backed `RuntimeStore`, then the blackout scenario** | makes recovery executable and demonstrable at the smallest cost; the file backend is also the on-device default |
+| **B. Blackout scenario against an in-memory store first** | proves the resume *logic* now, but not durability across a real process death — the thing the power cut actually tested |
+| **C. Leave until the runtime queue reaches persistence** | honest sequencing, but recovery stays prose until then |
+
+**Lean: A**, small and it unblocks the demonstration.
+
+**Disaster & Recovery is a separate, later concern** — this problem is *runtime*
+recovery (a node coming back to its own durable state). D&R is *host* recovery:
+standing a node's operating system, dependencies and configuration back up on
+new hardware, to be done with **DSC and Ansible** as the provisioning surface,
+not by anything inside the runtime. Parked deliberately; recorded here so the two
+are not conflated when D&R is taken up.
+
+Filed 2026-09-06, prompted by a power cut mid-test.
+
+## 29. Xmip stores nothing, encrypts nothing at rest, and has no home for keys — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* every step is built: the
+key home, `module/core/capability/secret` with `dpapi`, `file` and `keychain`;
+persist's encryption layer (`module/platform/persist/.src/encrypted_store.rs`);
+the RocksDB and SQLite engines (`persist/rocksdb`, `persist/sqlite`); and the
+.NET programs' TLS through `xmip-core-library-tls`, the web host's browser
+connections over `xmip_listener_open_v1` and the remote surfaces over
+`xmip_remote_open_v1`
+(`module/core/operation/operate/src/ffi/secure_listener.rs`, `remote.rs`;
+`Xmip.Surface.Relay/SecureConnection.cs`). Left as technologies reserved:
+`pkcs11`, `vault`, `azure-key-vault` and `aws-kms`; `keychain` is built and not
+run on macOS. A record that fails its tag reaches the node as
+`PersistError::Refused` (`.src/storage/client/expected.rs`); an audit of it
+there, step 2's caller, was not found: recorded as problem 281.
+
+The owner, 2026-09-25, chose RocksDB for the runtime store and SQLite for
+management (ADR-0015, amendment) and required Xmip's own traffic and storage
+encrypted (ADR-0063). Since 2026-08-20 `xmip-core-persist` has held the types
+and no engine.
+
+| step | what |
+|---|---|
+| 1 | the key home, **decided 2026-09-25** (ADR-0063 clause 4): `xmip-core-secret`, a new capability, created and declared; the platform key store its first technology per platform (DPAPI/CNG, the kernel keyring or a service-only file, the keychain), PKCS#11 and vaults after. **Built 2026-09-25:** `KeyStore`, `DataKey` (the one AES-256-GCM, HKDF and HMAC), `dpapi` tested on Windows, `file` on AlmaLinux, `keychain` built and not run on macOS; `pkcs11`, `vault`, `azure-key-vault`, `aws-kms` reserved; `keyring` reserved, because the kernel keyring forgets a key at a restart — the owner decides what it is for |
+| 2 | `persist` gains its encryption layer: AES-256-GCM per record, lookup keys by keyed hash, a record that fails its tag audited as a failure. **Built 2026-09-25:** `EncryptedStore` over the `Engine` trait, and a `RuntimeStore`; a failed tag is `PersistError::Refused` with scope and reason, audited by the caller — wiring that caller to `xmip-core-audit` is open |
+| 3 | `persist-rocksdb`, a technology under `persist`, the runtime store; the C++ toolchain and libclang in `prerequisite.toml`; built and tested on the AlmaLinux guest. **Built 2026-09-25**, Windows and AlmaLinux |
+| 4 | `persist-sqlite`, the management store. **Built 2026-09-25**, Windows and AlmaLinux |
+| 5 | the web host and the remote surfaces over TLS; the node-to-node protocol (problems 17, 18) mutual TLS from its first line. **Web host and remote surfaces built 2026-09-25:** `SecureSurface` in `Xmip.Surface` (PEM certificate, key and anchors; HTTPS always, plain HTTP on loopback only), `SurfaceBinding` in `Xmip.Surface.Relay` (plain HTTP beyond loopback refused before listening, the loopback binding logged and audited, a client certificate checked and required at the hub), `RemoteOperator` presenting and checking; `Start-XmipOperationWeb -Certificate -PrivateKey -TrustAnchor`; proved over mutual TLS on a loopback port, wrong certificates refused. The TLS is the platform's through Kestrel, not `xmip-core-library-tls`; the node-to-node protocol is open |
+| 6 | the .NET programs' TLS through `xmip-core-library-tls`, not the platform's (the owner, 2026-09-26; ADR-0063, amendment): the web host's and the remote surface's connections terminate in the Rust library — through the runtime's library as a stream the .NET side reads and writes, or a Rust front in the web host's process — so the hybrid exchange holds on every Xmip connection |
+
+## 34. The failure backlog lives in the node's memory — **Resolved**
+
+*Resolved 2026-12-03, found by the register's audit:* the failed Messages are
+indexed in the Ledger beside their queue
+(`module/platform/persist/.src/storage/failed.rs`), the node keeps the count
+and the oldest `[tuning] failed_window`
+(`module/platform/runtime/src/send_step/figures.rs`, `FAILED_WINDOW`), and
+`xmip_failed_messages_v1` pages the rest from the index. What it left, a
+publication's list paging by the place in the queue where a node's own pages by
+the place in the index, is said in words on every surface.
+
+Found by the outside review of 2026-10-08. The send step keeps every
+Journey that failed waiting in a queue it sends, with its reason
+(`send_step::figures`), so a Port's failed count and its oldest hundred
+can be published; admission bounds what is in flight, not this. Repaired the
+same day: a Journey read Failed again is found by its Journey at once, not
+by looking through all of them, and a whole read of a queue forgets every
+place passed over that has left it. What remained: memory still grew with
+the number of failed Messages kept. Needed: the count, and an index of
+the failed Journeys of each queue, kept by Xmip Storage in the Ledger and
+read from it, with the node keeping a bounded window of the oldest.
+
+Repaired 2026-10-16. The hand-on that writes a Journey Failed names its
+queue and why (`HandOn::failed`), and Xmip Storage enters it at the end of
+that queue's index of failed Messages — the `failed_message` and
+`failed_message_places` tables, numbered as every queue is — and marks its
+place in the queue failed (`held.failed`), in that one write; an operator's
+Retry or Dismiss takes it out in its own (`HandOn::cleared`). How many wait
+is one read of the index's places (`XmipStorage::read_failed`). The node
+keeps per Send Port that count and the oldest `[tuning] failed_window` (a
+hundred by default), read again only where the index's places moved, and
+publishes them; `xmip_failed_messages_v1` pages the rest from the index,
+each page one read, its `next` a place in the index. A scan passes over a
+place marked failed without reading its Journey, except where it blocks a
+Sequential Port's sequence (`runtime-model.md` section 10, corrected
+2026-10-16; `tests/ledger/send_bounded.rs`). What remains: a Journey
+written Failed before this change, or by a writer that does not name its
+queue, is in no index — before the first release nothing migrates it; and
+a publication's list (`SnapshotOperator`,
+`PublicationReading.FailedMessagesWithin`) still pages by the place in the
+Send Port's queue while a node's own list pages by the place in the index:
+a publication carries no index places. Said so precisely, the same day, in
+`IOperatorSurface.FailedMessages`, `xmip message --offset` and
+`Get-XmipScope -Offset`; making the two one would mean publishing each
+Journey's place in the index.

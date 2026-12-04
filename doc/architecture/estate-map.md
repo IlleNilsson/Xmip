@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 434432 lines of production
+Where each repository mounts and what it holds: 436720 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -580,7 +580,7 @@ hold no source to count.
 ├── module/
 │   ├── core/
 │   │   ├── capability/
-│   │   │   ├── transport                      10201
+│   │   │   ├── transport                      10261
 │   │   │   │   ├── amqp                        2923
 │   │   │   │   ├── opc-ua                      2551
 │   │   │   │   ├── db2                         2526
@@ -663,7 +663,7 @@ hold no source to count.
 │   │   │   │   ├── sqlite                       504
 │   │   │   │   ├── mllp                         500
 │   │   │   │   ├── rabbitmq                     493
-│   │   │   │   ├── unix-socket                  397
+│   │   │   │   ├── unix-socket                  396
 │   │   │   │   ├── named-pipe                   371
 │   │   │   │   ├── mariadb                      332
 │   │   │   │   ├── tcp                          305
@@ -823,14 +823,14 @@ hold no source to count.
 │   │   │   ├── asn1                             686
 │   │   │   └── file                             318
 │   │   └── operation/
-│   │       ├── operate                        53627  C# 32905 · Rust 20722
-│   │       ├── cli                            12412
-│   │       ├── gui                             8575
-│   │       │   └── vscode                      3422
-│   │       ├── observe                         8275
+│   │       ├── operate                        54266  C# 33311 · Rust 20955
+│   │       ├── cli                            12615
+│   │       ├── observe                         8830
 │   │       │   ├── otlp                         591
 │   │       │   └── prometheus                   332
-│   │       ├── powershell                      3943  C# 3943 · PowerShell 0
+│   │       ├── gui                             8738
+│   │       │   └── vscode                      3422
+│   │       ├── powershell                      3951  C# 3951 · PowerShell 0
 │   │       ├── audit                           3596
 │   │       │   ├── file                         866
 │   │       │   ├── windows-event-log            173
@@ -855,7 +855,7 @@ hold no source to count.
 │   │       ├── declaration                      140
 │   │       └── diagnose                           9
 │   ├── foundation/
-│   │   ├── abi                                 8423  C# 4662 · Rust 3381 · PowerShell 380
+│   │   ├── abi                                 8494  C# 4714 · Rust 3400 · PowerShell 380
 │   │   ├── core                                4694
 │   │   ├── message                             2117
 │   │   │   ├── avro                             300
@@ -880,7 +880,7 @@ hold no source to count.
 │   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            55403
+│       ├── runtime                            55993
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288
