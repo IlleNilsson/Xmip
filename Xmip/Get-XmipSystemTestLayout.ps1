@@ -221,7 +221,8 @@ function Invoke-XmipSystemTestService {
             says where it is.
 
         .DESCRIPTION
-            Built as the personal-computer site builds it (Build-XmipService):
+            Built as the site a deployed node is built as builds it
+            ($script:XmipDeploySite, personal-computer; Build-XmipService):
             every stage, Xmip Storage and the file transport, in the estate's
             one workspace and its `measured` build, the one the millisecond
             rule is measured on (ADR-0018, amendment 2026-11-20). The binary
@@ -241,7 +242,7 @@ function Invoke-XmipSystemTestService {
 
     $layout = Get-XmipSystemTestLayout
     [string[]] $measured = @('--profile', $script:XmipMeasuredProfile)
-    $null = Build-XmipService -Site personal-computer -CargoArgument $measured
+    $null = Build-XmipService -Site $script:XmipDeploySite -CargoArgument $measured
 
     $binary = Get-XmipPackageBinary -Root $layout.Root -CargoArgument $measured
     [string] $built = Join-Path -Path $binary.Target -ChildPath (

@@ -3561,8 +3561,8 @@ takes its Send Port's.
    `Views::offering` from the declarations its offer reads, and
    `Xmip.Surface`'s `ArtifactField.Meaning` and `OfferedKey.Meaning`). No
    PowerShell cmdlet designs a Location or a Port, so none takes the switch
-   as a parameter; the Wizard (ADR-0064, amendment 2026-11-07) is decided
-   and not built, and offers it once it is.
+   as a parameter; *Put together* in the designers (ADR-0064, amendment
+   2026-12-04) is decided and not built, and offers it once it is.
 
 Proved by `xmip-core-runtime`'s `budget`, `sending`, `startup`,
 `arrival`, `execution_tree`, `send_step::admission` and
@@ -3620,3 +3620,23 @@ for room.
 Tests: the runtime's `pressure`, `pool`, `budget`,
 `work_step::admission` and `tuning` tests, and observe's
 `pressure::sustained` tests.
+
+## Amendment, 2026-12-05: a stop drains a Location that has handed over nothing yet
+
+**Provenance.** Open problem 84: on a loaded Linux machine the root crate's
+stop and activation tests delivered over TCP, stopped the node, and heard
+it say *received 0*. The amendment of 2026-10-15 drains a Location whose
+far end let go of what it handed over, and the runtime learned that only
+from what a receive had handed over. A Receive Location listens from the
+node's start (the owner, 2026-11-16, *Bind at open*), so callers queue in
+its backlog before its first receive; a stop raised before that receive
+closed them away unreceived, their senders told they went through.
+
+A Location whose receive waits now drains unless what it handed over
+showed a far end that keeps it: one that has handed over nothing yet
+drains as one whose far end let go does, until a receive finds nothing
+and never past `[tuning] receive_drain` from the stop. A stop of a
+Location that never received costs one receive's own wait, which bounds
+every drain already. The runtime's `receiving::drain` holds the rule once;
+its `tests/ledger/drained.rs` fills a backlog and raises the stop before
+the Location's first receive.

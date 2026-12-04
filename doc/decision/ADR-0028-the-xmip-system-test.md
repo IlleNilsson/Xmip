@@ -42,6 +42,9 @@
   an environment
 - Amended: 2026-11-28 — the cluster's file names the cluster, and the
   Reference Environment is every test's
+- Amended: 2026-12-05 — the demo's Desktop is started as an operator starts
+  it, `Start-XmipOperationWeb -Desktop`, and acts over the roll; the
+  extension part builds and loads the language server's runtime library
 - Related: ADR-0018 (the Service and the Host Services), ADR-0027 (the operator
   boundary), ADR-0010 (contract and transport boundaries), ADR-0025 (when a
   Module loads), ADR-0052 (the views' "show test clusters" box, its
@@ -976,15 +979,16 @@ own beside `Core.System` and `Core.Estate`, not a cmdlet of its own (the
 owner: as few cmdlets as possible; a new act on a known noun is a
 parameter).
 
-- **`Start-XmipTest -Suite Core.Demo -Cluster C1 -Stress Realistic -Tester
-  <person>`** starts it, detached in a pwsh of its own as the estate's suite
-  runs (`Start-XmipDetachedShell`, now the one launch of all three), its
-  record `demo-<start time>.toml` and its log under `.local-work/demo`. It
-  takes `-Cluster`, `-Stress`, `-Hidden` and `-Tester`, its own; an omitted
-  `-Stress` is `Realistic`, the stress the demo runs at, and never the
-  System Tests' hardest, which is the rule for a roll asked for by itself
-  (ADR-0059). Refused before anything starts: no `-Cluster`, since a test
-  never invents a cluster's name; a switch it does not take; a run of the
+- **`Start-XmipTest -Suite Core.Demo -Stress Realistic -Tester <person>`**
+  (as the amendment of 2026-12-05 corrects it) starts it, detached in a
+  pwsh of its own as the estate's suite runs (`Start-XmipDetachedShell`,
+  now the one launch of all three), its record `demo-<start time>.toml` and
+  its log under `.local-work/demo`. It takes `-Stress` and `-Tester`, its
+  own, and at most one of `-Process`, `-VirtualMachine` and `-Container`,
+  the rolls' (the amendment of 2026-11-25); an omitted `-Stress` is
+  `Realistic`, the stress the demo runs at, and never the System Tests'
+  hardest, which is the rule for a roll asked for by itself (ADR-0059).
+  Refused before anything starts: a switch it does not take; a run of the
   check still running, since two would share one web address and one
   desktop app's folder and `gui.toml`; and a cluster that rolls or builds
   already (`Get-XmipClusterRunning`, the one answer the System Tests' own
@@ -1020,7 +1024,10 @@ parameter).
      `gui.toml` beside its executable, never the source, rewritten through
      the TOML reader's own pair (`ConvertTo-XmipTomlTable`) to
      `Surface = "snapshot"` and `Snapshot =` the roll's; the app started and
-     up for a minute. **Only that it stays up was proved** (until the amendment
+     up for a minute. (Since the amendment of 2026-12-05 all of this is
+     `Start-XmipOperationWeb -Desktop`'s, the operator's own start, and the
+     deployed `gui.toml` names the roll's snapshot as its one cluster and
+     the System Tests' tester directory.) **Only that it stays up was proved** (until the amendment
      of 2026-11-21, which proves what it opened): the app records
      no surface or snapshot it opened — its process declaration names the
      runtime library and its audit its start — and with a path it cannot
@@ -1035,7 +1042,10 @@ parameter).
      tree; ADR-0021, amendment 2026-11-19, ended its clearing of a shared
      build directory's unhashed libraries), found where cargo says it
      wrote it, started over stdio, asked `initialize`, answering with its capabilities, then shut down and told
-     to exit.
+     to exit. (The build is `Invoke-XmipCargoBuild`'s, in the estate's one
+     workspace, since the amendment of 2026-11-20; since the amendment of
+     2026-12-05 the part also builds the runtime library `xmip-lsp` loads
+     and proves it loads it.)
   5. *stop* — what the run started and nothing else, each only where it is
      still what the run started: its roll by `Stop-XmipTest`, where a pid
      recorded for it still rolls or builds as that cluster, never another
@@ -1065,7 +1075,9 @@ parameter).
 - **Audited (ADR-0062):** the run's start, each part's verdict and its end,
   as `Test-XmipDemoReady`; the desktop app's start and the language
   server's, each with its pid (`Start-XmipDemoDesktop`,
-  `Start-XmipLanguageServer`, the module's doors for them); and the commands
+  `Start-XmipLanguageServer`, the module's doors for them; the desktop
+  app's is `Start-XmipOperationWeb -Desktop` since the amendment of
+  2026-12-05); and the commands
   that audit themselves: `Start-XmipTest` and `Stop-XmipTest`,
   `Start-XmipOperationWeb` and `Stop-XmipOperationWeb`, and
   `Build-XmipService`, its extension build now begun and finished as a
@@ -1076,7 +1088,10 @@ parameter).
   web host and the desktop app load through `RuntimeLibrary.Find` is not
   built by the check: they load the one their configuration,
   `XMIP_RUNTIME_LIBRARY` or their own folder names, built from this tree or
-  not.
+  not. (The library is `xmip-core-operate`'s, `xmip_core_operate`. Since
+  the amendment of 2026-12-05 the check builds it from this tree for the
+  language server, which is told its path; the web host and the desktop
+  app still load the one their configuration names.)
 
 Proved by `test/Demo.Test.ps1` over fixtures: the refusals (a second run, a
 cluster taken), the start at `Realistic`, the words, the stop when a part
@@ -2508,3 +2523,99 @@ Proved by `configure`'s `cluster`, `service` and `fixture` tests,
 its file and by no typed name, the run's file under the Reference
 Environment's `[service]`, a second roll refused), `test/Demo.Test.ps1`,
 `test/DeployEnvironment.Test.ps1` and `test/NodeName.Test.ps1`.
+
+## Amendment, 2026-12-05: a container's UDP port is published as UDP
+
+**Provenance.** Open problem 173. Decided by the assistant while building,
+to be told to the owner.
+
+- **Published over its protocol.** *Every port each node and far end says
+  it listens on (`--listening`) is published*, above, held for TCP alone:
+  the reader kept only `/tcp` lines, and a UDP Receive Location's port went
+  unpublished. `--listening` says `/udp` now (ADR-0015, amendment
+  2026-12-05); `Get-XmipListeningPort` keeps each `<port>/tcp` and
+  `<port>/udp`, once, and `New-XmipSystemTestContainer` publishes a UDP one
+  as UDP, `-p 127.0.0.1:<free port>:<port>/udp`, beside a TCP listener on
+  the same port.
+- **The roll is told what it dials.** `XMIP_SYSTEM_TEST_PUBLISHED` holds
+  the TCP listeners, `name:port=address:port`, as before: the roll dials a
+  node's operate listener and a far end's control port, and sends nothing
+  to a UDP listener from this computer.
+
+Proved by `test/SystemTestContainer.Test.ps1`.
+
+## Amendment, 2026-12-05: the demo's Desktop is started as an operator starts it, and acts over the roll; the extension part loads the language server's runtime library
+
+**Provenance.** The coordinator's brief of 2026-12-04, from a reading of
+the demo's run sheet against the code: the run sheet started the Desktop
+over a snapshot through the module's private functions, since no exported
+command did; the Desktop the check started opened with no role, an
+Observer, where the first amendment of 2026-11-11 has the demo show Retry,
+Dismiss, Replay and Pause from it; the extension part never built the
+runtime library the language server loads; and the amendment of
+2026-11-10 still started the check with switches since deleted. The
+owner's standing rule applies: as few cmdlets as possible, a new act on a
+known noun is a parameter (ADR-0014). What follows beyond the brief is the
+worker's drafting, for the owner to strike.
+
+- **One start for the Desktop, the operator's.** `Start-XmipOperationWeb
+  -Desktop` builds the Desktop operations app, writes the `gui.toml`
+  deployed beside its executable from the source the build deploys it
+  from, starts it in its own folder, audited with its pid (ADR-0062), and
+  with `-PassThru` returns an `Xmip.Desktop`. The deployed copy keeps every
+  key of the source's and names in its `[Xmip]` table the clusters the call
+  or the pipeline names, one surface each, as the web host is told them
+  (`Get-XmipOperationCluster`, the one list both are told); over nothing it
+  is the source's own. It takes the web host's `-Snapshot`, `-Local`, the
+  pipeline (`Get-XmipTestStatus | Start-XmipOperationWeb -Desktop`) and
+  `-PassThru`; `-Url`, `-Certificate`, `-PrivateKey`, `-TrustAnchor` and
+  `-Tester` are the web host's alone and refused beside it. It is refused
+  off Windows, the app being the Windows build alone (ADR-0014, amendment
+  2026-11-02). A switch, not a cmdlet: the act is the web's, opening a
+  surface over the clusters named, by another app. The check's *desktop*
+  part calls it, so the run sheet and the check start the app one way;
+  `Start-XmipDemoDesktop` and the check's own build and document writer are
+  deleted with every use.
+- **Over a roll, the tester directory.** Where a snapshot named is a System
+  Tests roll's (`Test-XmipOperationRoll`, the one rule the web host is told
+  `--Xmip:Directory=tester` by), the deployed `gui.toml` names `Directory =
+  "tester"`, so the user the app runs as acts with every role, as ADR-0009
+  has a host over a roll do (amendments 2026-09-14 and 2026-10-06). No new
+  decision on who may act: the Desktop is told what the web host over the
+  same roll is told, and anywhere else an unstated role still grants
+  nothing. The *desktop* part reads the deployed copy and fails, naming
+  what it found, where it names no tester directory, before its minute's
+  wait.
+- **The extension part loads the runtime library.** `xmip-lsp` loads
+  `xmip-core-operate`'s library, `xmip_core_operate`, on its first
+  validation, from `--runtime` or the extension's `xmip.runtime.library`
+  setting, and the check built none, so a tree whose library would not
+  build or load passed. Now the part builds it from this tree as the
+  estate's tooling does (`Build-XmipRuntimeLibrary -Fresh`), starts
+  `xmip-lsp` told its path (`Start-XmipLanguageServer -Argument`), and
+  after `initialize` asks `xmip/validate` of the Reference Environment, the
+  file the demo opens (`Test-XmipLanguageServer`). The part passes only
+  where the server answers with that library, and says in words the
+  library, how long it took and the runtime's verdict, valid or how many
+  problems and the first; an error, `RUNTIME_UNAVAILABLE` among them, fails
+  it with the server's message.
+- **Corrections.** The amendment of 2026-11-10 started the check with
+  `-Cluster C1` and listed `-Hidden` among its switches, and refused a
+  start with no `-Cluster`: `-Hidden` was deleted on 2026-11-25 and
+  `-Cluster` on 2026-11-28, so the check is started `Start-XmipTest -Suite
+  Core.Demo -Stress Realistic -Tester <person>`, with at most one of
+  `-Process`, `-VirtualMachine` and `-Container`. Its *extension* part named
+  `Invoke-XmipPatchedBuild`, gone since the amendment of 2026-11-20, and its
+  last bullet named the library `xmip_core_runtime`, which is
+  `xmip_core_operate`. Each is corrected in place, pointing here.
+
+Proved by `test/Demo.Test.ps1` (the deployed `gui.toml` over a roll, over
+another snapshot and over nothing, from either shape PSToml returns, the
+source never written; the *desktop* part through `Start-XmipOperationWeb
+-Desktop`, refused where the app would open as an Observer; the language
+server's answers to `xmip/validate`; the *extension* part building the
+library and handing its path to the server), and
+`test/SystemTestAuthority.Test.ps1` (`-Desktop` told the roll's snapshot
+and the tester directory, no web host started, a snapshot that is no
+roll's told none, the web host's switches refused beside it, and the start
+refused off Windows). The check itself was not run with this amendment.

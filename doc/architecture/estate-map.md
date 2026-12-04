@@ -550,7 +550,7 @@ what it received. Records: ADR-0031 (amendment 2026-10-02).
 
 ## The tree
 
-Where each repository mounts and what it holds: 450244 lines of production
+Where each repository mounts and what it holds: 451042 lines of production
 source, every file charged to the deepest repository containing it, so a
 parent is its own code and never its children added again. Counted by
 `Get-XmipSourceFile`, which is also what `test/Rust.Style.Test.ps1` gates file
@@ -580,27 +580,27 @@ hold no source to count.
 ├── module/
 │   ├── core/
 │   │   ├── capability/
-│   │   │   ├── transport                      11690
+│   │   │   ├── transport                      11804
 │   │   │   │   ├── kafka                       3833
 │   │   │   │   ├── ibm-mq                      3098
 │   │   │   │   ├── amqp                        2937
 │   │   │   │   ├── http                        2681
 │   │   │   │   ├── db2                         2555
 │   │   │   │   ├── opc-ua                      2551
-│   │   │   │   ├── lorawan                     2492
+│   │   │   │   ├── lorawan                     2496
 │   │   │   │   ├── bluetooth                   2482
+│   │   │   │   ├── sftp                        2244
 │   │   │   │   ├── nfs                         2235
+│   │   │   │   ├── ftp                         2031
 │   │   │   │   ├── serial                      1985
 │   │   │   │   ├── smb                         1985
-│   │   │   │   ├── sftp                        1982
-│   │   │   │   ├── ftp                         1886
 │   │   │   │   ├── mssql                       1694
-│   │   │   │   ├── snmp                        1500
+│   │   │   │   ├── snmp                        1504
 │   │   │   │   ├── wireless-m-bus              1454
 │   │   │   │   ├── nats-jetstream              1422
 │   │   │   │   ├── as4                         1396
 │   │   │   │   ├── oracle                      1389
-│   │   │   │   ├── dns                         1303
+│   │   │   │   ├── dns                         1302
 │   │   │   │   ├── s7comm                      1280
 │   │   │   │   ├── webdav                      1271
 │   │   │   │   ├── secs-gem                    1263
@@ -630,33 +630,33 @@ hold no source to count.
 │   │   │   │   ├── j1939                        955
 │   │   │   │   ├── uds                          948
 │   │   │   │   ├── redis-streams                914
+│   │   │   │   ├── file                         900
 │   │   │   │   ├── profinet                     888
 │   │   │   │   ├── msmq                         884
 │   │   │   │   ├── cotp                         883
-│   │   │   │   ├── file                         882
 │   │   │   │   ├── wireless-hart                874
+│   │   │   │   ├── dhcp                         867
 │   │   │   │   ├── zigbee                       864
-│   │   │   │   ├── dhcp                         863
 │   │   │   │   ├── peppol                       825
-│   │   │   │   ├── knx                          799
-│   │   │   │   ├── syslog                       780
+│   │   │   │   ├── knx                          804
+│   │   │   │   ├── syslog                       779
 │   │   │   │   ├── io-link                      778
 │   │   │   │   ├── iso-tp                       766
 │   │   │   │   ├── iec-60870-5-104              765
+│   │   │   │   ├── mdns                         745
 │   │   │   │   ├── thread                       745
-│   │   │   │   ├── mdns                         741
+│   │   │   │   ├── dds                          743
 │   │   │   │   ├── websocket                    741
-│   │   │   │   ├── dds                          738
 │   │   │   │   ├── dnp3                         716
 │   │   │   │   ├── obd-ii                       676
 │   │   │   │   ├── redpanda                     669
-│   │   │   │   ├── ssdp                         651
+│   │   │   │   ├── ssdp                         656
 │   │   │   │   ├── ethernet                     645
 │   │   │   │   ├── azure-event-hubs             644
+│   │   │   │   ├── coap                         644
 │   │   │   │   ├── modbus                       641
-│   │   │   │   ├── coap                         640
 │   │   │   │   ├── can-bus                      530
-│   │   │   │   ├── bacnet                       505
+│   │   │   │   ├── bacnet                       510
 │   │   │   │   ├── sqlite                       504
 │   │   │   │   ├── mllp                         500
 │   │   │   │   ├── rabbitmq                     497
@@ -667,7 +667,7 @@ hold no source to count.
 │   │   │   │   ├── tcp                          305
 │   │   │   │   ├── mysql                        302
 │   │   │   │   ├── postgresql                   274
-│   │   │   │   ├── udp                          244
+│   │   │   │   ├── udp                          248
 │   │   │   │   └── azure                        226
 │   │   │   ├── authenticate                    4327
 │   │   │   │   ├── scram                       1212
@@ -816,7 +816,7 @@ hold no source to count.
 │   │   │   │       aws-s3  azure-blob  file  google-cloud-storage  sql
 │   │   │   └── migrate                            8
 │   │   ├── library/
-│   │   │   ├── net                            10126
+│   │   │   ├── net                            10287
 │   │   │   ├── codec                           6415
 │   │   │   ├── tls                             4816
 │   │   │   ├── ssh                             2223
@@ -885,7 +885,7 @@ hold no source to count.
 │   │   ├── stream                               438
 │   │   └── party                                193
 │   └── platform/
-│       ├── runtime                            56541
+│       ├── runtime                            56597
 │       ├── persist                            26448
 │       │   ├── rocksdb                          323
 │       │   ├── sqlite                           288

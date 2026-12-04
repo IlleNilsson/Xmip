@@ -238,9 +238,9 @@ starter configuration `--install` writes declares it for its one node.
 
 [Getting started](doc/getting-started.md) is the first run, step by step,
 and its one home: what a machine needs, the clone and the estate's
-PowerShell module, compiling the Xmip Service, a node of your own that
-carries a file in to a file out, and the System Tests, Xmip's own integration
-rehearsal, with its monitor.
+PowerShell module, building the Xmip Service, and a node of your own that
+carries a file in to a file out, watched in the web view. The System Tests,
+Xmip's own integration rehearsal, are *Rehearsal*, under Operator.
 
 Nothing in Xmip starts on its own. You name a cluster and its nodes, you
 start them when you want to, and you stop them. Every command that changes
@@ -950,11 +950,15 @@ readiness check takes the same switches.
 The third switch, `-Container` (`-C`), runs the same file in containers,
 one Linux container for every node and far end, on a network of the
 cluster's where each is found by its name: WSL containers, `wslc`, on
-Windows, and rootless Podman on Linux (ADR-0015 and ADR-0028, amendments
-2026-11-25). Nothing is deployed beforehand: once the roll is built, the
+Windows, which WSL 3.0.1 and later bring (`wsl --update`), and rootless
+Podman on Linux (ADR-0015 and ADR-0028, amendments 2026-11-25). A machine's
+`os` in the file is its virtual machine's alone: every container is Linux,
+wherever it lives. Nothing is deployed beforehand and no administrator is
+needed: once the roll is built, the
 run makes the containers from the image the file's `[environment.container]`
-names, gives each what a Linux machine is given — the Linux build under
-`.local-work/package/<version>`, its slice signed and its certificate
+names, gives each what an AlmaLinux machine is given — the Linux build under
+`.local-work/package/<version>`, the `.rpm`'s staged programs and the far
+ends' program built for Linux, its slice signed and its certificate
 issued under the System Tests' own authority — publishes every port each
 listens on at this computer's loopback, waits for each node to be ready,
 and reads them as it reads virtual machines; `Stop-XmipTest` takes them
@@ -982,9 +986,31 @@ repository.
 
 ### Setup
 
-Complete the [first run](doc/getting-started.md), the clone's submodule
-settings among it (section 3). A submodule is a commit, not a branch. [CONTRIBUTING.md](CONTRIBUTING.md)
+Complete the [first run](doc/getting-started.md), then give the clone its
+submodule settings as [CONTRIBUTING.md](CONTRIBUTING.md), *Getting a
+working estate*, says. A submodule is a commit, not a branch. CONTRIBUTING.md
 explains how a Module change lands before the superproject updates its pin.
+
+`Install-XmipPrerequisite -Role developer -IncludeOptional` takes the
+optional toolchains too: the event bindings' Java and Python, and
+TypeScript's native compiler for the VS Code extension, fetched and checked
+by its digest under `.local-work/tool`. An absent one is said `SKIPPED
+OPTIONAL` and an old one `OUTDATED OPTIONAL`, and neither fails anything:
+every language but Rust is optional, a machine without them builds and runs
+a node all the same, and Node.js is needed nowhere.
+
+A console of its own, in Windows Terminal, is a profile whose starting
+directory is the clone and whose command line is
+
+```text
+pwsh -NoExit -Command "Import-Module -Name <clone>/Xmip/Xmip.psd1"
+```
+
+without `-NoProfile`: posh-git is imported by a PowerShell profile, and
+`-NoProfile` skips every one, so the prompt shows no repository state.
+Import the operator module in the session that wants it, never in that
+command line: a console holding it holds its assemblies, and a build into
+them fails until the console is closed.
 `git status` at the root ignores dirt inside the submodules
 (`ignore = dirty` in `.gitmodules`): walking them took thirty seconds, and a
 prompt provider such as posh-git runs that status on every prompt. A moved
@@ -1175,10 +1201,14 @@ Start starts, Status observes, Stop stops.
 `-Stress` (`Realistic` where it is not given), and refuses where its cluster
 already rolls or builds rather than follow it; starts the web operations
 tool over its snapshot with `-Tester` and checks the address answers https
-under the System Tests' authority; builds the Desktop operations app and
-checks it stays up for a minute over the same snapshot, through the
-`gui.toml` deployed beside it; builds the VS Code extension and `xmip-lsp`
-and asks the server to initialize; then stops everything it started. Each
+under the System Tests' authority; starts the Desktop operations app over
+the same snapshot as an operator starts it, `Start-XmipOperationWeb
+-Desktop`, told the System Tests' tester directory so it acts as the web
+tool does, and checks it stays up for a minute and declares that snapshot
+(amendment 2026-12-05); builds the VS Code extension, `xmip-lsp` and the
+runtime library the server loads, and asks the server to initialize and to
+validate the Reference Environment through that library; then stops
+everything it started. Each
 part is said OK, FAILED or SKIPPED in words with the reason:
 `Get-XmipTestStatus` says the part it is on, `Get-XmipTestResult -Suite
 Core.Demo` each part, and `Stop-XmipTest` stops what it started and then the
@@ -1306,7 +1336,7 @@ Every command that changes state accepts `-WhatIf`. Reporting is the default.
 | `Start-XmipTestNode`, `Get-XmipTestNode`, `Stop-XmipTestNode` | Simulated node processes, by name. |
 | `Deploy-XmipEnvironment` | Make an environment from a cluster file's `[environment]` table, `-Path`, named for the cluster that file declares, with Microsoft DSC v3 or, `-Technology ansible`, Ansible: the network, each machine installed from its image one at a time, on the host's Hyper-V or libvirt, then each far end and the Xmip node on each machine, each machine's description saying its role and its operating system (`deploy/dsc/README.md`); every certificate and the environment's authority made in its private state where none is; the host's facts are defaults, and one it cannot choose is given once as a parameter and kept — `-ImageFolder`, `-DiskFolder`, `-Uplink`, `-WindowsHost`, `-Operator`; what it made written to `deployed.toml` in its private state, which `Start-XmipTest -VirtualMachine` reads; the environment keeps the technology that made it and refuses the other; `-WhatIf` tests, a host where nothing is made yet too. |
 | `Get-XmipTestResult`, `Get-XmipHistory` | What a run reports, now and over time. `Get-XmipTestResult -Suite Core.Estate` reads the estate run's record and returns its failures, `-Suite Core.Internal` likewise the module where its verification stopped, and `-Suite Core.Demo` every part of the latest demo readiness check, OK, FAILED or SKIPPED with its reason; with `-ComputerName`, the test computer's. `Get-XmipTestResult` reads the snapshot through the operator module's `Xmip.Surface` and ranks by the runtime's order, as every surface does, and `Get-XmipHistory` reads the history through the runtime's reader (`observe::Curve`) the same way; the module is built once per change of its sources into `.local-work/operator` and loaded from there on first use, and the runtime (`cargo build` in `module/platform/runtime`) must be built. |
-| `Start-XmipOperationWeb`, `Get-XmipOperationWeb`, `Stop-XmipOperationWeb` | The web GUI, detached; it opens no browser. One host holds one cluster per `-Snapshot`. |
+| `Start-XmipOperationWeb`, `Get-XmipOperationWeb`, `Stop-XmipOperationWeb` | The web GUI, detached; it opens no browser. One host holds one cluster per `-Snapshot`. `-Desktop` starts the Desktop operations app, the Windows build, over the same clusters instead, through the `gui.toml` deployed beside it, and over a System Tests roll tells it the tester directory the web host is told: `Get-XmipTestStatus \| Start-XmipOperationWeb -Desktop`. |
 | `Get-XmipDecisionRecord`, `New-XmipDecisionIndex` | The decision record and its index. |
 | `Get-XmipRepositoryRoot`, `Expand-XmipEstate` | The module's own footing: find the estate from any working directory, and flatten `architecture.toml`'s nesting into repositories. |
 

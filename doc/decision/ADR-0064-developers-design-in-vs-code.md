@@ -342,7 +342,8 @@ find the runtime's library itself through the one rule, `RuntimeLibrary`,
 the owner kept `xmip.runtime.library` required (2026-10-22): a Rust server
 cannot call the .NET rule, and a second writing of it is the copy ADR-0052
 deleted on 2026-09-24. The setting's description and the server's sentence
-say plainly where to point it, and `doc/getting-started.md` sets it.
+say plainly where to point it, and the extension's README,
+`module/core/operation/gui/vscode/README.md` (*Building*), sets it.
 
 ## Amendment, 2026-10-22: the Work Process designer
 
@@ -499,6 +500,11 @@ owner's, 2026-11-07; recognition and fit as declarations, the two ways in,
 and the names Wizard, Guide, *Sort out* and *Put together* (his words) are
 the assistant's drafting, for the owner to overrule.
 
+The Wizard of this amendment is superseded by the amendment of 2026-12-04:
+there is none, and both ways in are the designers'. Recognition and fit as
+declarations, the Guides, and the runtime in Rust with what reads it in
+.NET stand.
+
 ## Amendment, 2026-11-10: a Send Location sends where its configuration says
 
 Found 2026-11-10, while the System Tests board was made to read as an ERP
@@ -612,8 +618,8 @@ gives a node what it runs of each integration; the runtime's execution tree
 takes those steps, and what a node publishes of a Subscription names its
 integrations where it names the Application that draws it (ADR-0013,
 amendment 2026-11-11); the designer's Route view draws integrations, each
-one path, and the Wizard's *Put together* writes one (amendment
-2026-11-07); the System Tests' RoundTrip Application becomes its
+one path, and *Put together* in the designer writes one (amendments
+2026-11-07 and 2026-12-04); the System Tests' RoundTrip Application becomes its
 integrations; and every surface follows, the C ABI, the command line,
 PowerShell and the GUI in that order. Whether a binding
 then names integrations or the Locations they hold is **left open**, the
@@ -1091,4 +1097,47 @@ not exist, and a new repository is created on origin by the owner
 (repository model, section 10) before the crate that needs it lands; he
 created `xmip-core-declaration` the same day. Open problem 48 stays open for
 the contracts' carrying (problem 217), the other capabilities' technologies
-and the Wizard and Guides (the amendment of 2026-11-07).
+and the designers' *Sort out* and *Put together* and the Guides (the
+amendments of 2026-11-07 and 2026-12-04).
+
+## Amendment, 2026-12-04: the designers are fluent and interactive; there is no Wizard
+
+The owner, 2026-12-04: *I'm thinking of the designers, Not a fan of
+wizards. I like it fluent and interactive*; asked whether the Wizard goes
+and its two ways in move into the designers, *Go ahead*. The amendment of
+2026-11-07 had already made the Wizard *fluent, not a traditional wizard*;
+this one takes the rest of the way: no Wizard at all.
+
+- **There is no Wizard.** No step-by-step way through, no pages, nothing
+  entered apart from the designers. The amendment of 2026-11-07's Wizard is
+  superseded, and with it the question its form would have put to the
+  owner.
+- ***Sort out* is done in the designer, on the sample.** A sample file or
+  Stream given to a Receive Location in the designer is read at once: the
+  designer shows the runtime's reading of it overlaid on the sample — what
+  it most likely is, with the evidence; its records, fields, header and
+  what repeats — and which contract reads it. The developer corrects the
+  reading there, by pointing at the text (this line is a header, split
+  here, this repeats), and each correction is read again at once.
+- ***Put together* is done in the designer, along the path.** From a
+  Receive Location on, the designer offers at each place in the path only
+  what fits what comes before it — contract, prepare, transform, route,
+  Send Location — where the developer is working, never in a dialog.
+- **A sample runs through the design.** A sample given to a route, a
+  transform or a Work Process is carried through it in the designer, and
+  each step's result is shown in place, beside the text being written.
+- **Every gesture is the text.** As clause 4 has it, what a designer makes
+  is the design's text at once, so nothing is finished or abandoned, and
+  anything can be undone, or edited later in the text editor or the
+  designer.
+- **What stays**, from the amendment of 2026-11-07: recognition and fit as
+  each technology's declarations; the Guides, generated from them and never
+  authored; the runtime and the declarations in Rust, what reads them for
+  VS Code in .NET through the ABI, and the extension's TypeScript drawing
+  only.
+
+Decided, not built: it needs first what open problem 48 still holds open,
+the runtime library carrying every technology's declaration. Provenance:
+the ruling is the owner's, 2026-12-04; the first five bullets are the
+assistant's drafting from the way of working the amendment of 2026-11-07
+described, for the owner to overrule.

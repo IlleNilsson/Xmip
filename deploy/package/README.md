@@ -46,6 +46,70 @@ role brings; every one-machine example site carries it (the owner,
 is received and sent on. The owner decides which site an end user's
 package is built from (ADR-0015, amendment 2026-10-13).
 
+## Sites
+
+Nobody builds "all of Xmip". `Build-XmipService` builds `xmip-service` for
+a **site**: one deployment's choice of what it runs on and what it does. A
+site is a small TOML file under `deploy/site/`, and it names three things:
+
+- one **target**, what the program runs on: `device`, `edge`, `computer`,
+  `server` or `hosted`;
+- the node **roles** it serves: `receiving`, `processing`, `sending`,
+  `executing` (all three in one process), `operational`, `monitoring`,
+  `development` or `storage`;
+- the **technologies** chosen, by repository name, such as
+  `xmip-core-transport-file`.
+
+This is `deploy/site/personal-computer.xmip`, its comments left out:
+
+```toml
+description = "A person's computer: files and mail, one node of its own."
+
+target = "computer"
+
+roles = ["executing", "monitoring", "storage"]
+
+technologies = [
+  "xmip-core-transport-file",
+  "xmip-core-transport-ftp",
+  "xmip-core-transport-http",
+  "xmip-core-transport-sftp",
+  "xmip-core-transport-smtp",
+  "xmip-core-transport-imap",
+  "xmip-core-authorize-location",
+  "xmip-core-route-content",
+  "xmip-core-path-edi",
+]
+```
+
+`xmip-core-authorize-location` is the `location` policy, which admits at
+each Location the node starts what its configuration says; without a
+policy nothing is permitted. The other example sites are `b2b-exchange`,
+`factory-gateway`, `field-sensor` and `hospital-interface`. What a target
+and a role bring is under `deploy/profile/`.
+
+`Build-XmipService -Site personal-computer -WhatIf` answers the plan and
+builds nothing: the site, its target, roles and technologies, the cargo
+features they make and the cargo command. `Unlinked` names a technology the
+site chose that `xmip-service` has no feature for yet: said, not refused.
+`-CargoArgument '--release'` builds it optimized. A site of your own is a
+file anywhere; give its path instead of a name:
+
+```powershell
+New-Item -ItemType Directory -Force -Path .local-work/site
+Copy-Item -Path deploy/site/personal-computer.xmip `
+    -Destination .local-work/site/my-computer.xmip
+Build-XmipService -Site ./.local-work/site/my-computer.xmip -WhatIf
+```
+
+The build sets what is possible; the node's configuration picks from it
+when the node starts. A technology the site does not name is not in the
+program, and a Location that asks for it is refused when the node starts. A
+role or a technology the target cannot have is refused before anything is
+built, and the refusal says why. The program lands in `target/debug/` at
+the root of the estate (`target/release/` with `--release`), or under
+`CARGO_TARGET_DIR` where it is set.
+
 ## The command line
 
 `xmip`, the Rust command line (`module/core/operation/cli`), is built by
@@ -163,6 +227,29 @@ the operator app for an Android phone, `Xmip.Operations` published for
 Android SDK's debug key for side-loading, never for a store (ADR-0014,
 amendment 2026-10-22). `adb install -r <apk>` puts it on a phone with USB
 debugging on.
+
+The desktop host is the phone app too (ADR-0014, amendment 2026-10-14): on
+Android it follows one node over its operate listener and observes it.
+`-Address` names that node, `host:port` of its operate listener: for DS1
+on the virtual machines `Deploy-XmipEnvironment` made, the address the
+deploy gave it, which `deployed.toml` in the environment's private state
+says (`../dsc/README.md`), the one below an example; on a network the phone
+reaches, over the Wi-Fi of a host that routes to it or a VPN:
+
+```powershell
+Build-XmipService -Remote Android -Package apk -Address 10.77.0.53:7401
+adb install -r .local-work/package/0.1.1/xmip-operations-0.1.1-android.apk
+```
+
+The build needs the maui-android workload, the Android SDK and NDK and
+Microsoft's OpenJDK 21, each optional in `prerequisite.toml`, which says how
+to install each; none needs Node.js. Instead of `adb`, copy the file to the
+phone and open it there, allowing installs from that source. On the phone
+the app reads the node it follows from the document shipped inside it, the
+one `-Address` wrote, and makes its key in the Android Keystore on its
+Certificate page; the cluster's authority signs the request it shares
+(ADR-0034, amendment 2026-10-15). The keeper has not run on a phone yet:
+the first phone that runs it proves it (ADR-0014, amendment 2026-10-22).
 
 ## The archive
 

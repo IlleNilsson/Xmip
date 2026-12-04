@@ -178,6 +178,30 @@
       </TableControl>
     </View>
     <View>
+      <Name>Xmip.Desktop</Name>
+      <ViewSelectedBy>
+        <TypeName>Xmip.Desktop</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Id</Label><Width>7</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Directory</Label><Width>10</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Started</Label><Width>11</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Reads</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ([string]::IsNullOrEmpty($_.Directory)) { 'none' } else { $_.Directory }</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>$_.StartTime.ToString('MM-dd HH:mm')</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>$reads = @(@($_.Local) + @(@($_.Snapshot) | ForEach-Object { [System.IO.Path]::GetFileName($_) })); if ($reads.Count -eq 0) { 'its gui.toml' } else { $reads -join ', ' }</ScriptBlock></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
       <Name>Xmip.Process</Name>
       <ViewSelectedBy>
         <TypeName>Xmip.Process</TypeName>

@@ -145,7 +145,7 @@ through, the first Hyper-V run shows.
 ## The command
 
 ```powershell
-Deploy-XmipEnvironment -Path D:\Repos\Xmip\test\core\system-test\configuration\Xmip-reference-environment.xmip
+Deploy-XmipEnvironment -Path ./test/core/system-test/configuration/Xmip-reference-environment.xmip
 ```
 
 `-Path`, the cluster file, is required, and the environment is named for
@@ -341,6 +341,85 @@ with the system's own network tools. Where the host has one, the command
 finds it; where it has several, `-Uplink` names it once, never this folder.
 A template refuses one that is not there or not external, and never makes,
 changes or removes it: it takes a host adapter.
+
+## The whole way, in order
+
+At test level 1 a run's nodes are processes on one computer; at test level
+2 the same cluster file runs on the machines this folder makes, every node
+`xmip-service` and every far end its program, each on a virtual machine of
+its own: `Start-XmipTest -VirtualMachine` (`-VM`), for the System Tests and
+the Systems Tests alike (ADR-0028, amendments 2026-11-25). Each node's
+slice places every Receive Location and Send Port of the file over the
+environment's nodes by their roles: each Receive Location listens on its
+node, where the far ends that send push to it, and each Send Port puts on
+the far end that receives of its turn (ADR-0028, amendment 2026-11-22). On
+its machine each node presents the certificate its environment gave it,
+`tls/node.pem`, on its operate listener and to the Storage nodes, which
+serve on port 7443 — the port a Storage node's `xmip-service --listening`
+says, so the environment opens it.
+
+With Microsoft DSC, in order. **E** marks a step that needs an elevated
+Xmip PowerShell Console; every other step runs in an ordinary one.
+
+1. **E** Hyper-V, DSC and your account in the Hyper-V Administrators group,
+   then restart the computer (`msdsc/hyperv/README.md`, *Before the first
+   run*).
+2. The build the environment takes its packages, module libraries, far
+   ends' programs and slicer from, under `.local-work/package/<version>/`
+   (*Before the first run*, above).
+3. The installation images and the archives Microsoft DSC brings to each
+   machine, in the image folder (the same section).
+4. **E** Once, where the cluster file names a `gateway`: the uplink (the
+   same section).
+5. **E** The machines, the far ends and the nodes, in one command, one
+   machine installed at a time, then each far end and each node on its
+   machine (*The command*, above). The environment's authority, every
+   node's and far end's certificate, your operator certificate, the Windows
+   machines' Administrator secret and the AlmaLinux machines' keys are the
+   command's own: it makes each in the environment's private state where
+   none is. Each machine's description in Hyper-V Manager says its role and
+   its operating system in one line, such as *Receiving node RX1 ·
+   AlmaLinux 10*. On a Linux host the libvirt template does the same under
+   KVM, with no step elevated, and refuses the Windows machines, naming
+   ADR-0015's third amendment of 2026-11-22: a smaller plan is a smaller
+   cluster file.
+6. The run against the machines:
+
+```powershell
+Deploy-XmipEnvironment -Path ./test/core/system-test/configuration/Xmip-reference-environment.xmip
+Start-XmipTest -Suite Core.System -VirtualMachine
+Get-XmipTestStatus
+Get-XmipTestResult -Test Carried
+Get-XmipTestStatus | Start-XmipOperationWeb
+```
+
+`Start-XmipTest -Suite Core.Systems -VirtualMachine` runs the Systems Tests
+on the same machines: the cluster file's every node, OP1 on the operator's
+machine among them. Each round the far ends that send push a document to
+every Receive Location listening on its node, a real receiving node takes
+it, DS1 keeps it, a real sending node puts it on the far end that receives
+of its turn, and each Receive Location's `delivery` says what arrived and
+how long it took. The Web Browser tab at <https://127.0.0.1:5087> follows
+them on the Monitor. The demo readiness check runs on the same machines
+with the same switch: `Start-XmipTest -Suite Core.Demo -Stress Realistic
+-Tester <person> -VirtualMachine`.
+
+With Ansible, step 5 is the same command with `-Technology ansible`, run
+from a Linux controller, the WSL guest, whose playbook makes the machines
+and the nodes alike, its role for a far end's machine not yet written; on
+Windows the command refuses it and names the command to run there
+(`ansible/README.md`). The rest are the same.
+
+**What has run.** The one-file way above is written and has not yet run on
+a machine; the Hyper-V environment is made again from nothing, its machines
+deleted on 2026-11-25. With Ansible it waits on how the Linux controller is
+given the Windows machines' Administrator password, which a secret file
+cannot carry off Windows. The Windows machines take the portable archive
+until the MSI is built, which WiX 7 does only once its license is accepted
+(`../package/README.md`). The AlmaLinux machines take the `.rpm`, built on
+a Linux machine. A machine without its package runs no node. The libvirt
+way on a Linux host ran from nothing in both technologies from the
+environment file of that day (ADR-0015, amendment 2026-11-11).
 
 ## Starting again from nothing
 

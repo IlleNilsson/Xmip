@@ -112,7 +112,13 @@ Describe 'The containers a run makes and takes away' {
             Mock Copy-XmipSystemTestImage { }
             Mock New-XmipContainerFolder { Join-Path $State "$Name/config" }
             Mock Set-EnvironmentSlice { $script:Sliced.Add($Instance) }
-            Mock Get-XmipListeningPort { if ($Program -eq 'listener') { 7422, 7423 } else { 7401 } }
+            Mock Get-XmipListeningPort {
+                if ($Program -eq 'listener') {
+                    '7422/tcp', '7423/tcp'
+                } else {
+                    '7401/tcp', '7401/udp'
+                }
+            }
             Mock Invoke-XmipContainerTool {
                 $script:Told.Add($Argument -join ' ')
                 if ($Argument[0] -eq 'inspect') {
@@ -139,7 +145,10 @@ Describe 'The containers a run makes and takes away' {
             foreach ($name in $nodes) {
                 [string] $one = $created | Where-Object {
                     $_ -like "create --name xmip-system-test-$Cluster-node-$name *" }
-                $one | Should -Match '-p 127\.0\.0\.1:\d+:7401 an image /xmip/bin/xmip-service '
+                # A UDP Receive Location's port is published as UDP, beside a
+                # TCP listener on the same port (open problem 173).
+                $one | Should -Match ('-p 127\.0\.0\.1:\d+:7401 -p 127\.0\.0\.1:\d+:7401/udp ' +
+                    'an image /xmip/bin/xmip-service ')
                 [string] $into = "xmip-system-test-$Cluster-node-${name}:/xmip"
                 @($script:Told | Where-Object { $_ -like "cp *${name}?config $into" }).Count |
                     Should -Be 1
@@ -158,12 +167,33 @@ Describe 'The containers a run makes and takes away' {
 
             @($made.Nodes.Keys) | Should -Be $nodes
             @($made.FarEnds.Keys) | Should -Be $far
+            # The roll reaches the TCP listeners; the UDP one is published, not answered.
             $made.Published.Count | Should -Be ($nodes.Count + 2 * $far.Count)
             @($made.Published.Values | Sort-Object -Unique).Count | Should -Be $made.Published.Count
             $made.Published["$($nodes[0]):7401"] | Should -Match '^127\.0\.0\.1:\d+$'
 
             $record = Read-XmipToml -Path (Join-Path $Area "container/$Cluster/containers.toml")
             @(Get-TomlValue -Node $record -Name 'containers').Count | Should -Be $created.Count
+        }
+    }
+
+    It 'publishes each port a program says it listens on, over TCP or UDP, each once' {
+        InModuleScope Xmip -Parameters @{ Drive = $TestDrive } {
+            param($Drive)
+
+            # The program as it says its listeners, in the order its
+            # configuration says them, a TCP and a UDP listener on one port.
+            [string] $program = Join-Path $Drive 'listening.ps1'
+            Set-Content -LiteralPath $program -Value @(
+                "'7443/tcp storage'"
+                "'5140/udp receive location readings'"
+                "'7401/tcp operate'"
+                "'5140/tcp receive location orders'"
+                "'5140/udp receive location again'"
+                'exit 0'
+            )
+            Get-XmipListeningPort -Program $program -Configuration 'node.xmip' |
+                Should -Be @('5140/tcp', '5140/udp', '7401/tcp', '7443/tcp')
         }
     }
 

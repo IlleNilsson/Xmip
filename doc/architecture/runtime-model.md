@@ -1181,10 +1181,13 @@ a socket's buffer. A Location whose receive waits and whose far end let go
 of what it handed over therefore goes on receiving after the stop until a
 receive finds nothing — which its own wait bounds, as it bounds every
 receive — and never past `[tuning] receive_drain` (a second by default)
-from the stop, so senders that never pause cannot hold it. A polled
-Location, and one whose far end is told, stops once its current receive
-returns. Until 2026-10-15 every Location did, and the listener was closed
-with its backlog in it.
+from the stop, so senders that never pause cannot hold it. Whether its
+far end lets go is learned from what a receive hands over, so a waiting
+Location that has handed over nothing yet drains too: its listener is
+bound as the node starts, and callers queue before its first receive
+(ADR-0018, amendment 2026-12-05). A polled Location, and one whose far
+end is told, stops once its current receive returns. Until 2026-10-15
+every Location did, and the listener was closed with its backlog in it.
 
 **A caller's own failure ends its connection, not its Location** (ADR-0018,
 amendment 2026-11-13). A transport that keeps its callers' connections

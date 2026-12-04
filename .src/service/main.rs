@@ -56,9 +56,10 @@
 //! writes each node what it prints. `--cluster` names the cluster a file
 //! that names none runs as (ADR-0028, amendment 2026-10-21).
 //!
-//! `--listening` prints each port the node's configuration listens on, which
-//! an environment opens its firewall for (`listening.rs`; ADR-0015,
-//! amendment 2026-10-21).
+//! `--listening` prints each port the node's configuration listens on, and
+//! over which protocol, `<port>/tcp` or `<port>/udp`, which an environment
+//! opens its firewall for (`listening.rs`; ADR-0015, amendments 2026-10-21
+//! and 2026-12-05).
 //!
 //! Where `[provision.node]` names the cluster's authority and `serve`, it
 //! answers ACME there for the premises while the node runs, and publishes the

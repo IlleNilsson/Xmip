@@ -168,11 +168,41 @@ function Test-XmipGitHubRepository {
 }
 
 
+function Get-XmipGitHubOwnerType {
+    <#
+        What the manifest's owner is on GitHub, User or Organization. Its
+        repositories are listed, and made, at a different path for each: the
+        estate moved from an account to the organization xmip-io on
+        2026-12-04 (ADR-0016, amendment 2026-12-04), after which a listing
+        of the signed-in account's own repositories called every one missing.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Owner,
+
+        [Parameter(Mandatory = $true)]
+        [hashtable] $GitHub
+    )
+
+    $ownerInfo = Invoke-XmipGitHubApi -Method GET -Path "/users/$Owner" -GitHub $GitHub
+    [string] $ownerType = [string](Get-XmipPropertyValue -Object $ownerInfo -Name 'type')
+    if ($ownerType -notin @('User', 'Organization')) {
+        throw "Unsupported GitHub owner type '$ownerType' for '$Owner'."
+    }
+
+    return $ownerType
+}
+
+
 function Get-XmipGitHubRepositoryPage {
     <#
-        One page of the owner's repositories. /user/repos with a token
-        includes private repositories; the anonymous /users/<owner>/repos does
-        not, so an unauthenticated run can report a private one as missing.
+        One page of the owner's repositories. An organization's own listing
+        holds its private repositories for a member with a token; for an
+        account, /user/repos with a token does, and the anonymous
+        /users/<owner>/repos does not, so an unauthenticated run can report a
+        private one as missing.
     #>
     [CmdletBinding()]
     [OutputType([object[]])]
@@ -181,13 +211,20 @@ function Get-XmipGitHubRepositoryPage {
         [string] $Owner,
 
         [Parameter(Mandatory = $true)]
+        [ValidateSet('User', 'Organization')]
+        [string] $OwnerType,
+
+        [Parameter(Mandatory = $true)]
         [int] $Page,
 
         [Parameter(Mandatory = $true)]
         [hashtable] $GitHub
     )
 
-    [string] $path = if ($GitHub.Token) {
+    [string] $path = if ($OwnerType -eq 'Organization') {
+        "/orgs/$Owner/repos?per_page=100&type=all&page=$Page"
+    }
+    elseif ($GitHub.Token) {
         "/user/repos?per_page=100&affiliation=owner&page=$Page"
     }
     else {
@@ -218,11 +255,14 @@ function Get-XmipGitHubRepository {
     )
 
     [string] $owner = [string](Get-XmipPropertyValue -Object $Manifest -Name 'owner')
+    [string] $ownerType = Get-XmipGitHubOwnerType -Owner $owner -GitHub $GitHub
     $actual = [Collections.Generic.List[object]]::new()
     [int] $page = 1
 
     while ($true) {
-        [hashtable] $asked = @{ Owner = $owner; Page = $page; GitHub = $GitHub }
+        [hashtable] $asked = @{
+            Owner = $owner; OwnerType = $ownerType; Page = $page; GitHub = $GitHub
+        }
         [object[]] $batch = @(Get-XmipGitHubRepositoryPage @asked)
         $actual.AddRange($batch)
 

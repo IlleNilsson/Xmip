@@ -15,7 +15,8 @@ function Get-NodeListening {
     <#
     .SYNOPSIS
     The ports the node's configuration listens on, as xmip-service
-    --listening says them: 7401/tcp, one each.
+    --listening says them: 7401/tcp, or 5683/udp for a UDP Receive Location,
+    one each.
     #>
     [CmdletBinding()]
     [OutputType([string])]

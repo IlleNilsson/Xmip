@@ -19,6 +19,9 @@
   start lets go only of what its node's earlier starts left
 - Amended: 2026-12-02 — every Send Location that writes a named thing names
   it as the file family does
+- Amended: 2026-12-05 — an SFTP or FTP send writes beside its target and
+  renames into place, as the file transport does; an SFTP Location follows
+  the directory its address names
 - Supersedes: ADR-0017 (Exclusiveness)
 - Related: ADR-0010 (contract and transport boundaries), ADR-0012 (the module boundary),
   ADR-0018 (amendment 2026-10-01: a Host Service claims Journeys through the
@@ -1319,3 +1322,74 @@ target for WebDAV's collection and FTP's and SFTP's server, the folder a
 test's or a tool's target names, and FTP's reading of it from where the
 send lands are the assistant's, 2026-12-02, for the owner to confirm or
 strike.
+
+## Amendment, 2026-12-05: an SFTP or FTP send writes beside its target and renames into place
+
+**Provenance.** Open problem 276, found 2026-12-03 marking the register for
+GA: an SFTP Send Location opened its target's name and wrote the body into
+it as it was read, an FTP one `STOR`ed it, so a Party's own poller could
+take a file half written, and a send that failed left a part under the real
+name. Clause 5 asks it of a producer: *a producer writes to a temporary
+name and renames*. The file transport did, since the amendment of
+2026-10-19. Open problem 262, found 2026-12-02: an SFTP Location read its
+address's authority alone, so it listed and sent where its login lands,
+not in the directory the address names. The register's lean for 276 was
+option A, a temporary name beside the target; the work was handed over to
+be done on 2026-12-05.
+
+**What stands.**
+
+- **The file family puts a sent file in place by one sequence**, written
+  once in `xmip-core-transport` (`claim::Claimant::place`): the name
+  `Claimant::sending` gives, held in flight; the body written whole under
+  it; the Message kept in the Ledger (`Outgoing::kept`); the written file
+  renamed over the target; and, where any step fails, the written file
+  removed and the target left as it was. Each technology says each step in
+  its own words (`claim::Placing`): the file transport's create, sync,
+  rename and directory sync; SFTP's `OPEN` with `EXCL`, `WRITE`s and
+  `CLOSE`, then OpenSSH's `posix-rename@openssh.com` where the server
+  offers it, else `RENAME`; FTP's `STOR`, then `RNFR` and `RNTO`. The file
+  transport's own sequence is deleted.
+- **Onto a target that lies there**, a rename the server refuses — SFTP
+  version 3's `RENAME` always, FTP's `RNTO` where the server decides so —
+  removes the target and renames again: a moment with no file under its
+  name, never a part of one. Xmip's own far ends refuse it, as the claim's
+  return needs, and its SFTP far end offers OpenSSH's rename.
+- **SFTP and FTP hold back** (`Transport::holds_back`), so the runtime
+  hands them a Message before it is durable and their write overlaps the
+  Ledger's sync, as the file transport's does (ADR-0018, amendment
+  2026-10-20).
+- **What a failed send could not remove** — its connection broke first —
+  lies under the mark no receive takes, and a Receive Location of its node
+  over that directory removes it as the node starts again
+  (`Claimant::recover`, the amendment of 2026-10-19). A directory no
+  Receive Location of that node lists keeps it: open problem 293.
+- **An SFTP Location works in the directory its address names**, a path
+  from where its login lands: a receive lists it and its origins name it,
+  and a send to its own server puts its file there, as FTP changes to its
+  own; a folder a target names is a path from it. SFTP has no current
+  directory, so the session joins each name it sends.
+- **Xmip's far ends hand a sent file up as it is renamed into place**,
+  never under the name it was written as: SFTP's tells its owner
+  (`Directory::telling`) and FTP's session reports it stored. SFTP's lists
+  the files directly in the folder a listing opens.
+
+Option B of open problem 276, a folder the Location names to write in,
+for a Party whose poller cannot be told to pass a name over, is not built:
+open problem 294. SMB and NFS sends still write in place, as the amendment
+of 2026-10-19 found them: open problem 297.
+
+Proved by `xmip-core-transport`'s `claim::unfinished` tests (a send placed
+whole or not at all, a failure at each step removing what was written), by
+the file transport's (a failed send leaves the target as it was), by
+SFTP's (a file renamed into place over either rename, a file lying there
+replaced, a short body leaving the target and nothing beside it; a
+Location receiving from and sending to the directory its address names; a
+listing listing its folder; the far end's renames) and by FTP's (a file
+renamed into place, the target deleted where the server refuses the
+rename, a short body leaving nothing beside it).
+
+Provenance: the sequence in the capability, OpenSSH's rename where offered,
+the removal of a target a rename is refused onto, the far ends' telling and
+SFTP's directory read from where the login lands are the assistant's,
+2026-12-05, for the owner to confirm or strike.

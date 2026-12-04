@@ -10,9 +10,11 @@
     can be checked without starting the cluster: the refusals, the start, the
     words, the stop when a part fails and what a run left when it died, that
     only what the run started is stopped, the roll timed from its spawn, the
-    deployed gui.toml, the program dotnet names, the language server's
-    framing, and the https probe where nothing answers, where a certificate
-    reaches the anchor and where it does not. The cluster's name is the test
+    deployed gui.toml with the tester directory over a roll, the desktop app
+    started as an operator starts it, the program dotnet names, the
+    language server's framing and the runtime library it is told and loads,
+    and the https probe where nothing answers, where a certificate reaches
+    the anchor and where it does not. The cluster's name is the test
     cluster's (ADR-0056, amendment 2026-10-03).
 #>
 
@@ -883,61 +885,87 @@ Describe 'Stop-XmipDemoStarted ends what a run launched, and only that' {
 }
 
 Describe 'The desktop app reads its deployed gui.toml, never the source' {
-    It 'points the deployed copy at the snapshot and keeps every other key' {
-        [string] $area = New-XmipDemoArea -Name 'document'
+    BeforeEach {
+        [string] $area = New-XmipDemoArea -Name ([guid]::NewGuid().ToString('n'))
         [string] $source = Join-Path $area 'gui.toml'
-        [string] $deployed = Join-Path $area 'bin/gui.toml'
-        [string] $snapshot = Join-Path $area "$script:Cluster-snapshot.xmip"
-        New-Item -ItemType Directory -Path (Split-Path $deployed) | Out-Null
         Set-Content -LiteralPath $source -Value @(
             '# a comment the source keeps'
             '[Xmip]'
             'Surface = "local"'
             'Node = "edge-01"'
         )
-        [string] $before = (Get-FileHash -LiteralPath $source).Hash
+        $script:Given = @{
+            S = $source
+            D = Join-Path $area 'bin/gui.toml'
+            N = Join-Path $area "$script:Cluster-snapshot.xmip"
+        }
+        New-Item -ItemType Directory -Path (Split-Path $script:Given.D) | Out-Null
+    }
 
-        InModuleScope Xmip -Parameters @{ S = $source; D = $deployed; N = $snapshot } {
+    It 'names the clusters as the web host is told them, the tester directory over a roll' {
+        # ADR-0028, amendment 2026-12-05: the demo shows Retry, Dismiss,
+        # Replay and Pause from the Desktop (the amendment of 2026-11-11), so
+        # over a roll it is told the directory the web host is told there.
+        [string] $before = (Get-FileHash -LiteralPath $script:Given.S).Hash
+
+        InModuleScope Xmip -Parameters $script:Given {
             param($S, $D, $N)
 
-            Set-XmipDemoDocument -Source $S -Deployed $D -Snapshot $N
-            $read = Read-XmipToml -Path $D
+            [hashtable] $writing = @{
+                Source   = $S
+                Deployed = $D
+                Local    = @('xmip-gathering')
+                Snapshot = @($N)
+                Roll     = $true
+            }
+            Set-XmipOperationDesktopDocument @writing
+            $xmip = Get-TomlValue -Node (Read-XmipToml -Path $D) -Name 'Xmip'
+            [object[]] $clusters = @(Get-TomlValue -Node $xmip -Name 'Clusters')
 
-            $read['Xmip']['Surface'] | Should -Be 'snapshot'
-            $read['Xmip']['Snapshot'] | Should -Be ([System.IO.Path]::GetFullPath($N))
-            $read['Xmip']['Node'] | Should -Be 'edge-01'
+            $clusters.Count | Should -Be 2
+            Get-TomlValue -Node $clusters[0] -Name 'Surface' | Should -Be 'local'
+            Get-TomlValue -Node $clusters[0] -Name 'Local' | Should -Be 'xmip-gathering'
+            Get-TomlValue -Node $clusters[1] -Name 'Surface' | Should -Be 'snapshot'
+            Get-TomlValue -Node $clusters[1] -Name 'Snapshot' |
+                Should -Be ([System.IO.Path]::GetFullPath($N))
+            Get-TomlValue -Node $xmip -Name 'Node' | Should -Be 'edge-01'
+            Get-XmipDemoDesktopDirectory -Document $D | Should -Be 'tester'
         }
 
-        (Get-FileHash -LiteralPath $source).Hash | Should -Be $before
+        (Get-FileHash -LiteralPath $script:Given.S).Hash | Should -Be $before
+    }
+
+    It 'names no directory over a snapshot that is no roll''s, and is the source''s over nothing' {
+        InModuleScope Xmip -Parameters $script:Given {
+            param($S, $D, $N)
+
+            Set-XmipOperationDesktopDocument -Source $S -Deployed $D -Snapshot @($N)
+            Get-XmipDemoDesktopDirectory -Document $D | Should -Be ''
+
+            Set-XmipOperationDesktopDocument -Source $S -Deployed $D
+            $xmip = Get-TomlValue -Node (Read-XmipToml -Path $D) -Name 'Xmip'
+
+            Get-TomlValue -Node $xmip -Name 'Clusters' | Should -BeNullOrEmpty
+            Get-TomlValue -Node $xmip -Name 'Surface' | Should -Be 'local'
+            Get-XmipDemoDesktopDirectory -Document $D | Should -Be ''
+        }
     }
 
     It 'refuses to write the source' {
-        [string] $area = New-XmipDemoArea -Name 'source'
-        [string] $source = Join-Path $area 'gui.toml'
-        Set-Content -LiteralPath $source -Value "[Xmip]`nSurface = `"local`""
+        InModuleScope Xmip -Parameters $script:Given {
+            param($S, $D, $N)
 
-        InModuleScope Xmip -Parameters @{ S = $source; Cluster = $script:Cluster } {
-            param($S, $Cluster)
-
-            { Set-XmipDemoDocument -Source $S -Deployed $S -Snapshot "$Cluster-snapshot.xmip" } |
+            { Set-XmipOperationDesktopDocument -Source $S -Deployed $S -Snapshot @($N) -Roll } |
                 Should -Throw -ExpectedMessage '*REFUSED*never the source*'
         }
 
-        Get-Content -Raw -LiteralPath $source | Should -Match 'local'
+        Get-Content -Raw -LiteralPath $script:Given.S | Should -Not -Match 'tester'
     }
 
     It 'rewrites a document PSToml returned as an object as it rewrites a dictionary' {
         # Read-XmipToml's contract: one version of PSToml returns a
         # dictionary and the next a PSObject, so neither is indexed.
-        [string] $area = New-XmipDemoArea -Name 'shape'
-        [hashtable] $given = @{
-            S = Join-Path $area 'gui.toml'
-            D = Join-Path $area 'deployed.toml'
-            N = Join-Path $area "$script:Cluster-snapshot.xmip"
-        }
-        Set-Content -LiteralPath $given.S -Value "[Xmip]`nSurface = `"local`""
-
-        InModuleScope Xmip -Parameters $given {
+        InModuleScope Xmip -Parameters $script:Given {
             param($S, $D, $N)
 
             $script:Source = $S
@@ -949,30 +977,34 @@ Describe 'The desktop app reads its deployed gui.toml, never the source' {
             }
             Mock Read-XmipToml -MockWith $asObject -ParameterFilter { $Path -eq $script:Source }
 
-            Set-XmipDemoDocument -Source $S -Deployed $D -Snapshot $N
+            Set-XmipOperationDesktopDocument -Source $S -Deployed $D -Snapshot @($N) -Roll
 
-            # Read as text: the reader itself is the mock here.
+            # Read as text: the reader is the mock for the source alone.
             [string] $written = Get-Content -Raw -LiteralPath $D
-            $written | Should -Match '(?m)^Surface = "snapshot"'
+            $written | Should -Match '(?m)^Directory = "tester"'
             $written | Should -Match '(?m)^Node = "edge-01"'
             $written | Should -Match '(?ms)^\[Other\]\s*Kept = "yes"'
         }
     }
 }
 
-Describe 'The desktop app is the program dotnet names, and is said only to have stayed up' {
+Describe 'The desktop app is started as an operator starts it, and is said only to have stayed up' {
     BeforeEach {
         [string] $area = New-XmipDemoArea -Name ([guid]::NewGuid().ToString('n'))
         [string] $dll = Join-Path $area 'Xmip.Operations.dll'
         [string] $exe = Join-Path $area 'Xmip.Operations.exe'
+        [string] $document = Join-Path $area 'gui.toml'
         Set-Content -LiteralPath $dll -Value ''
         Set-Content -LiteralPath $exe -Value ''
-        $script:Given = @{ Area = $area; Dll = $dll; Exe = $exe; Cluster = $script:Cluster }
+        Set-Content -LiteralPath $document -Value "[Xmip]`nDirectory = `"tester`""
+        $script:Given = @{
+            Area = $area; Dll = $dll; Exe = $exe; Document = $document; Cluster = $script:Cluster
+        }
     }
 
     It 'takes the program from the line dotnet says it is, whatever notice comes after it' {
         InModuleScope Xmip -Parameters $script:Given {
-            param($Area, $Dll, $Exe, $Cluster)
+            param($Area, $Dll, $Exe, $Document, $Cluster)
 
             # Invoke-XmipTool keeps standard error in the same lines.
             $script:Said = @(
@@ -982,23 +1014,33 @@ Describe 'The desktop app is the program dotnet names, and is said only to have 
             )
             Mock Invoke-XmipTool { [pscustomobject]@{ Passed = $true; Said = $script:Said } }
 
-            Build-XmipDemoDesktop -Project $Area | Should -Be $Exe
+            Build-XmipOperationDesktop -Project $Area | Should -Be $Exe
             Select-XmipBuiltTarget -Said @($script:Said[0], $script:Said[2]) | Should -Be ''
+
+            # -getProperty without a target evaluates and builds nothing: a
+            # fresh clone's Core.Demo had no app to start (2026-12-04).
+            Should -Invoke Invoke-XmipTool -Times 1 -Exactly -ParameterFilter {
+                $Argument -contains '-t:Build' -and $Argument -contains '-getProperty:TargetPath'
+            }
         }
     }
 
-    It 'says the app stayed up and reads the snapshot it declares, and refuses another' -Skip:(
-        -not $IsWindows) {
+    It 'starts it as an operator does, as the tester, and says what it declares it reads' {
         InModuleScope Xmip -Parameters $script:Given {
-            param($Area, $Dll, $Exe, $Cluster)
+            param($Area, $Dll, $Exe, $Document, $Cluster)
 
-            $script:Program = $Exe
+            $script:Opened = [pscustomobject]@{
+                Id        = $PID
+                Program   = $Exe
+                Document  = $Document
+                Source    = Join-Path $Area 'source.toml'
+                Directory = 'tester'
+                StartTime = (Get-Process -Id $PID).StartTime
+                Process   = Get-Process -Id $PID
+            }
             $script:Reads = "$Cluster-snapshot.xmip"
-            Mock Get-XmipSystemTestLayout { [pscustomobject]@{ Desktop = 'project' } }
-            Mock Build-XmipDemoDesktop { $script:Program }
-            Mock Set-XmipDemoDocument { }
+            Mock Start-XmipOperationWeb { $script:Opened }
             Mock Write-XmipDemoRecord { }
-            Mock Start-XmipDemoDesktop { Get-Process -Id $PID }
             Mock Get-XmipProcess {
                 [pscustomobject]@{ Id = $PID; Location = $script:Reads }
             }
@@ -1021,33 +1063,78 @@ Describe 'The desktop app is the program dotnet names, and is said only to have 
                 $script:XmipDemoDesktopUp = $before
             }
 
+            $said | Should -BeLike '*Start-XmipOperationWeb -Desktop*tester directory*every role*'
             $said | Should -BeLike '*stayed up for*declares it reads that snapshot'
+            Should -Invoke Start-XmipOperationWeb -ParameterFilter {
+                $Desktop -and $PassThru -and "$Snapshot" -like '*-snapshot.xmip'
+            }
             $run['launched']['desktop'] | Should -Be $PID
             $run['launched']['desktop_program'] | Should -Be $Exe
             $run['launched']['desktop_started'] | Should -Not -BeNullOrEmpty
+            $run['launched']['document'] | Should -Be $Document
+            $run['launched']['source'] | Should -Be (Join-Path $Area 'source.toml')
         }
     }
 
-    It 'leaves the app out of what the run stops once it ends by itself' -Skip:(-not $IsWindows) {
-        InModuleScope Xmip -Parameters $script:Given {
-            param($Area, $Dll, $Exe, $Cluster)
+    It 'refuses an app whose document names no tester directory: it would open as an Observer' {
+        Set-Content -LiteralPath $script:Given.Document -Value "[Xmip]`nSurface = `"snapshot`""
 
-            $script:Program = $Exe
-            $script:Shell = (Get-Process -Id $PID).Path
-            Mock Get-XmipSystemTestLayout { [pscustomobject]@{ Desktop = 'project' } }
-            Mock Build-XmipDemoDesktop { $script:Program }
-            Mock Set-XmipDemoDocument { }
-            Mock Write-XmipDemoRecord { }
-            Mock Start-XmipDemoDesktop {
-                [hashtable] $ending = @{
-                    FilePath     = $script:Shell
-                    ArgumentList = @('-NoProfile', '-Command', 'exit 3')
-                    PassThru     = $true
-                }
-                $ended = Start-XmipHiddenProcess -Launch $ending
-                $ended.WaitForExit()
-                $ended
+        InModuleScope Xmip -Parameters $script:Given {
+            param($Area, $Dll, $Exe, $Document, $Cluster)
+
+            $script:Opened = [pscustomobject]@{
+                Id        = $PID
+                Program   = $Exe
+                Document  = $Document
+                Source    = Join-Path $Area 'source.toml'
+                Directory = ''
+                StartTime = (Get-Process -Id $PID).StartTime
+                Process   = Get-Process -Id $PID
             }
+            Mock Start-XmipOperationWeb { $script:Opened }
+            Mock Write-XmipDemoRecord { }
+            Mock Wait-XmipDemoUp { throw 'waited' }
+
+            [hashtable] $began = @{
+                Record = 'r'; Cluster = $Cluster; Log = 'l'; Id = 1; Started = Get-Date
+            }
+            $run = New-XmipDemoState @began
+            $run['snapshot'] = "$Cluster-snapshot.xmip"
+
+            { Test-XmipDemoDesktop -Run $run } |
+                Should -Throw -ExpectedMessage '*names no tester directory*as an Observer*'
+
+            # Said before the minute is waited, and still the run's to stop.
+            Should -Invoke Wait-XmipDemoUp -Times 0
+            $run['launched']['desktop'] | Should -Be $PID
+        }
+    }
+
+    It 'leaves the app out of what the run stops once it ends by itself' {
+        InModuleScope Xmip -Parameters $script:Given {
+            param($Area, $Dll, $Exe, $Document, $Cluster)
+
+            [hashtable] $ending = @{
+                FilePath     = (Get-Process -Id $PID).Path
+                ArgumentList = @('-NoProfile', '-Command', 'exit 3')
+                PassThru     = $true
+            }
+            $ended = Start-XmipHiddenProcess -Launch $ending
+            $ended.WaitForExit()
+
+            # An ended process says no start time off Windows; the start's
+            # object holds the one it read while it ran.
+            $script:Opened = [pscustomobject]@{
+                Id        = $ended.Id
+                Program   = $Exe
+                Document  = $Document
+                Source    = Join-Path $Area 'source.toml'
+                Directory = 'tester'
+                StartTime = Get-Date
+                Process   = $ended
+            }
+            Mock Start-XmipOperationWeb { $script:Opened }
+            Mock Write-XmipDemoRecord { }
 
             [hashtable] $began = @{
                 Record = 'r'; Cluster = $Cluster; Log = 'l'; Id = 1; Started = Get-Date
@@ -1141,6 +1228,90 @@ Describe 'The language server is asked as an editor asks' {
             Get-XmipCargoExecutable -Said $said -Name 'xmip-lsp' |
                 Should -Be 'D:/t/debug/xmip-lsp.exe'
             Get-XmipCargoExecutable -Said $said[0..1] -Name 'xmip-lsp' | Should -Be ''
+        }
+    }
+
+    It 'says the server loaded the runtime library it was told, and what that runtime said' {
+        # ADR-0028, amendment 2026-12-05: the server loads the library
+        # --runtime names when a document first needs it, so the check asks
+        # it to validate the file the demo opens.
+        InModuleScope Xmip -Parameters @{ Area = $TestDrive; Reference = $script:Reference } {
+            param($Area, $Reference)
+
+            [string] $library = Join-Path $Area 'xmip_core_operate.dll'
+            [string] $file = [System.IO.Path]::GetFileName($Reference)
+            [scriptblock] $heard = {
+                param([hashtable] $Answer)
+
+                $stream = [System.IO.MemoryStream]::new()
+                [hashtable] $logged = @{
+                    jsonrpc = '2.0'; method = 'window/logMessage'; params = @{ message = 'up' }
+                }
+                Write-XmipLspFrame -Stream $stream -Message $logged
+                Write-XmipLspFrame -Stream $stream -Message $Answer
+                $stream.Position = 0
+
+                return $stream
+            }
+            [hashtable] $asking = @{
+                Told     = [System.IO.MemoryStream]::new()
+                Runtime  = $library
+                Document = $Reference
+                Wait     = [timespan]::FromSeconds(1)
+            }
+            [hashtable] $result = @{ status = 0; valid = $true; report = ''; runtime = $library }
+            [hashtable] $answer = @{ jsonrpc = '2.0'; id = 2; result = $result }
+
+            Test-XmipLanguageServerRuntime @asking -Heard (& $heard $answer) |
+                Should -BeLike "loaded $library and validated $file with it in * ms: valid"
+
+            $result.valid = $false
+            $result.report = "line 3: one`nline 9: two`n"
+            Test-XmipLanguageServerRuntime @asking -Heard (& $heard $answer) |
+                Should -BeLike '*: 2 problem(s), the first: line 3: one'
+
+            $result.runtime = Join-Path $Area 'other.dll'
+            [string] $other = "*with the runtime library '*other.dll', not $library"
+            { Test-XmipLanguageServerRuntime @asking -Heard (& $heard $answer) } |
+                Should -Throw -ExpectedMessage $other
+
+            [hashtable] $refused = @{
+                jsonrpc = '2.0'; id = 2
+                error   = @{ code = -32001; message = "no runtime library at $library" }
+            }
+            { Test-XmipLanguageServerRuntime @asking -Heard (& $heard $refused) } |
+                Should -Throw -ExpectedMessage (
+                    "*did not load the runtime library $library to validate $($file): no runtime*")
+        }
+    }
+
+    It 'builds the runtime library from this tree and hands the server that library' {
+        InModuleScope Xmip -Parameters @{ Area = $TestDrive } {
+            param($Area)
+
+            $script:Vsix = Join-Path $Area 'xmip.vsix'
+            $script:Library = Join-Path $Area 'xmip_core_operate.dll'
+            Set-Content -LiteralPath $script:Vsix -Value ''
+            Set-Content -LiteralPath $script:Library -Value ''
+            $script:DemoLayout = Get-XmipSystemTestLayout
+            Mock Build-XmipService {
+                [pscustomobject]@{ Extension = 'VsCode'; Path = $script:Vsix }
+            }
+            Mock Build-XmipDemoServer { 'xmip-lsp' }
+            Mock Build-XmipRuntimeLibrary { $script:Library }
+            Mock Test-XmipLanguageServer { "answered initialize in 1 ms, loaded $Runtime" }
+
+            [string] $said = Test-XmipDemoExtension -Run @{}
+
+            $said | Should -Be (
+                "the VSIX is $script:Vsix; xmip-lsp, xmip-lsp, answered initialize in 1 ms, " +
+                "loaded $script:Library")
+            Should -Invoke Build-XmipRuntimeLibrary -Times 1 -Exactly -ParameterFilter {
+                $Fresh -and $Root -eq $script:DemoLayout.Root
+            }
+            Should -Invoke Test-XmipLanguageServer -Times 1 -Exactly -ParameterFilter {
+                $Runtime -eq $script:Library -and $Document -eq $script:DemoLayout.Configuration
+            }
         }
     }
 }

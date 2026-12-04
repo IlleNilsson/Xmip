@@ -50,7 +50,7 @@ pub const USAGE: &str = "usage: xmip-service --configuration <path> [--console] 
      stops and removes the service of the node configured at <path> and deletes \
      nothing. Both need elevation.\n\
      --listening prints each port the node's configuration listens on, \
-     <port>/<protocol> and what listens.\n\
+     <port>/tcp or <port>/udp and what listens, once for each port and protocol.\n\
      --activation says, in the node's words, whether the node runs the slice at <path> \
      as its active configuration, and exits 0 only where it does: a correctly signed \
      slice the node cannot start is refused, and the node runs the last one that ran.\n\

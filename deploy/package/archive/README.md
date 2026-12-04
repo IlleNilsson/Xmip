@@ -80,9 +80,16 @@ the same in the terminal you reach it from (ADR-0014, amendment
 2026-11-15).
 
 ```powershell
-bin/xmip-service --configuration config/cluster.xmip --node <node> --slice > config/node.xmip
+bin/xmip-service --configuration config/cluster.xmip --node <node> `
+    --authority config/authority --slice > config/node.xmip
 bin/xmip-service --configuration config/node.xmip --console
 ```
+
+The node runs only a slice its cluster's authority signed, and checks it
+against the authority's certificate in `config/authority`, beside its
+configuration: `--authority` keeps the authority there, where `--install`
+keeps it, and makes it the first time. `>` writes the slice byte for byte,
+as its signature needs.
 
 ## Operate it
 

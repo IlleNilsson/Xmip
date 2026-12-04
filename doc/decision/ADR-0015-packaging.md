@@ -1245,7 +1245,8 @@ rule is `rpm`'s, and each technology asks it.
 
 **What waits on the owner.** Hyper-V, either technology: membership of
 Hyper-V Administrators, which the owner's account has not joined yet, so
-the Hyper-V way of `doc/getting-started.md` has never run. For Ansible
+the Hyper-V way of `deploy/dsc/README.md` (*The whole way, in order*) has
+never run. For Ansible
 there: how its Linux controller reaches the host — the file's `host`,
 `ANSIBLE_REMOTE_USER` and its password, asked — and how that controller is
 given the Windows machines' Administrator password, which a secret file
@@ -2401,3 +2402,47 @@ assistant while building, to be told to the owner.
   the root's `Cargo.toml`, `architecture.toml`'s `linked-transports` and so
   the estate map, `README.md` and the vendors' far ends
   (`far_ends/secured.rs`), whose far ends stand in the clear.
+
+## Amendment, 2026-12-05: `--listening` says UDP, each port once for each protocol
+
+**Provenance.** Open problem 173: a UDP Receive Location — syslog, SNMP
+traps, CoAP among them — was said `<port>/tcp` by `xmip-service
+--listening`, so an environment opened TCP where it listens on UDP and
+nothing sent to it got through; a TCP and a UDP Location on one port were
+said once; and the System Tests' container reader kept only `/tcp` lines.
+Every detail below was decided by the assistant while building, to be told
+to the owner.
+
+- **A technology says what it listens over.** The transport capability
+  holds `Carrier`, TCP or UDP (`carrier.rs`), which DNS and syslog each
+  declared for themselves until now, and `Transport::listens_over`, TCP
+  unless the technology says otherwise. UDP, DDS, CoAP, SNMP, BACnet/IP,
+  DHCP, KNXnet/IP, mDNS, SSDP and LoRaWAN's gateways say UDP; DNS and syslog
+  say the carrier their `carrier` setting chose, UDP when left out, as a
+  Receive Location of theirs binds that one alone. Nothing reads it from a
+  scheme.
+- **The runtime asks the built technology.** `LinkedTransport::listens`,
+  which was `waits`, builds a Receive Location as it is entered and answers
+  nothing where its receive goes to look, what the technology says where it
+  waits, and TCP where the technology refuses to build it, so nothing a
+  configuration might listen on goes unsaid.
+- **`--listening` says it.** Each line is `<port>/tcp <listener>` or
+  `<port>/udp <listener>`, once for each port and protocol, so a TCP and a
+  UDP Location on one port are both said. *A transport does not yet say
+  which protocol it listens on, so a UDP one is said as TCP*, above, is
+  struck. The environment templates read `/udp` already: msdsc's
+  `NodeOpening.ps1` opens a UDP rule or firewalld port for it, and the
+  Ansible role likewise.
+- **The System Tests publish it over its protocol.**
+  `Get-XmipListeningPort` keeps the `/udp` lines it dropped, and
+  `New-XmipSystemTestContainer` publishes each as UDP,
+  `-p 127.0.0.1:<free port>:<port>/udp`, beside a TCP listener on the same
+  port; the roll is told the TCP listeners it reaches, as before (ADR-0028,
+  amendment 2026-12-05).
+
+Proved by the transport capability's `carrier` test; each datagram
+technology's test that its Receive Location listens over UDP, and DNS's and
+syslog's over the carrier their setting chose; the runtime's
+`a_receive_location_listens_over_what_its_technology_says`; the root's
+`a_udp_location_is_said_over_udp_beside_a_tcp_one_on_its_port`, built with
+`transport-udp`; and `test/SystemTestContainer.Test.ps1`.

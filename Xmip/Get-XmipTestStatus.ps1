@@ -229,10 +229,9 @@ function ConvertTo-XmipRollStatus {
     [string] $rolledAs = [string](Get-TomlValue -Node $record -Name 'cluster' -Default '')
 
     # A snapshot older than the roll is an earlier roll's of its cluster, and
-    # says nothing of this one.
+    # says nothing of this one (Test-XmipSnapshotPublished).
     [string] $snapshot = [string](Get-TomlValue -Node $record -Name 'snapshot' -Default '')
-    [bool] $published = $snapshot -ne '' -and (Test-Path -LiteralPath $snapshot -PathType Leaf) -and
-        (Get-Item -LiteralPath $snapshot).LastWriteTimeUtc -ge $StartTime.ToUniversalTime()
+    [bool] $published = Test-XmipSnapshotPublished -Path $snapshot -Since $StartTime
     $worst = if ($published) { Get-XmipTestResult -Path $snapshot -Worst }
 
     [string[]] $alive = @()

@@ -1955,6 +1955,33 @@ Describe 'What a web host reads' {
         }
     }
 
+    It 'waits past a snapshot an earlier roll of the cluster left, where the spawn is named' {
+        # 2026-12-04: Core.Demo run twice took the first run's snapshot for
+        # the second's, 2.3 s after its spawn, and found none of its nodes.
+        InModuleScope Xmip -Parameters @{ Area = $TestDrive; Name = $script:Cluster.Name } {
+            param($Area, $Name)
+
+            [string] $left = Join-Path $Area "xmip-$Name-left-snapshot.xmip"
+            Set-Content -LiteralPath $left -Value 'the earlier roll''s'
+            (Get-Item -LiteralPath $left).LastWriteTime = (Get-Date).AddMinutes(-5)
+            [datetime] $spawned = (Get-Date).AddMinutes(-1)
+            $script:Rows = @([PSCustomObject]@{ Cluster = $Name; Snapshot = $left })
+
+            Mock -CommandName Get-XmipTestStatus -MockWith { $script:Rows }
+            Mock -CommandName Get-XmipClusterRunning -MockWith { 4242 }
+            Mock -CommandName Start-Sleep -MockWith {
+                # This roll's first round ends while the wait sleeps.
+                Set-Content -LiteralPath $left -Value 'this roll''s'
+            }
+
+            Test-XmipSnapshotPublished -Path $left -Since $spawned | Should -BeFalse
+            Test-XmipSnapshotPublished -Path $left -Since $null | Should -BeTrue
+            { Wait-XmipSnapshot -Path $left -Since $spawned } | Should -Not -Throw
+            Should -Invoke -CommandName Start-Sleep -Times 1 -Exactly
+            Test-XmipSnapshotPublished -Path $left -Since $spawned | Should -BeTrue
+        }
+    }
+
     It 'refuses an empty pipeline: nothing is rolling, so there is nothing to follow' {
         InModuleScope Xmip {
             Mock -CommandName Start-Process -MockWith { [PSCustomObject]@{ Id = 1 } }

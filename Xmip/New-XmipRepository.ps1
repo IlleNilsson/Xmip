@@ -264,11 +264,7 @@ function New-XmipRepository {
     }
 
     $owner = [string](Get-XmipPropertyValue -Object $Manifest -Name 'owner')
-    $ownerInfo = Invoke-XmipGitHubApi -Method GET -Path "/users/$owner" -GitHub $GitHub
-    $ownerType = [string](Get-XmipPropertyValue -Object $ownerInfo -Name 'type')
-    if ($ownerType -notin @('User','Organization')) {
-        throw "Unsupported GitHub owner type '$ownerType' for '$owner'."
-    }
+    $ownerType = Get-XmipGitHubOwnerType -Owner $owner -GitHub $GitHub
 
     if ($ownerType -eq 'User') {
         $currentUser = Invoke-XmipGitHubApi -Method GET -Path '/user' -GitHub $GitHub

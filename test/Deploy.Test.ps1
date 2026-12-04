@@ -286,6 +286,34 @@ Describe 'Every site becomes a build, or is refused where its target says' {
     }
 }
 
+# Each sign-in mechanism is declared by its own module since 2026-12-04
+# (ADR-0068), and a node refuses a Party identified under a mechanism its
+# build links no module for. The System Tests start their Storage nodes as the
+# deploy's site builds xmip-service, and the Reference Environment's Parties
+# are known by mutual TLS: the site linked none, every Storage node refused
+# its slice, and Core.Demo's roll failed (found 2026-12-04).
+Describe 'The deploy''s site links what the Reference Environment''s Parties are known by' {
+    It 'links every mechanism a Party of the Reference Environment is identified under' {
+        [string] $site = InModuleScope Xmip { $script:XmipDeploySite }
+        [string] $environment = Join-Path $script:Root (
+            'test/core/system-test/configuration/Xmip-reference-environment.xmip')
+        [string] $text = Get-Content -LiteralPath $environment -Raw
+        [string[]] $mechanism = @(
+            [regex]::Matches($text, '\{\s*mechanism\s*=\s*"(?<name>[^"]+)"\s*,\s*purpose') |
+                ForEach-Object { $_.Groups['name'].Value } |
+                Sort-Object -Unique
+        )
+
+        $mechanism | Should -Not -BeNullOrEmpty -Because (
+            'the Reference Environment identifies its Parties')
+        $plan = Resolve-XmipTestSite -Site $site
+        foreach ($name in $mechanism) {
+            $plan.Features | Should -Contain "authenticate-$name" -Because (
+                "a Party is identified under $name, and $site must link its module")
+        }
+    }
+}
+
 Describe 'The deploy files name a site' {
     It 'names, in <_>, a site that exists' -ForEach @(
         'deploy/dsc/ansible/roles/xmip_node/defaults/main.yml'

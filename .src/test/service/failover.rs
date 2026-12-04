@@ -22,6 +22,9 @@ use std::sync::mpsc::Receiver;
 use super::folder::named;
 use super::{Ending, endpoint, exited, heard, lines, spawned, stop, test_cluster, told, watched};
 
+mod unarrived;
+use unarrived::unarrived;
+
 /// The files dropped before the primary stops, and as many after.
 const HALF: usize = 20;
 
@@ -139,19 +142,14 @@ fn content(number: usize) -> Vec<u8> {
 
 /// The names of the files sent whole in `out`, sorted: none being written.
 fn names(out: &Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(out).map_or_default(|entries| {
-        entries
-            .filter_map(Result::ok)
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .filter(|name| {
-                Path::new(name)
-                    .extension()
-                    .is_some_and(|extension| extension.eq_ignore_ascii_case("edi"))
-            })
-            .collect()
-    });
-    names.sort();
-    names
+    listed(out)
+        .into_iter()
+        .filter(|name| {
+            Path::new(name)
+                .extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("edi"))
+        })
+        .collect()
 }
 
 /// The names in `out` once it holds `count` files, within the bound: told
@@ -272,6 +270,18 @@ pub(super) fn stopped((child, mut ending, said): Running) {
     ending.0 = None;
 }
 
+/// The names in `folder`, sorted, whatever they are.
+fn listed(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(folder).map_or_default(|entries| {
+        entries
+            .filter_map(Result::ok)
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect()
+    });
+    names.sort();
+    names
+}
+
 /// Every file dropped is in `out`, once, nothing beside it, and whole.
 fn all_arrived_whole(arrived: &[String], out: &Path) {
     let expected: Vec<String> = {
@@ -319,6 +329,11 @@ fn every_file_dropped_arrives_once_when_the_primary_storage_node_stops_in_order_
     dropped(&directory, &drop, (HALF + HALF / 2, HALF - HALF / 2));
     let while_gone = arrived(&changed, &out, 2 * HALF);
     let carried_across = stopping.elapsed();
+    assert!(
+        while_gone.len() >= 2 * HALF,
+        "{}",
+        unarrived(&directory, &drop, &while_gone)
+    );
     all_arrived_whole(&while_gone, &out);
 
     // Started again, it follows its successor on, ready.

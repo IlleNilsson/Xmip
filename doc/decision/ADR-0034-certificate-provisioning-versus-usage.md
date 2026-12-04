@@ -601,8 +601,8 @@ that changes something (ADR-0062). The desktop host gains an Authority page
 — set up, inspect, revoke, export, back up and sign a carried request —
 for a role that may configure; the phone keeps no authority.
 
-**Handing the anchor out** (`doc/getting-started.md`, *The cluster's
-authority on the premises*): the anchor as DER for Windows and PEM for
+**Handing the anchor out** (`module/core/capability/provision/internal-ca/README.md`,
+*The cluster's authority on the premises*): the anchor as DER for Windows and PEM for
 Linux; Windows' user store `certutil -user -addstore Root authority.cer` or
 `Import-Certificate -CertStoreLocation Cert:\CurrentUser\Root`, the
 machine's in an elevated prompt; AlmaLinux and RHEL

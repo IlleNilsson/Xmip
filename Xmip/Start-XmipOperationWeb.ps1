@@ -5,7 +5,8 @@ Set-StrictMode -Version Latest
 function Start-XmipOperationWeb {
     <#
         .SYNOPSIS
-            Starts the Xmip web monitor, detached, over the surface you name.
+            Starts the Xmip web monitor, detached, or with -Desktop the Desktop
+            operations app, over the surface you name.
 
         .DESCRIPTION
             The web GUI offers every role (ADR-0014, amended 2026-09-14). Over
@@ -19,6 +20,16 @@ function Start-XmipOperationWeb {
             audits its own start, stop and every error it logs.
             Without -Snapshot or -Local the host reads what its own gui.toml
             says.
+
+            -Desktop starts the Desktop operations app instead, Windows alone
+            for now, built first as the host is, over the same clusters: it
+            reads the gui.toml deployed beside it, which the start writes
+            from the source the build deploys it from, and over a roll it is
+            told the same fake directory, so the user running it acts with
+            every role (ADR-0028, amendment 2026-12-05). The address, TLS and
+            -Tester are the web host's alone. Get-XmipOperationWeb and
+            Stop-XmipOperationWeb are the web host's; the app's window is
+            closed as any is.
 
             Each browser acts as the caller its connection proved — a client
             certificate, over this machine's loopback as from anywhere — with
@@ -124,11 +135,21 @@ function Start-XmipOperationWeb {
             -Operator named them: a browser presenting that operator
             certificate, CN=<person>, acts with every role over a roll.
 
+        .PARAMETER Desktop
+            Start the Desktop operations app over the clusters named, instead
+            of the web host.
+
         .PARAMETER PassThru
-            Return the Xmip.Web object for the host started.
+            Return the Xmip.Web object for the host started; with -Desktop,
+            the Xmip.Desktop object for the app: its Id, Program, the Document
+            it reads, the Source that was written from, the Directory it was
+            told, Local, Snapshot and StartTime.
 
         .EXAMPLE
             Start-XmipOperationWeb
+
+        .EXAMPLE
+            Get-XmipTestStatus | Start-XmipOperationWeb -Desktop
 
         .EXAMPLE
             Start-XmipTest -Suite Core.System -Stress Harsh -PassThru |
@@ -156,8 +177,9 @@ function Start-XmipOperationWeb {
             $snapshot = (Get-XmipTestStatus | Select-Object -First 1).Snapshot
             Start-XmipOperationWeb -Url https://0.0.0.0:5443 -Snapshot $snapshot @tls
     #>
-    [CmdletBinding(SupportsShouldProcess)]
-    [OutputType('Xmip.Web')]
+    [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Web')]
+    [OutputType('Xmip.Web', ParameterSetName = 'Web')]
+    [OutputType('Xmip.Desktop', ParameterSetName = 'Desktop')]
     param(
         # A path nobody publishes is refused where the caller is bound
         # (ADR-0055): a host over a path that is not there answers and shows
@@ -170,31 +192,34 @@ function Start-XmipOperationWeb {
         [Parameter(ValueFromPipelineByPropertyName)]
         [string[]] $Local,
 
-        [Parameter()]
+        [Parameter(ParameterSetName = 'Web')]
         [ValidatePattern(
             '^https?://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]|\*|\+):\d{1,5}/?$',
             ErrorMessage = "REFUSED. '{0}' is not an address to bind: http(s)://<host>:<port>."
         )]
         [string] $Url = 'http://127.0.0.1:5087',
 
-        [Parameter()]
+        [Parameter(ParameterSetName = 'Web')]
         [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf },
             ErrorMessage = "REFUSED. No certificate file at '{0}'.")]
         [string] $Certificate,
 
-        [Parameter()]
+        [Parameter(ParameterSetName = 'Web')]
         [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf },
             ErrorMessage = "REFUSED. No private key file at '{0}'.")]
         [string] $PrivateKey,
 
-        [Parameter()]
+        [Parameter(ParameterSetName = 'Web')]
         [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf },
             ErrorMessage = "REFUSED. No trust anchor file at '{0}'.")]
         [string] $TrustAnchor,
 
-        [Parameter()]
+        [Parameter(ParameterSetName = 'Web')]
         [ValidateNotNullOrWhiteSpace()]
         [string] $Tester,
+
+        [Parameter(Mandatory, ParameterSetName = 'Desktop')]
+        [switch] $Desktop,
 
         [Parameter()]
         [switch] $PassThru
@@ -249,61 +274,6 @@ function Start-XmipOperationWeb {
             Wait-XmipSnapshot -Path $named
         }
 
-        $layout = Get-XmipSystemTestLayout
-        [string[]] $arguments = @("--Kestrel:Endpoints:Http:Url=$Url")
-
-        # What the host presents and trusts, named here or left to its document
-        # (ADR-0063 clause 1). Whether an address may be bound plain is the
-        # host's to decide, by the one rule in Xmip.Surface; it refuses before
-        # it listens and says why in its audit.
-        foreach ($pair in @(
-                @{ Key = 'Xmip:Certificate'; Path = $Certificate }
-                @{ Key = 'Xmip:PrivateKey'; Path = $PrivateKey }
-                @{ Key = 'Xmip:TrustAnchor'; Path = $TrustAnchor }
-            )) {
-            if ($pair.Path) {
-                [string] $full = (Resolve-Path -LiteralPath $pair.Path).ProviderPath
-                $arguments += "--$($pair.Key)=$full"
-            }
-        }
-
-        [bool] $rolls = $false
-
-        # One surface per cluster, each of its own kind: every node's local
-        # endpoint and every snapshot, the list winning over gui.toml's.
-        $arguments += @(Get-XmipOperationWebClusterArgument -Local $reaching -Snapshot $following)
-
-        if ($following.Count -gt 0) {
-            # A web host over a System Tests roll's file is a test's, and says so
-            # in its declaration (ADR-0053); over anything else it is runtime.
-            [string] $area = [System.IO.Path]::GetFullPath($layout.Area)
-            $under = [System.StringComparison]::OrdinalIgnoreCase
-            $rolls = @(
-                $following | Where-Object { $_.StartsWith($area, $under) }
-            ).Count -gt 0
-
-            # And its roles come from the System Tests' fake directory, which
-            # allows the tester and no one else (ADR-0009, amendments
-            # 2026-09-14, 2026-10-06 and 2026-10-21): the user the host runs
-            # as, and the subject of the tester's operator certificate, which
-            # a browser proves, never by reaching loopback. Anywhere else an
-            # unstated role grants nothing. Served https under the roll's
-            # authority unless the call says otherwise.
-            if ($rolls) {
-                $arguments += '--Xmip:Purpose=test'
-                $arguments += '--Xmip:Directory=tester'
-
-                if (-not $PSBoundParameters.ContainsKey('Url')) {
-                    $Url = 'https://127.0.0.1:5087'
-                    $arguments[0] = "--Kestrel:Endpoints:Http:Url=$Url"
-                }
-
-                if ($Tester) {
-                    $arguments += "--Xmip:Tester=CN=$($Tester.Trim())"
-                }
-            }
-        }
-
         # Every cluster this host is told to read: each node's endpoint, each
         # snapshot.
         [string[]] $reads = @($reaching) + @($following)
@@ -326,71 +296,57 @@ function Start-XmipOperationWeb {
                     Where-Object { $_.Suite -in $ours } |
                     ForEach-Object -MemberName Cluster) -join ', '
 
+            [string] $follow = 'Get-XmipTestStatus | Start-XmipOperationWeb'
+
+            if ($Desktop) {
+                $follow += ' -Desktop'
+            }
+
             if ($rolling) {
                 Write-Warning ("No -Snapshot: this host reads its own gui.toml and will " +
-                    "not show the roll $rolling. To follow it: " +
-                    'Get-XmipTestStatus | Start-XmipOperationWeb')
+                    "not show the roll $rolling. To follow it: $follow")
             }
         }
 
-        [string] $over = if ($reads.Count -gt 0) {
-            " over $($reads -join ', ')"
-        }
-        else {
-            ''
-        }
+        # A host over a System Tests roll's file is a test's, and its roles come
+        # from the System Tests' fake directory, which allows the tester and no
+        # one else (ADR-0009, amendments 2026-09-14, 2026-10-06 and
+        # 2026-10-21): the user the host runs as, and the subject of the
+        # tester's operator certificate, which a browser proves, never by
+        # reaching loopback. Anywhere else an unstated role grants nothing.
+        [bool] $rolls = Test-XmipOperationRoll -Snapshot $following
 
-        if (-not $PSCmdlet.ShouldProcess("the Xmip web monitor at $Url", "Start$over")) {
-            return
-        }
-
-        Assert-XmipOperationWebFree -Url $Url
-
-        # Over a roll, https under the System Tests' authority, the host's
-        # certificate issued anew, unless the call named its own.
-        if ($rolls -and $Url.StartsWith('https:') -and -not $Certificate) {
-            $kept = Initialize-XmipSystemTestAuthority -Folder $layout.Authority -Confirm:$false
-            $arguments += "--Xmip:Certificate=$($kept.Certificate)"
-            $arguments += "--Xmip:PrivateKey=$($kept.PrivateKey)"
-
-            if (-not $TrustAnchor) {
-                $arguments += "--Xmip:TrustAnchor=$($kept.TrustAnchor)"
+        # The Desktop operations app over the same clusters, told the same
+        # directory over a roll (ADR-0028, amendment 2026-12-05).
+        if ($Desktop) {
+            [hashtable] $opening = @{
+                Local    = $reaching.ToArray()
+                Snapshot = $following.ToArray()
+                Roll     = $rolls
+                PassThru = $PassThru
             }
+
+            return Start-XmipOperationDesktop @opening
         }
 
-        Build-XmipOperationWeb -Root $layout.Root
-
-        $launch = @{
-            FilePath         = $layout.Web
-            ArgumentList     = $arguments
-            WorkingDirectory = Split-Path -Parent $layout.Web
-            PassThru         = $true
+        # Over a roll the web host is served https under the roll's authority,
+        # unless the call names its address.
+        if ($rolls -and -not $PSBoundParameters.ContainsKey('Url')) {
+            $Url = 'https://127.0.0.1:5087'
         }
 
-        # The host's own output is kept beside its run, as a roll's is: a host
-        # that dies at start says why in a file, not on a console nobody kept
-        # (ADR-0062, the failure that prompted it). Named for the start time,
-        # since Start-Process wants the file named before the pid exists.
-        [string] $area = (Get-XmipEstateLayout -Root $layout.Root).Web
-        Initialize-XmipAudit
-        Initialize-XmipRuntimeDirectory
-        $null = New-Item -ItemType Directory -Path $area -Force
-        [string] $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-        $launch.RedirectStandardOutput = Join-Path -Path $area -ChildPath "web-$stamp.log"
-        $launch.RedirectStandardError = Join-Path -Path $area -ChildPath "web-$stamp.err"
-
-        $process = Start-XmipHiddenProcess -Launch $launch
-        Write-Verbose "web monitor starting at $Url as pid $($process.Id)"
-        Write-XmipAudit -Action 'Start-XmipOperationWeb' -Phase Begin -Property @{
-            Id       = $process.Id
-            Url      = $Url
-            Local    = $reaching -join ', '
-            Snapshot = $following -join ', '
-            Log      = $launch.RedirectStandardOutput
+        [hashtable] $serving = @{
+            Url         = $Url
+            Certificate = $Certificate
+            PrivateKey  = $PrivateKey
+            TrustAnchor = $TrustAnchor
+            Tester      = $Tester
+            Local       = $reaching.ToArray()
+            Snapshot    = $following.ToArray()
+            Roll        = $rolls
+            PassThru    = $PassThru
         }
 
-        if ($PassThru) {
-            return ConvertTo-XmipOperationWeb -Process $process
-        }
+        return Start-XmipOperationWebHost @serving
     }
 }

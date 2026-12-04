@@ -2119,7 +2119,7 @@ place, with no alias:
   2026-11-11);
 - **the VS Code designer**: the views and references
   (`views.rs`, `references.rs`) and the Route view draw integrations, each
-  one path, and the Wizard's *Put together* writes one;
+  one path, and *Put together* in the designer writes one;
 - **the System Tests**: the RoundTrip Application of
   `test/core/system-test/configuration/Xmip-reference-environment.xmip` becomes its
   integrations;
@@ -2353,9 +2353,9 @@ from serving to member, fastest of five.
 
 ## 84. Two root service tests fail when the machine is heavily loaded
 
-**At GA:** required. Under load, files dropped just before a Storage primary's
-stop had not arrived 30 s after it returned, and a moving user must know that
-failover loses no Message before trusting it.
+**At GA:** after GA. What is left is a directory watch the operating system
+refuses on a loaded machine: the node polls instead and a file arrives a poll
+late, never lost; the failover test's part is problem 161's.
 
 Found 2026-11-20 on the Linux build machine, the whole workspace's tests
 run with 20 threads beside two other test runs (load average 30 on 20
@@ -2388,6 +2388,28 @@ stop and activation passed five runs of the whole binary in five, and the
 failover test 14 of 15: four of the five, the same ten missing in the
 fifth, and ten of ten run alone. Whether those ten are lost or late is not
 looked into.
+
+*Narrowed 2026-12-05.* Stop and activation lost what they delivered: a
+Receive Location listens from its node's start (*Bind at open*), so
+callers queue in its backlog before its first receive, and the drain
+learned that a far end lets go only from what a receive had handed over,
+so a stop raised before that first receive closed the backlog away
+unreceived. A waiting Location that has handed over nothing yet now
+drains too (ADR-0018, amendment 2026-12-05; the runtime's
+`receiving/drain.rs`, and `tests/ledger/drained.rs`, which fills the
+backlog and raises the stop before the first receive). Routed lost no
+file: `started.rs:283` was the test's own `watched`, its
+`expect("watched")`, so the operating system refused the test's watch on
+a Send Port's folder before anything was dropped. The Linux test computer
+allows 128 inotify instances per user (`fs.inotify.max_user_instances`);
+each `DirectoryWatch` takes one, a node one per file Receive Location's
+drop directory, so whole-workspace runs side by side share them, and a
+node whose watch is refused polls instead without saying so. Failover
+then stopped the primary mid-run and waited for its return; since
+2026-11-23 it stops it in order and its standby succeeds at once, and
+that form's failure is problem 161's. Left: a watch the operating system
+refuses — one inotify instance a process rather than one a watch, and a
+refused watch said rather than polled unsaid.
 
 ## 85. On Linux a dropped file is claimed by the receive poll, never by the directory's notice
 
@@ -2532,21 +2554,6 @@ wrote (open problem 103), so every Receive Location's sequence is headed by
 an entry its turn releases unread, and Order approval drained none in 28
 minutes, where the earlier build drained some four a minute. A queue
 written by the new build alone is still to be measured there.
-
-## 99. A chunk's size line ends at a bare LF, and its extension is passed over unread
-
-**At GA:** required. An HTTP Receive Location behind a proxy that reads a
-chunk's size line another way can be smuggled a request, which a moving user's
-security review looks for.
-
-Found 2026-11-22 by the round's workers, building problem 97: the shared
-HTTP reader reads a chunked body's size line as any line, ended at a bare
-LF (`net::read::line`), and passes over the chunk extension after its `;`
-unread, a bare CR in it included (`net::http::body::unchunk`). RFC 9112
-section 7.1 ends the size line at CRLF and gives the extension a grammar,
-and a stricter reader in front of Xmip ends the line elsewhere: a place two
-readers can still frame a body apart now that problem 97 is built. Whether
-to refuse both, as such readers do, is open.
 
 ## 100. On Windows a standby Storage node's stop waits for its read's 50 ms watch
 
@@ -3040,13 +3047,37 @@ takes about 5 ms where it takes 0.2 ms otherwise.
 
 ## 161. A failover test lost files once under the whole parallel run on Linux
 
-**At GA:** required. Files dropped around a Storage primary's stop went missing
-once under load, lost or late unknown, and a moving user must trust that
-failover loses no Message.
+**At GA:** required. Under load a Storage primary stopped in order can leave
+the cluster without a primary until it returns, where a BizTalk user patches
+SQL Server nodes one at a time and expects no outage.
 
 Found 2026-11-24 the same day: `failover::every_file_dropped_arrives_once…`
 missed files 20 to 23 and 25 to 39 once in a full Linux run of the
 internal tests and passed in every rerun, alone and whole.
+
+*Narrowed 2026-12-05.* Late, not lost, and by the switchover's design. A
+primary stopped in order waits for its successor's answer, that it kept
+the next epoch, only within the silence (`[tuning] storage_silence`, 500
+ms in this test, a second by default; `standby/succession.rs`,
+`hand_over`, and `StorageNode::stop`), and the successor answers only
+once it has synced what it took and kept that epoch durable, disk syncs a
+loaded machine stalls past it. The primary then ends without
+acknowledging the epoch, and a successor not acknowledged is promoted
+only where every Storage node listed answers again, the stopped primary
+among them (`standby/finding.rs`, `unrivalled`; ADR-0056, amendment
+2026-11-24, open problem 134), so the cluster has no primary until the
+former one returns; the test starts it again only after its 30 s. Every
+write waits meanwhile, so everything after file 24 waited. persist's
+`standby/tests/handover.rs`,
+`a_successor_keeping_its_epoch_past_the_silence_leaves_one_primary_of_the_epoch`,
+shows the same on purpose. The failover test now says, when files are
+missing, what lies in the drop directory, what each node still running
+publishes — a successor not promoted says why — and what each node
+audited. Needed: the owner's word on whether the primary waits for its
+successor's answer for as long as it hears the successor, which says it
+is there while its disk syncs, so a slow disk lengthens the stop rather
+than leaving the cluster without a primary; the disk's time is never held
+to a bound (ADR-0018, amendment 2026-11-09).
 
 ## 162. A test computer's folder can make a socket path too long
 
@@ -3105,24 +3136,6 @@ Found 2026-11-24 the same day: cargo and dotnet failures are recorded one
 per crate or project and test, but a Pester failure, the root's or a
 module's, is named only in the part's log, the run's record carrying its
 last lines.
-
-## 173. `--listening` reports a UDP Location's port as TCP
-
-**At GA:** required. A UDP Receive Location, syslog, SNMP traps or CoAP among
-them, has TCP opened for it from what `--listening` reports, so nothing sent to
-it gets through.
-
-Found 2026-11-24 the same day, older than it: noted in `listening.rs` and
-wider now that DDS, DNS, KNX, SNMP, syslog and UDP are linked, so an
-environment opens TCP where they listen on UDP.
-
-Wider 2026-11-25: BACnet/IP, CoAP, DHCP, mDNS and SSDP are linked and listen on UDP too.
-
-Wider 2026-11-28, from an outside review checked against the code:
-`listening.rs` also keeps one entry per port number, so a TCP and a UDP
-Location on the same port become one, and the System Test's container
-reader (`Xmip/New-XmipSystemTestContainer.ps1`) keeps only `/tcp` lines.
-The DSC and Ansible templates already read `/udp`.
 
 ## 182. The domain controller as the network's way out has not run on a machine
 
@@ -3517,8 +3530,8 @@ the same for firewall-party-d, erp-direct and order-approval-module, the
 Node capabilities the Reference Environment's work is placed by. A node's
 roles are refused before anything starts (`Get-XmipNodeRoleRefusal`,
 ADR-0055); the placement of the cluster's work on its nodes' capabilities
-is refused by the roll, after the build. Neither `getting-started.md` nor
-`Start-XmipTest`'s help names the capabilities a run of named nodes needs.
+is refused by the roll, after the build. Neither
+`test/core/system-test/README.md` nor `Start-XmipTest`'s help names the capabilities a run of named nodes needs.
 Needed: the placement asked before the build, as the roles are, and those
 capabilities said where `-NodeCapability` is.
 
@@ -3568,6 +3581,12 @@ processes the same way. The same holds for whatever else
 `Start-XmipHiddenProcess` starts with its output redirected and outliving
 its starter. Needed: a process that outlives its starter given the files
 themselves, on every system.
+
+Seen on Linux 2026-12-04, on the Linux test computer: a roll of the
+Reference Environment started every node, each *accepts work*, and ended a second later, its log and
+errors empty, whether the ssh session that started it had ended or not; a
+probe started by `Start-Process -RedirectStandardOutput` from a pwsh that
+then ended failed its first `echo` with *I/O error*.
 
 ## 226. A node's own Storage does not open on macOS outside a login session
 
@@ -4175,7 +4194,7 @@ Port's:
   traffic beside it and holds its budget.
 - **Every surface, with a tooltip**: the Cluster TOML's schema and the
   language server, the C ABI, the CLI, PowerShell, Desktop, Mobile and the
-  web view, the VS Code extension's designer and Wizard, the operator views
+  web view, the VS Code extension's designers, the operator views
   showing which endpoints take large Messages; the System Tests: a large
   Message through a switched Location, a start refused, a Dead Message.
 
@@ -4225,8 +4244,9 @@ chosen, the switch's meaning its tooltip (`Routes::large_meaning`). The
 web, the Desktop and the phone show a Location's evidence as the node
 published it, as the CLI and `Get-XmipHealth` do; each is proved by a test.
 Not built, each for the owner: no PowerShell cmdlet designs a Location or
-a Port, so none takes the switch as a parameter; the Wizard is decided and
-not built (ADR-0064, amendment 2026-11-07); no surface but VS Code
+a Port, so none takes the switch as a parameter; *Put together* in the
+designers is decided and not built (ADR-0064, amendment 2026-12-04); no
+surface but VS Code
 draws an Application's routes; and the live topology says it in the
 evidence's words alone, with no mark of its own a view can draw.
 
@@ -4311,22 +4331,6 @@ naming files the copy did not hold). Nothing said a send had found
 another clone's copy. Needed: a send noticing a copy last sent by another
 clone — the copy naming the clone that sent it — and sending whole, or
 refusing in words.
-
-## 262. An SFTP Location does not follow the directory its address names
-
-**At GA:** required. An SFTP Location ignores its address's directory and sends
-to and takes from the login's home folder, where BizTalk's SFTP adapter and
-Mule's SFTP connector use the folder named.
-
-Found 2026-12-02 resolving 172: an SFTP Location's address names a
-directory, `sftp://user@host:22/dir`, which its declaration calls where a
-Receive Location takes files from and a Send Location puts them, but only
-the address's authority is read (`SftpTransport::authority`): a receive
-lists `.` and a send opens its name where the login lands
-(`sftp/src/subsystem.rs`, `Sftp::list` and `Sftp::put`). The README says
-so; nothing else does. Needed: the directory followed on both sides, as
-FTP changes to its own (`CWD`), and a test with a directory under the
-login's.
 
 ## 263. A module's .gitignore says why no lock is committed in words no longer true
 
@@ -4583,57 +4587,6 @@ percent), on every surface. Left: clauses 3 to 6 — whether capacity
 helps, the capacity advice in `xmip-core-diagnose` and its form on each
 surface, shown to the owner first, and the capacity request's Event —
 and whether a node reads its machine's memory left.
-
-## 276. An SFTP or FTP send writes straight to its target name
-
-**At GA:** required. A Party's own poller can take a file Xmip is still
-writing, cut short with nothing to say so, where Xmip's own file Send Location
-writes beside its target and renames.
-
-Found 2026-12-03 marking the register for GA, and checked in the code. An
-SFTP Send Location opens the name it writes and writes the body into it as
-it is read (`transport/sftp/src/lib.rs`, `send_from`, `client::put`); an FTP
-one `STOR`s it under that name (`transport/ftp/src/lib.rs`, `send_from`,
-`client::store`). Since 0d6eaaf7 both name what they write through
-`transport::file_name::Naming`: the name the Message was received under, or
-the Location's pattern. A Party's poller at the far end can list and take
-the file while it grows, and a send that fails midway leaves a part under
-the real name. An Xmip receive cannot take it early: it takes a file only
-once its stamp is unchanged since the last listing, and still so once its
-turn is held (`transport::claim::Claiming::take`), ADR-0024 clause 5's second
-way. The file Send Location
-does not: it writes beside its target, renames into place once whole and
-says so (`Transport::holds_back`, `file/src/lib.rs`), so the runtime also
-overlaps its send with the Ledger's sync. ADR-0024 clause 5 already asks it
-of a producer: *a producer writes to a temporary name and renames, or a
-Location waits for a listing to stop changing*. SMB, NFS and WebDAV sends
-were not checked here.
-
-What a temporary name and a rename need:
-
-- **a name no receive takes**: beside the target under a mark the file
-  family's receives pass over, as they pass over a claimed name
-  (`transport::claim`, `.xmip-claim.`), or in a folder the Location names;
-- **the rename**: SFTP's `RENAME`, which version 3 refuses onto a name that
-  exists (draft-ietf-secsh-filexfer-02, section 6.5, as `sftp/src/site.rs`
-  says), so a target already there is removed first, a moment with no file,
-  or replaced at once where the server offers OpenSSH's
-  `posix-rename@openssh.com`; FTP's `RNFR` and `RNTO`, whose result onto a
-  name that exists each server decides;
-- **a part a failed send left** removed by the send, or by the next one to
-  that name;
-- **`holds_back`** said by both, so the runtime overlaps their sends with the
-  sync as it does the file's.
-
-| option | effect |
-|---|---|
-| **A. A temporary name beside the target, renamed once whole** | no new setting; Xmip's receives pass over the mark, and a Party's poller must be told to by its own mask |
-| **B. A temporary folder the Location names, renamed across** | a Party's poller sees nothing until it is whole; the folder must be on the target's file system, one setting more |
-| **C. Leave it; a reader waits for a listing to stop changing** | ADR-0024 clause 5's other way, put on every Party; a failed send still leaves a part |
-
-**Lean: A by default, B where a Location names a folder.** A is what the
-file Send Location does already; B serves a Party whose poller cannot be
-told to pass a name over.
 
 ## 277. A Kafka Location speaks no consumer groups, compression or idempotent producer
 
@@ -5247,23 +5200,6 @@ builder hands them, which the System Test's cabinets do
 the presenters it links and the identity clause 3 of ADR-0019 resolves for
 it, as it does a Send Location.
 
-## 287. The HTTP writer takes a CR or LF inside a header
-
-**At GA:** required. A header value that ends a line splits the request
-(header injection), a known exploitable defect, which the Cyber Resilience
-Act asks a product to ship without; a moving user's far ends trust every
-request Xmip writes.
-
-Found 2026-12-04 by the round that moved the sign-in mechanisms.
-`net::head::write_fields` (`library/net/src/head.rs`) writes each name and
-value as handed, and every HTTP request and answer Xmip writes passes
-through it (`http/message.rs`, `framed`). The reader refuses a bare CR in a
-field already (`http/body.rs`), the writer does not: a value from a
-Message's context, a configured header or a secret holding CR, LF or NUL
-writes a header of its own. RFC 9110 section 5.5 allows none of the three in
-a field value. Needed: the writer refuses such a name or value in words, in
-the one place headers are written, with a test for each of the three.
-
 ## 288. Xmip cannot act for the sender toward a Kerberos service
 
 **At GA:** after GA. BizTalk carries a Windows sender to its send side by an
@@ -5297,20 +5233,6 @@ delegation, or resource-based on the target). To look at:
   Party is authorized to, each ticket audited;
 - ADR-0022 clause 2: constrained and unconstrained delegation are distinct
   identity contexts and run in distinct host processes.
-
-## 289. A runtime test of Messages held whole fails by timing
-
-**At GA:** required. A gate that fails at random is ignored, and a BizTalk or
-Mule user moving to Xmip trusts its checks only if a failure means a defect.
-
-Found 2026-12-04, Core.Internal on the Linux test computer, in a round that
-changed no code in the runtime: `tests/ledger/held_whole.rs`, the tests that a
-Message over the ceiling is refused before its sender is told
-(`…_is_refused_before_it_is_told`), read the over-ceiling Message's record
-before the one at the ceiling, and failed; run alone, the module passed.
-The test assumes the order two arrivals are recorded in. Needed: the test
-waits for what it asserts, or the order is the runtime's to promise and is
-held.
 
 ## 290. The .NET template calls a verification workflow that does not exist
 
@@ -5369,6 +5291,81 @@ hash where there is one, set by the transport as it frames the presentation;
 which holds a response to both (ADR-0054); and whether the workstation is
 the node's host name or a setting again is the owner's.
 
+## 293. A file an SFTP or FTP send could not remove stays where no Receive Location of its node lists
+
+**At GA:** after GA. Only a send whose connection broke between its write and
+its removal leaves a file, under a name a Party's poller can be told to pass
+over, and a node that also receives from that directory removes it as it
+starts again.
+
+Found 2026-12-05 resolving 276: a send that fails removes the file it wrote
+beside its target (`transport::claim::Placing::discard`), but where its
+connection broke first the file stays under the mark `.xmip-sending.`. The
+file transport's Send Location removes its node's at the node's start
+(`FileTransport::on_node`; ADR-0024, amendment 2026-10-19); an SFTP or FTP
+Send Location never connects for it, and its node's Receive Location removes
+it only in the directory it lists (`Claimant::recover`). Needed: an SFTP or
+FTP Send Location removes its node's earlier starts' files beside its target
+on its first send that reaches the server, as a receive returns its claims
+on its first listing, with a test; or the owner's word that the Receive
+Location's removal is enough.
+
+## 294. An SFTP or FTP Send Location cannot write in a folder of its own and move the file in
+
+**At GA:** after GA. A file written beside its target serves every poller told
+to pass the mark over; a folder of the Location's own serves a Party whose
+poller takes every name it lists.
+
+Found 2026-12-05 resolving 276 by its option A. Its option B: the Location
+names a folder on the target's file system, writes there and renames the
+file across into the target directory, so a Party's poller sees nothing
+until it is whole: one setting more, which every surface carries. Needed:
+the owner's word on whether a moving user's Party needs it.
+
+## 295. HTTP/2 takes a field value holding a CR, an LF or a NUL
+
+**At GA:** required. A field value that ends a line is a request smuggled where
+an intermediary carries an HTTP/2 request on as HTTP/1.1, a known exploitable
+defect a moving user's security review looks for.
+
+Found 2026-12-05 resolving 287: HTTP/2's check of a header list
+(`net::http2::message::check`) refuses a name empty or not lowercase and a
+pseudo-field after a regular one, and passes every value; what Xmip writes
+it writes as the request or the answer holds it
+(`message::request_fields`). RFC 9113 section 8.2.1 makes a field value
+holding a CR, an LF or a NUL malformed. Needed: both hold a value to the
+one check HTTP/1.1's head holds it to (`net::head::field`), a malformed
+request a stream error, with a test each way.
+
+## 296. A syslog Receive Location addressed `syslog+tcp://` listens over UDP
+
+**At GA:** after GA. A syslog Receive Location listens over TCP by its
+`carrier` setting; only the address's scheme, which a send reads, is passed
+over.
+
+Found 2026-12-05 resolving 173: a syslog Send Location reads
+`syslog+tcp://` as TCP (`syslog/src/lib.rs`, `send_from`), and a Receive
+Location's carrier is its `carrier` setting alone (`syslog/src/settings.rs`,
+`configured`), so one addressed `syslog+tcp://` with no setting binds UDP,
+and `--listening` says so. Needed: the address's scheme chooses the carrier
+on both sides, a `carrier` setting that disagrees with it refused, with a
+test.
+
+## 297. An SMB or NFS send writes straight to its target name
+
+**At GA:** required. A Party's own poller can take a file Xmip is still
+writing, cut short with nothing to say so, where Xmip's file, SFTP and FTP
+Send Locations write beside their target and rename.
+
+Found 2026-12-05 resolving 276, which left them unchecked: an SMB Send
+Location creates its target's name and writes the body into it, and an NFS
+one creates and writes it (`smb/src/lib.rs` and `nfs/src/lib.rs`,
+`send_from`), as the amendment of 2026-10-19 to ADR-0024 says; neither
+renames nor says `holds_back`. Needed: both put a sent file in place by the
+file family's sequence (`transport::claim::Claimant::place`) in their own
+words — SMB2's rename by `SET_INFO` with `FileRenameInformation` and
+`ReplaceIfExists`, NFS's `RENAME`, which replaces — with a test each.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5395,10 +5392,9 @@ C. A node runs          26   A provider other than core cannot plug in
                         64   Routes in Xmip Applications, not integrations
                         68   A receive riding on HTTP terminates no TLS
                         84   Two root service tests fail under heavy load:
-                             files late or lost around a Storage stop
+                             a directory watch the system refuses
                         93   A backlog behind a sequence drains one Message
                              a pass
-                        99   A chunk's size line ends at a bare LF
                         101  The send step reads its queue whole
                         107  A cluster one standby short called fine
                         121  A refused hand-on waits for its claim to lapse
@@ -5407,8 +5403,8 @@ C. A node runs          26   A provider other than core cannot plug in
                         150  A node opens no Promote unit a module holds
                         151  Only Promote and Work Process cross the module
                              boundary
-                        161  A failover test lost files once under load
-                        173  `--listening` reports a UDP port as TCP
+                        161  A switchover under load waits for the
+                             stopped primary
                         196  No network Stream without TLS is received
                         200  A Journey retried after its timer failed is
                              written Active
@@ -5421,11 +5417,8 @@ C. A node runs          26   A provider other than core cannot plug in
                              git URL
                         254  A web host's secure listener takes every
                              connection
-                        262  An SFTP Location ignores its address's directory
                         267  A Receive Location's transport does not say it
                              holds a Message whole
-                        276  An SFTP or FTP send writes straight to its
-                             target name
                         277  A Kafka Location speaks no consumer groups,
                              compression or idempotent producer
                         278  Which transports protect their wire and
@@ -5435,12 +5428,12 @@ C. A node runs          26   A provider other than core cannot plug in
                              drop box are never taken
                         286  An archive presents no identity a node hands
                              it
-                        287  The HTTP writer takes a CR or LF inside a
-                             header
-                        289  A runtime test of Messages held whole fails
-                             by timing
                         292  An NTLM logon names no workstation, no
                              target service and no channel binding
+                        295  HTTP/2 takes a field value holding a CR, an
+                             LF or a NUL
+                        297  An SMB or NFS send writes straight to its
+                             target name
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
@@ -5465,7 +5458,11 @@ groups, and nothing signs post-quantum; 284, a test computer's copy keeps
 the sender's modification times, so cargo builds stale. Recorded
 2026-12-04: 288, Xmip cannot act for the sender toward a Kerberos service;
 290, the .NET template calls a verification workflow that does not exist;
-291, the SFTP far end answers a key query with a refusal.
+291, the SFTP far end answers a key query with a refusal. Recorded
+2026-12-05: 293, a file an SFTP or FTP send could not remove stays where no
+Receive Location of its node lists; 294, an SFTP or FTP Send Location cannot
+write in a folder of its own; 296, a syslog Receive Location addressed
+`syslog+tcp://` listens over UDP.
 
 Phase D of 2026-09-23 named two things no problem recorded until
 2026-12-03: EDI acknowledgements and Party agreements (problem 279), and an
@@ -7693,3 +7690,130 @@ a publication carries no index places. Said so precisely, the same day, in
 `IOperatorSurface.FailedMessages`, `xmip message --offset` and
 `Get-XmipScope -Offset`; making the two one would mean publishing each
 Journey's place in the index.
+
+## 99. A chunk's size line ends at a bare LF, and its extension is passed over unread — **Resolved**
+
+*Resolved 2026-12-05:* a chunk's size line is read by RFC 9112 section 7.1's grammar (`net::http::chunk::size`): ended at its CRLF alone (`net::read::crlf_line`), a bare LF or the connection's end refused; the size its hexadecimal digits with nothing before them; each extension after a `;` a token, with `=` and a token or a quoted string after it or none, and the whitespace the grammar allows around both. Anything else, a bare CR in an extension among it, is refused as the peer's failure, which a server answers `400` (`http::refuse`). Refused, never repaired, as problem 97's framing is; whether to refuse both was open, and refusing both is the assistant's, 2026-12-05, for the owner to strike. Held by `net`'s tests: a size line two readers can end apart — a bare LF, after a size and after an extension, a bare CR in an extension, an unclosed quoted string, a space before the size — refused in a request, a last chunk ended at a bare LF refused, a quoted string holding a `;` read past (`http/body.rs`, `http/chunk.rs`), and a CRLF line ended nowhere else (`read.rs`).
+
+Found 2026-11-22 by the round's workers, building problem 97: the shared
+HTTP reader reads a chunked body's size line as any line, ended at a bare
+LF (`net::read::line`), and passes over the chunk extension after its `;`
+unread, a bare CR in it included (`net::http::body::unchunk`). RFC 9112
+section 7.1 ends the size line at CRLF and gives the extension a grammar,
+and a stricter reader in front of Xmip ends the line elsewhere: a place two
+readers can still frame a body apart now that problem 97 is built. Whether
+to refuse both, as such readers do, is open.
+
+## 173. `--listening` reports a UDP Location's port as TCP — **Resolved**
+
+*Resolved 2026-12-05:* each technology says what its Receive Location listens over (`Transport::listens_over`, `transport::Carrier`), TCP unless it says otherwise: UDP, DDS, CoAP, SNMP, BACnet/IP, DHCP, KNX, mDNS, LoRaWAN and SSDP say UDP, and DNS and syslog the carrier their settings chose. `xmip-service --listening` prints `<port>/tcp` or `<port>/udp`, once for each port and protocol, so a TCP and a UDP Location on one port are two lines, and the System Tests' container reader keeps the `/udp` lines and publishes them over UDP (ADR-0015 and ADR-0028, amendments 2026-12-05). Held by the root's `listening.rs` tests (a UDP Location said over UDP beside a TCP one on its port) and `test/SystemTestContainer.Test.ps1` (each port published over TCP or UDP, each once). Found beside it and open: 296.
+
+Found 2026-11-24 the same day, older than it: noted in `listening.rs` and
+wider now that DDS, DNS, KNX, SNMP, syslog and UDP are linked, so an
+environment opens TCP where they listen on UDP.
+
+Wider 2026-11-25: BACnet/IP, CoAP, DHCP, mDNS and SSDP are linked and listen on UDP too.
+
+Wider 2026-11-28, from an outside review checked against the code:
+`listening.rs` also keeps one entry per port number, so a TCP and a UDP
+Location on the same port become one, and the System Test's container
+reader (`Xmip/New-XmipSystemTestContainer.ps1`) keeps only `/tcp` lines.
+The DSC and Ansible templates already read `/udp`.
+
+## 262. An SFTP Location does not follow the directory its address names — **Resolved**
+
+*Resolved 2026-12-05:* an SFTP Location works in the directory its address names, a path from where its login lands (`SftpTransport::directory`): a receive lists it, claims and reads in it, and its arrivals' origins name it, `sftp://host:22/in/order.edi`; a send to its own server puts its file there, as FTP changes to its own, and a folder a target names is a path from it. SFTP has no current directory, so the session joins each name a request carries to it (`Sftp::at`, `subsystem::joined`). Xmip's own far end lists the files directly in the folder a listing opens, each by its name there (ADR-0024, amendment 2026-12-05). Held by SFTP's tests: a Location over `in` takes `in/a.edi` alone, neither the login's own `a.edi` nor `in/old/a.edi`, its origin naming `in`, and puts what it sends, by name and by its server's address, under `in`; and the far end's listing of a folder.
+
+Found 2026-12-02 resolving 172: an SFTP Location's address names a
+directory, `sftp://user@host:22/dir`, which its declaration calls where a
+Receive Location takes files from and a Send Location puts them, but only
+the address's authority is read (`SftpTransport::authority`): a receive
+lists `.` and a send opens its name where the login lands
+(`sftp/src/subsystem.rs`, `Sftp::list` and `Sftp::put`). The README says
+so; nothing else does. Needed: the directory followed on both sides, as
+FTP changes to its own (`CWD`), and a test with a directory under the
+login's.
+
+## 276. An SFTP or FTP send writes straight to its target name — **Resolved**
+
+*Resolved 2026-12-05 by option A:* an SFTP or FTP send writes its file beside its target under the name no receive takes, `<name>.xmip-sending.<node location, percent-encoded>~<start>.<count>.<nanoseconds>`, and renames it over the target once whole and kept in the Ledger, as the file transport does. The sequence is written once in the transport capability (`transport::claim::Claimant::place`), each technology saying its steps (`claim::Placing`), and the file transport's own is deleted. SFTP opens the file with `EXCL` and renames by OpenSSH's `posix-rename@openssh.com` where the server offers it, else by `RENAME`; FTP stores it and renames by `RNFR` and `RNTO`; a rename refused onto a target lying there removes the target and renames again, a moment with no file under its name. A failed send removes what it wrote, an FTP store reading its completion either way so the control connection stays in step. Both say `holds_back`, so the runtime overlaps their sends with the Ledger's sync. Xmip's far ends hand a sent file up as it is renamed into place, never under the name it was written as: SFTP's tells its owner, FTP's session reports it stored (ADR-0024, amendment 2026-12-05). Held by the capability's test (a send placed whole or not at all, a failure at each step leaving the target), the file transport's, SFTP's (renamed into place over either rename, a file lying there replaced, a short body leaving the target and nothing beside it) and FTP's (the same, the target deleted where the server refuses the rename). Found beside it and open: 293, a file a send could not remove; 294, option B; and 297, SMB's and NFS's sends, which it left unchecked.
+
+Found 2026-12-03 marking the register for GA, and checked in the code. An
+SFTP Send Location opens the name it writes and writes the body into it as
+it is read (`transport/sftp/src/lib.rs`, `send_from`, `client::put`); an FTP
+one `STOR`s it under that name (`transport/ftp/src/lib.rs`, `send_from`,
+`client::store`). Since 0d6eaaf7 both name what they write through
+`transport::file_name::Naming`: the name the Message was received under, or
+the Location's pattern. A Party's poller at the far end can list and take
+the file while it grows, and a send that fails midway leaves a part under
+the real name. An Xmip receive cannot take it early: it takes a file only
+once its stamp is unchanged since the last listing, and still so once its
+turn is held (`transport::claim::Claiming::take`), ADR-0024 clause 5's second
+way. The file Send Location
+does not: it writes beside its target, renames into place once whole and
+says so (`Transport::holds_back`, `file/src/lib.rs`), so the runtime also
+overlaps its send with the Ledger's sync. ADR-0024 clause 5 already asks it
+of a producer: *a producer writes to a temporary name and renames, or a
+Location waits for a listing to stop changing*. SMB, NFS and WebDAV sends
+were not checked here.
+
+What a temporary name and a rename need:
+
+- **a name no receive takes**: beside the target under a mark the file
+  family's receives pass over, as they pass over a claimed name
+  (`transport::claim`, `.xmip-claim.`), or in a folder the Location names;
+- **the rename**: SFTP's `RENAME`, which version 3 refuses onto a name that
+  exists (draft-ietf-secsh-filexfer-02, section 6.5, as `sftp/src/site.rs`
+  says), so a target already there is removed first, a moment with no file,
+  or replaced at once where the server offers OpenSSH's
+  `posix-rename@openssh.com`; FTP's `RNFR` and `RNTO`, whose result onto a
+  name that exists each server decides;
+- **a part a failed send left** removed by the send, or by the next one to
+  that name;
+- **`holds_back`** said by both, so the runtime overlaps their sends with the
+  sync as it does the file's.
+
+| option | effect |
+|---|---|
+| **A. A temporary name beside the target, renamed once whole** | no new setting; Xmip's receives pass over the mark, and a Party's poller must be told to by its own mask |
+| **B. A temporary folder the Location names, renamed across** | a Party's poller sees nothing until it is whole; the folder must be on the target's file system, one setting more |
+| **C. Leave it; a reader waits for a listing to stop changing** | ADR-0024 clause 5's other way, put on every Party; a failed send still leaves a part |
+
+**Lean: A by default, B where a Location names a folder.** A is what the
+file Send Location does already; B serves a Party whose poller cannot be
+told to pass a name over.
+
+## 287. The HTTP writer takes a CR or LF inside a header — **Resolved**
+
+*Resolved 2026-12-05:* the head's writer refuses, in words and before it writes anything, a field name that is not a token and a value holding a CR, an LF or a NUL (`net::head::write_fields`), by the one check the reader holds a field to (`net::head::field`). HTTP's writer refuses a first line holding one too, so a request, an answer and their trailers, signed or not, and SSDP's messages are written whole or not at all; the refusal is permanent, since saying it again writes the same. Held by `net`'s tests (CR, LF and NUL each in a value, CRLF and a space in a name and an empty name refused and nothing written; a request's header, an answer's trailer and a request line refused with nothing written) and SSDP's (a `LOCATION` that would end its line refused). Found beside it and open: 295, HTTP/2's fields.
+
+Found 2026-12-04 by the round that moved the sign-in mechanisms.
+`net::head::write_fields` (`library/net/src/head.rs`) writes each name and
+value as handed, and every HTTP request and answer Xmip writes passes
+through it (`http/message.rs`, `framed`). The reader refuses a bare CR in a
+field already (`http/body.rs`), the writer does not: a value from a
+Message's context, a configured header or a secret holding CR, LF or NUL
+writes a header of its own. RFC 9110 section 5.5 allows none of the three in
+a field value. Needed: the writer refuses such a name or value in words, in
+the one place headers are written, with a test for each of the three.
+
+## 289. A runtime test of Messages held whole fails by timing — **Resolved**
+
+*Resolved 2026-12-05:* the order is the runtime's to promise, and it is held.
+A receive's ordered arrivals told their far ends in turn, but each sent its
+Location's settling, what `Receiving::serve` hands `each`, only once its
+turn had passed (`receiving/telling.rs`), so on a loaded machine the second
+arrival's settling could come first: the far ends were told in order, the
+test's `told` held that, and the Location heard the refused one before the
+routed one. Both are now told in the arrival's turn, and `each` hears a
+receive's ordered arrivals in the order their far ends were told. The test
+is unchanged.
+
+Found 2026-12-04, Core.Internal on the Linux test computer, in a round that
+changed no code in the runtime: `tests/ledger/held_whole.rs`, the tests that a
+Message over the ceiling is refused before its sender is told
+(`…_is_refused_before_it_is_told`), read the over-ceiling Message's record
+before the one at the ceiling, and failed; run alone, the module passed.
+The test assumes the order two arrivals are recorded in. Needed: the test
+waits for what it asserts, or the order is the runtime's to promise and is
+held.

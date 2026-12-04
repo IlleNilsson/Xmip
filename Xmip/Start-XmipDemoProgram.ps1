@@ -3,57 +3,23 @@
 
 <#
 .SYNOPSIS
-    The starts of a program the demo readiness check makes: the Desktop
-    operations app (Test-XmipDemoDesktop.ps1) and a language server
-    (Test-XmipDemoExtension.ps1).
+    The start of a program the demo readiness check makes and ends itself:
+    a language server (Test-XmipDemoExtension.ps1).
 
 .DESCRIPTION
     A module file starts a process only behind a Start-* door (the owner,
-    2026-09-12: nothing starts itself), and these are the check's. Each is
-    audited as it starts, with its pid, as Start-XmipOperationWeb audits the
-    web host it starts (ADR-0062), so a run that is killed mid-part still
-    leaves a record of what it started. Each is started by a person's
-    Start-XmipTest -Suite Core.Demo alone; the check's stop part, or
-    Stop-XmipTest, ends the desktop app, and the extension part ends the
-    language server (ADR-0028, amendment 2026-11-10).
+    2026-09-12: nothing starts itself), and this is the check's. The server
+    is audited as it starts, with its pid, as Start-XmipOperationWeb audits
+    the host or the app it starts (ADR-0062), so a run that is killed
+    mid-part still leaves a record of what it started. It is started by a
+    person's Start-XmipTest -Suite Core.Demo alone, and the extension part
+    ends it (ADR-0028, amendment 2026-11-10). The check starts the Desktop
+    operations app as an operator does, through Start-XmipOperationWeb
+    -Desktop (Start-XmipOperationDesktop.ps1; ADR-0028, amendment
+    2026-12-05).
 
     Style: doc/governance/powershell-style.md
 #>
-
-
-function Start-XmipDemoDesktop {
-    <#
-        .SYNOPSIS
-            Starts the Desktop operations app the check built, in its own
-            folder, where it reads the gui.toml deployed beside it, and
-            returns the process at once.
-
-        .PARAMETER Program
-            The app's executable.
-    #>
-    [CmdletBinding(SupportsShouldProcess)]
-    [OutputType([System.Diagnostics.Process])]
-    param(
-        [Parameter(Mandatory)]
-        [string] $Program
-    )
-
-    if (-not $PSCmdlet.ShouldProcess($Program, 'Start the Desktop operations app')) {
-        return
-    }
-
-    [string] $folder = Split-Path -Path $Program -Parent
-    Initialize-XmipAudit
-    Initialize-XmipRuntimeDirectory
-    $process = Start-Process -FilePath $Program -WorkingDirectory $folder -PassThru
-    Write-XmipAudit -Action 'Start-XmipDemoDesktop' -Phase Begin -Property @{
-        Id       = $process.Id
-        Program  = $Program
-        Document = Join-Path -Path $folder -ChildPath 'gui.toml'
-    }
-
-    return $process
-}
 
 
 function Start-XmipLanguageServer {
@@ -65,12 +31,20 @@ function Start-XmipLanguageServer {
 
         .PARAMETER Path
             The server's executable.
+
+        .PARAMETER Argument
+            What the editor hands it on its command line: for xmip-lsp,
+            --runtime and the runtime library it loads.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([System.Diagnostics.Process])]
     param(
         [Parameter(Mandatory)]
-        [string] $Path
+        [string] $Path,
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [string[]] $Argument = @()
     )
 
     if (-not $PSCmdlet.ShouldProcess($Path, 'Start the language server over stdio')) {
@@ -78,6 +52,11 @@ function Start-XmipLanguageServer {
     }
 
     $start = [System.Diagnostics.ProcessStartInfo]::new($Path)
+
+    foreach ($word in $Argument) {
+        $start.ArgumentList.Add($word)
+    }
+
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
@@ -86,8 +65,9 @@ function Start-XmipLanguageServer {
     Initialize-XmipRuntimeDirectory
     $server = [System.Diagnostics.Process]::Start($start)
     Write-XmipAudit -Action 'Start-XmipLanguageServer' -Phase Begin -Property @{
-        Id      = $server.Id
-        Program = $Path
+        Id       = $server.Id
+        Program  = $Path
+        Argument = $Argument -join ' '
     }
 
     return $server

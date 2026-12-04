@@ -32,7 +32,11 @@ Set-StrictMode -Version Latest
 
     .PARAMETER Since
     When the bound starts: now, or the roll's spawn where a caller knows it,
-    so the bound is the one a fresh roll has for its first round.
+    so the bound is the one a fresh roll has for its first round. Named, it
+    also says which snapshot is the roll's: one written before it is an
+    earlier roll's of the cluster and is waited past (Test-XmipSnapshotPublished;
+    2026-12-04, Core.Demo run twice took the first run's snapshot for the
+    second's and found none of its nodes running).
 #>
 function Wait-XmipSnapshot {
     [CmdletBinding()]
@@ -45,7 +49,9 @@ function Wait-XmipSnapshot {
         [datetime] $Since = (Get-Date)
     )
 
-    if (Test-Path -LiteralPath $Path -PathType Leaf) {
+    [Nullable[datetime]] $spawned = if ($PSBoundParameters.ContainsKey('Since')) { $Since }
+
+    if (Test-XmipSnapshotPublished -Path $Path -Since $spawned) {
         return
     }
 
@@ -64,7 +70,7 @@ function Wait-XmipSnapshot {
     [string] $area = (Get-XmipSystemTestLayout).Area
 
     while ((Get-Date) -lt $until) {
-        if (Test-Path -LiteralPath $Path -PathType Leaf) {
+        if (Test-XmipSnapshotPublished -Path $Path -Since $spawned) {
             return
         }
 
@@ -83,4 +89,43 @@ function Wait-XmipSnapshot {
     [string] $waited = "$cluster published no snapshot within $($script:SnapshotWait)."
 
     throw "REFUSED. $waited Is its round longer than that?"
+}
+
+
+function Test-XmipSnapshotPublished {
+    <#
+        .SYNOPSIS
+            Whether a roll's snapshot is there and the roll's own: written at
+            or after its spawn, where Since names it. A snapshot older than
+            the roll is an earlier roll's of its cluster and says nothing of
+            this one. The one rule Wait-XmipSnapshot and Get-XmipTestStatus
+            both ask.
+
+        .PARAMETER Path
+            The snapshot; empty where a run names none.
+
+        .PARAMETER Since
+            The roll's spawn; null where any snapshot there will do.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string] $Path,
+
+        [Parameter()]
+        [Nullable[datetime]] $Since
+    )
+
+    if ($Path -eq '' -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        return $false
+    }
+
+    if ($null -eq $Since) {
+        return $true
+    }
+
+    # PowerShell hands a nullable date in as the date itself.
+    return (Get-Item -LiteralPath $Path).LastWriteTimeUtc -ge ([datetime] $Since).ToUniversalTime()
 }

@@ -20,8 +20,9 @@ function New-XmipSystemTestContainer {
             Makes one container on the run's network, found there by its
             name, the programs mounted read-only and its configuration copied
             in, every port it listens on published on this computer's
-            loopback, and starts it; answers each listener, <name>:<port>, at
-            the address its port is published on.
+            loopback over the protocol it listens over, TCP or UDP, and
+            starts it; answers each TCP listener, <name>:<port>, at the
+            address its port is published on, which is what the roll reaches.
 
         .PARAMETER Tool
             The container tool's path.
@@ -36,7 +37,8 @@ function New-XmipSystemTestContainer {
             The folder of the programs, mounted at /xmip/bin.
 
         .PARAMETER Made
-            The node or far end: name, container, config, ports and command.
+            The node or far end: name, container, config, ports and command,
+            each port as --listening says it, <port>/tcp or <port>/udp.
 
         .PARAMETER Port
             A free port on this computer for each of its ports, in order.
@@ -73,9 +75,18 @@ function New-XmipSystemTestContainer {
         '-e', 'XMIP_RUNTIME_DIRECTORY=/run')
     [Collections.Specialized.OrderedDictionary] $published = [ordered] @{}
     for ([int] $at = 0; $at -lt @($Made.ports).Count; $at++) {
-        [int] $own = @($Made.ports)[$at]
-        $published["$($Made.name):$own"] = "127.0.0.1:$($Port[$at])"
-        $argument += @('-p', "127.0.0.1:$($Port[$at]):$own")
+        [string] $own = @($Made.ports)[$at]
+        [string] $hosted = "127.0.0.1:$($Port[$at])"
+        # A UDP port is published as UDP; until 2026-12-05 every port was
+        # published as TCP, a UDP Receive Location's too (ADR-0015,
+        # amendment 2026-12-05).
+        if ($own -match '^(\d+)/udp$') {
+            $argument += @('-p', "${hosted}:$($Matches[1])/udp")
+            continue
+        }
+        [string] $number = $own -replace '/tcp$', ''
+        $published["$($Made.name):$number"] = $hosted
+        $argument += @('-p', "${hosted}:$number")
     }
     $null = Invoke-XmipContainerTool -Tool $Tool -Argument ($argument + $Image + $Made.command)
     # Copied into /xmip, which the mount made: a copy from Windows keeps no
@@ -146,9 +157,11 @@ function New-XmipContainerFolder {
 function Get-XmipListeningPort {
     <#
         .SYNOPSIS
-            Every port a program's configuration listens on, as the program
-            itself says it (--listening): each is published, and the roll
-            asks the one it reaches.
+            Every port a program's configuration listens on, and over which
+            protocol, as the program itself says it (--listening): each
+            <port>/tcp or <port>/udp, once, in the order of its port. Each is
+            published over its protocol, and the roll asks the TCP one it
+            reaches.
 
         .PARAMETER Program
             xmip-service or xmip-system-test-external, built for this host.
@@ -157,7 +170,7 @@ function Get-XmipListeningPort {
             What the program is given as --configuration.
     #>
     [CmdletBinding()]
-    [OutputType([int[]])]
+    [OutputType([string[]])]
     param(
         [Parameter(Mandatory)]
         [string] $Program,
@@ -171,6 +184,9 @@ function Get-XmipListeningPort {
     if ($LASTEXITCODE -ne 0) {
         throw "FAILED: $Program --listening exited $LASTEXITCODE`: $($said -join ' ')"
     }
-    return [int[]] @($said | Where-Object { $_ -match '^(\d+)/tcp\b' } |
-            ForEach-Object { [int] ($_ -replace '/.*$', '') } | Sort-Object -Unique)
+    # Until 2026-12-05 only the /tcp lines were kept, and a UDP Receive
+    # Location's port went unpublished (open problem 173).
+    return [string[]] @($said | Where-Object { $_ -match '^\d+/(tcp|udp)\b' } |
+            ForEach-Object { ($_ -split ' ', 2)[0] } |
+            Sort-Object -Property { [int] ($_ -replace '/.*$', '') }, { $_ } -Unique)
 }

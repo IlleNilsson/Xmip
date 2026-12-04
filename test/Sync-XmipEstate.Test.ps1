@@ -562,6 +562,53 @@ Describe 'Whether GitHub has a repository' {
     }
 }
 
+Describe 'Listing the owner''s repositories' {
+    # The estate moved to the organization xmip-io on 2026-12-04, and the
+    # listing still asked for the signed-in account's own repositories: every
+    # declared repository was reported missing, and -Create would have made
+    # them all again (found 2026-12-04).
+    It 'lists an organization''s repositories from the organization' {
+        InModuleScope Xmip {
+            Mock Invoke-XmipGitHubApi {
+                if ($Path -eq '/users/example') {
+                    return [pscustomobject]@{ type = 'Organization' }
+                }
+                return @([pscustomobject]@{ name = 'xmip-one' })
+            }
+            [hashtable] $asked = @{
+                Manifest = [pscustomobject]@{ owner = 'example' }
+                GitHub   = @{ Token = 'token' }
+            }
+
+            @(Get-XmipGitHubRepository @asked).name | Should -Be @('xmip-one')
+            Should -Invoke Invoke-XmipGitHubApi -Times 1 -Exactly -ParameterFilter {
+                $Path -eq '/orgs/example/repos?per_page=100&type=all&page=1'
+            }
+            Should -Invoke Invoke-XmipGitHubApi -Times 0 -Exactly -ParameterFilter {
+                $Path -like '/user/repos*'
+            }
+        }
+    }
+
+    It 'lists an account''s repositories as the signed-in account' {
+        InModuleScope Xmip {
+            Mock Invoke-XmipGitHubApi {
+                if ($Path -eq '/users/example') { return [pscustomobject]@{ type = 'User' } }
+                return @([pscustomobject]@{ name = 'xmip-one' })
+            }
+            [hashtable] $asked = @{
+                Manifest = [pscustomobject]@{ owner = 'example' }
+                GitHub   = @{ Token = 'token' }
+            }
+
+            $null = Get-XmipGitHubRepository @asked
+            Should -Invoke Invoke-XmipGitHubApi -Times 1 -Exactly -ParameterFilter {
+                $Path -eq '/user/repos?per_page=100&affiliation=owner&page=1'
+            }
+        }
+    }
+}
+
 Describe 'Configuring repositories' {
     # -Only was ignored here, so creating two repositories reconfigured all of
     # them, and GitHub's 350-character limit refused a description after the
