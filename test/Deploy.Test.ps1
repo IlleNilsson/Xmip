@@ -487,7 +487,7 @@ Describe 'The packages under deploy/package' {
             Should -Match ([regex]::Escape('ln -sf /opt/xmip/bin/xmip /usr/local/bin/xmip'))
     }
 
-    It 'names xmip among the commands of the winget manifest' {
+    It 'names xmip among the commands of the winget manifest, and the owner''s release' {
         [string] $msi = Join-Path $TestDrive 'xmip-0.1.1-personal-computer-x64.msi'
         Set-Content -LiteralPath $msi -Value 'msi'
 
@@ -502,6 +502,10 @@ Describe 'The packages under deploy/package' {
 
         $installer = Read-XmipTestYaml -Path (Join-Path $folder 'Xmip.Xmip.installer.yaml')
         @($installer['Commands']) | Should -Be @('xmip')
+        # Where architecture.toml's owner keeps Xmip (ADR-0016, amendment
+        # 2026-12-04), read there rather than said again.
+        [string] $release = "https://github.com/$($script:Manifest.owner)/Xmip/releases/"
+        $installer['Installers'][0]['InstallerUrl'] | Should -BeLike "$release*"
     }
 
     Context 'A package''s staging, with cargo mocked' {

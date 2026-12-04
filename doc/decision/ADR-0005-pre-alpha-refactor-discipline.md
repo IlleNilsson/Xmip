@@ -81,7 +81,7 @@ Formatting is important, but formatting must not hide compile or test errors dur
 estate crate depends on another by path, through the root's
 `[workspace.dependencies]`, in place of its git URL on `branch = "main"`
 and the root's `[patch]`. The estate cited this record for that form, `x =
-{ package = "xmip-core-x", git = "https://github.com/IlleNilsson/xmip-core-x",
+{ package = "xmip-core-x", git = "https://github.com/xmip-io/xmip-core-x",
 branch = "main" }`, though its text never said it; it is retired here.
 Every detail below that quotes no word of the owner's was decided by the
 assistant while building, told to the owner.

@@ -1347,7 +1347,7 @@ address from another.
 
 ### Contributing
 
-Feel free to [file an issue](https://github.com/IlleNilsson/Xmip/issues) or
+Feel free to [file an issue](https://github.com/xmip-io/Xmip/issues) or
 contribute. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 Established architectural decisions require explicit permission before they
 change

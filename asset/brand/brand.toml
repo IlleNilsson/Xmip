@@ -42,7 +42,7 @@ names = "src/xmip-x.res"
 name = "The PowerShell module"
 from = "icon/xmip-x-128.png"
 in = "module/core/operation/powershell/src/Xmip.PowerShell/Xmip.PowerShell.psd1"
-names = "https://raw.githubusercontent.com/IlleNilsson/Xmip/main/asset/brand/icon/xmip-x-128.png"
+names = "https://raw.githubusercontent.com/xmip-io/Xmip/main/asset/brand/icon/xmip-x-128.png"
 
 [[surface]]
 name = "The desktop and phone app"

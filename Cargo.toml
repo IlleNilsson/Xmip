@@ -349,7 +349,7 @@ name = "xmip"
 version = "0.1.1"
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/Xmip"
+repository = "https://github.com/xmip-io/Xmip"
 description = "The Xmip platform, assembled from its modules."
 # Links the Xmip mark into each executable as its Windows icon.
 build = ".src/build.rs"

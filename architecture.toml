@@ -12,7 +12,7 @@ schemaVersion = "2.0.0"
 architectureVersion = "0.15.0"
 minimumScriptVersion = "1.5.0"
 name = "Xmip Architecture"
-owner = "IlleNilsson"
+owner = "xmip-io"
 surface = ["abi", "cli", "powershell", "gui"]
 
 [powershellRuntime]
@@ -82,12 +82,6 @@ nugetMinimumAgeHours = 24
 
 # One template per language, keyed by primaryLanguage.
 #
-# Was a single `template = "IlleNilsson/xmip-template"`. That repository was
-# renamed to xmip-template-rust on 2026-08-27 and xmip-template-dotnet was
-# created beside it, and this key was not updated — so `-Create` posted to a
-# repository that no longer exists, and the drift check exempted a name nothing
-# has while reporting both real templates as unexpected.
-#
 # A table rather than a string because the estate has two languages and will
 # have more. ADR-0014 clause 14: gui and powershell carry their own.
 #
@@ -96,8 +90,8 @@ nugetMinimumAgeHours = 24
 # in the estate rather than beside it — a template nobody clones with the estate
 # is a template that drifts from what it is supposed to produce.
 [crate.template]
-rust = "IlleNilsson/xmip-template-rust"
-dotnet = "IlleNilsson/xmip-template-dotnet"
+rust = "xmip-io/xmip-template-rust"
+dotnet = "xmip-io/xmip-template-dotnet"
 
 [policy]
 acyclic = true

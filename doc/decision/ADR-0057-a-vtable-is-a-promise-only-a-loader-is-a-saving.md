@@ -79,7 +79,7 @@ And what was not:
   them with a fourth name part — a technology under ADR-0011.
 
 The measured coupling, counted on 2026-09-19 by searching every `Cargo.toml`
-outside `target/` for `git = "https://github.com/IlleNilsson/`: **843
+outside `target/` for a `git =` URL naming an estate repository: **843
 dependency edges across 240 manifests, naming 150 distinct repositories,
 every one of them on `branch = "main"`** (ADR-0005). That is the shape that
 makes a rename take four landings.

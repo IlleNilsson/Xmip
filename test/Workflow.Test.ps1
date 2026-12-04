@@ -66,6 +66,24 @@ Describe 'A module''s workflow is its template''s' {
         }
     }
 
+    It 'calls the shared workflows of the .github repository architecture.toml''s owner keeps' {
+        # ADR-0016, amendment 2026-12-04: a workflow's uses: cannot read the
+        # manifest, so each template's names the owner and this holds it.
+        [string] $manifest = Join-Path $script:Root 'architecture.toml'
+        [string] $owner = [string] (Get-XmipManifest -Path $manifest).owner
+        [string] $shared = '(?m)^\s*uses:\s*' + [regex]::Escape($owner) + '/\.github/'
+        [string[]] $template = @(
+            Get-ChildItem -LiteralPath (Join-Path $script:Root 'template') -Directory |
+                ForEach-Object { Join-Path $_.FullName '.github/workflows/verify.yml' } |
+                Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
+        )
+
+        $template.Count | Should -BeGreaterThan 1
+        foreach ($path in $template) {
+            Get-Content -LiteralPath $path -Raw | Should -Match $shared -Because $path
+        }
+    }
+
     It 'gives no workflow to a repository whose declared language no template is made for' {
         # ADR-0016, amendment 2026-11-28: an example in C, Go, Java or Python
         # is no Rust crate, and the Rust template's workflow there would fail

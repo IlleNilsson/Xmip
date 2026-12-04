@@ -4546,6 +4546,13 @@ unless `Publish-XmipChange` opens and merges the chain or the estate becomes
 one repository; and one tracker for the product, on the root, with this file
 moved into it.
 
+Narrowed 2026-12-04: the organization is
+[xmip-io](https://github.com/xmip-io), every Xmip repository moved there and
+said once as `architecture.toml`'s `owner`, `xmip-local` staying private with
+the owner (ADR-0016, amendment 2026-12-04; the owner: *Xmip has found its
+new home*). Still open: the self-hosted runners, private vulnerability
+reporting and advisories, the pull request chain, and the one tracker.
+
 ## 275. Stressed and Exhausted are said from no load, and nothing explains or requests capacity
 
 **At GA:** required. BizTalk shows host throttling in performance counters and
@@ -5282,6 +5289,32 @@ delegation, or resource-based on the target). To look at:
 - ADR-0022 clause 2: constrained and unconstrained delegation are distinct
   identity contexts and run in distinct host processes.
 
+## 289. A runtime test of Messages held whole fails by timing
+
+**At GA:** required. A gate that fails at random is ignored, and a BizTalk or
+Mule user moving to Xmip trusts its checks only if a failure means a defect.
+
+Found 2026-12-04, Core.Internal on the Linux test computer, in a round that
+changed no code in the runtime: `tests/ledger/held_whole.rs`, the tests that a
+Message over the ceiling is refused before its sender is told
+(`…_is_refused_before_it_is_told`), read the over-ceiling Message's record
+before the one at the ceiling, and failed; run alone, the module passed.
+The test assumes the order two arrivals are recorded in. Needed: the test
+waits for what it asserts, or the order is the runtime's to promise and is
+held.
+
+## 290. The .NET template calls a verification workflow that does not exist
+
+**At GA:** after GA. A BizTalk or Mule user's own .NET Module is checked by
+the estate's gate, not by its repository's workflow.
+
+Found 2026-12-04 moving the repositories to the organization:
+`template/dotnet/.github/workflows/verify.yml` calls
+`xmip-io/.github/.github/workflows/dotnet-verify.yml@v1`, and the `.github`
+repository holds only `rust-verify.yml`, so a repository made from the .NET
+template fails its manual verification. Needed: a `dotnet-verify.yml` beside
+the Rust one, or the template calling what exists.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5350,6 +5383,8 @@ C. A node runs          26   A provider other than core cannot plug in
                              it
                         287  The HTTP writer takes a CR or LF inside a
                              header
+                        289  A runtime test of Messages held whole fails
+                             by timing
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
@@ -5372,7 +5407,8 @@ After GA, recorded 2026-12-03: 282, `Start-XmipTest` tests the estate of
 the folder it is started in; 283, Xmip's TLS offers one of the three hybrid
 groups, and nothing signs post-quantum; 284, a test computer's copy keeps
 the sender's modification times, so cargo builds stale. Recorded
-2026-12-04: 288, Xmip cannot act for the sender toward a Kerberos service.
+2026-12-04: 288, Xmip cannot act for the sender toward a Kerberos service;
+290, the .NET template calls a verification workflow that does not exist.
 
 Phase D of 2026-09-23 named two things no problem recorded until
 2026-12-03: EDI acknowledgements and Party agreements (problem 279), and an

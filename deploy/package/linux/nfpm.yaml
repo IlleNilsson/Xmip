@@ -39,7 +39,7 @@ maintainer: Xmip
 description: |
   Xmip, the cross-platform Messaging & Integration Platform: one node,
   started by systemd from /opt/xmip/config.
-homepage: https://github.com/IlleNilsson/Xmip
+homepage: https://github.com/xmip-io/Xmip
 license: AGPL-3.0-or-later
 
 depends:

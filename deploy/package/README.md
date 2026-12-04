@@ -134,7 +134,7 @@ properties do; the macOS `postinstall` takes the same three.
 Stage the three programs under `<staging>/opt/xmip/bin`, then:
 
 ```text
-pkgbuild --root <staging> --identifier io.github.illenilsson.xmip \
+pkgbuild --root <staging> --identifier io.github.xmip-io.xmip \
   --version <version> --scripts deploy/package/macos/scripts \
   --install-location / xmip-node.pkg
 productbuild --distribution deploy/package/macos/distribution.xml \

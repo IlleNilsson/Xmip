@@ -446,7 +446,7 @@ Beside `workspace = true` the dependent crate says only what is its own:
 package. `Sync-XmipEstate -Cargo` writes the root's entries from the
 members: a key the root does not hold yet is written once in the crate's
 repository form, `xmip-message = { package = "xmip-core-message", git =
-"https://github.com/IlleNilsson/xmip-core-message" }`, and the run writes
+"https://github.com/xmip-io/xmip-core-message" }`, and the run writes
 the entry at the crate's mount and turns the line into `{ workspace = true
 }`. No member is left naming a git source (`test/Sync-XmipEstate.Test.ps1`).
 

@@ -1090,8 +1090,8 @@ Describe 'The dependency tree verifies whole before anything lands' {
         Set-Content -LiteralPath $b -Value @(
             '[package]', 'name = "xmip-core-b"', 'version = "0.1.0"', '[dependencies]',
             ('a = { package = "xmip-core-a", ' +
-                'git = "https://github.com/IlleNilsson/xmip-core-a", branch = "main" }'),
-            '# x = { git = "https://github.com/IlleNilsson/xmip-core-copy" }'
+                'git = "https://github.com/xmip-io/xmip-core-a", branch = "main" }'),
+            '# x = { git = "https://github.com/xmip-io/xmip-core-copy" }'
         )
         Set-Content -LiteralPath (Join-Path $script:Estate 'Cargo.toml') -Value @(
             '[package]', 'name = "xmip"'

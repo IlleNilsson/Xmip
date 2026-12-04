@@ -31,7 +31,7 @@
     <line choice="node" />
   </choices-outline>
   <choice id="node" title="Xmip node">
-    <pkg-ref id="io.github.illenilsson.xmip" />
+    <pkg-ref id="io.github.xmip-io.xmip" />
   </choice>
-  <pkg-ref id="io.github.illenilsson.xmip">xmip-node.pkg</pkg-ref>
+  <pkg-ref id="io.github.xmip-io.xmip">xmip-node.pkg</pkg-ref>
 </installer-gui-script>

@@ -108,7 +108,7 @@ git config --global core.longpaths true      # Windows
 Clone them all at once:
 
 ```powershell
-git clone --recursive https://github.com/IlleNilsson/Xmip.git
+git clone --recursive https://github.com/xmip-io/Xmip.git
 Set-Location -Path Xmip
 ```
 

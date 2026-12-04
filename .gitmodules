@@ -1,245 +1,245 @@
 [submodule "modules/foundation/core"]
 	path = module/foundation/core
-	url = https://github.com/IlleNilsson/xmip-core.git
+	url = https://github.com/xmip-io/xmip-core.git
 	ignore = dirty
 [submodule "modules/foundation/abi"]
 	path = module/foundation/abi
-	url = https://github.com/IlleNilsson/xmip-core-abi.git
+	url = https://github.com/xmip-io/xmip-core-abi.git
 	ignore = dirty
 [submodule "modules/operations/archive"]
 	path = module/core/operation/archive
-	url = https://github.com/IlleNilsson/xmip-core-archive.git
+	url = https://github.com/xmip-io/xmip-core-archive.git
 	ignore = dirty
 [submodule "modules/capabilities/assign"]
 	path = module/core/capability/assign
-	url = https://github.com/IlleNilsson/xmip-core-assign.git
+	url = https://github.com/xmip-io/xmip-core-assign.git
 	ignore = dirty
 [submodule "modules/operations/audit"]
 	path = module/core/operation/audit
-	url = https://github.com/IlleNilsson/xmip-core-audit.git
+	url = https://github.com/xmip-io/xmip-core-audit.git
 	ignore = dirty
 [submodule "modules/capabilities/authenticate"]
 	path = module/core/capability/authenticate
-	url = https://github.com/IlleNilsson/xmip-core-authenticate.git
+	url = https://github.com/xmip-io/xmip-core-authenticate.git
 	ignore = dirty
 [submodule "modules/capabilities/authorize"]
 	path = module/core/capability/authorize
-	url = https://github.com/IlleNilsson/xmip-core-authorize.git
+	url = https://github.com/xmip-io/xmip-core-authorize.git
 	ignore = dirty
 [submodule "module/core/operation/cli"]
 	path = module/core/operation/cli
-	url = https://github.com/IlleNilsson/xmip-core-cli.git
+	url = https://github.com/xmip-io/xmip-core-cli.git
 	ignore = dirty
 [submodule "modules/foundation/cluster"]
 	path = module/platform/cluster
-	url = https://github.com/IlleNilsson/xmip-core-cluster.git
+	url = https://github.com/xmip-io/xmip-core-cluster.git
 	ignore = dirty
 [submodule "modules/platform/configure"]
 	path = module/platform/configure
-	url = https://github.com/IlleNilsson/xmip-core-configure.git
+	url = https://github.com/xmip-io/xmip-core-configure.git
 	ignore = dirty
 [submodule "modules/foundation/context"]
 	path = module/foundation/context
-	url = https://github.com/IlleNilsson/xmip-core-context.git
+	url = https://github.com/xmip-io/xmip-core-context.git
 	ignore = dirty
 [submodule "module/core/capability/contract"]
 	path = module/core/capability/contract
-	url = https://github.com/IlleNilsson/xmip-core-contract.git
+	url = https://github.com/xmip-io/xmip-core-contract.git
 	ignore = dirty
 [submodule "modules/capabilities/demote"]
 	path = module/core/capability/demote
-	url = https://github.com/IlleNilsson/xmip-core-demote.git
+	url = https://github.com/xmip-io/xmip-core-demote.git
 	ignore = dirty
 [submodule "modules/foundation/event"]
 	path = module/foundation/event
-	url = https://github.com/IlleNilsson/xmip-core-event.git
+	url = https://github.com/xmip-io/xmip-core-event.git
 	ignore = dirty
 [submodule "module/core/operation/gui"]
 	path = module/core/operation/gui
-	url = https://github.com/IlleNilsson/xmip-core-gui.git
+	url = https://github.com/xmip-io/xmip-core-gui.git
 	ignore = dirty
 [submodule "modules/capabilities/identify"]
 	path = module/core/capability/identify
-	url = https://github.com/IlleNilsson/xmip-core-identify.git
+	url = https://github.com/xmip-io/xmip-core-identify.git
 	ignore = dirty
 [submodule "modules/foundation/journey"]
 	path = module/foundation/journey
-	url = https://github.com/IlleNilsson/xmip-core-journey.git
+	url = https://github.com/xmip-io/xmip-core-journey.git
 	ignore = dirty
 [submodule "modules/capabilities/logic"]
 	path = module/core/capability/logic
-	url = https://github.com/IlleNilsson/xmip-core-logic.git
+	url = https://github.com/xmip-io/xmip-core-logic.git
 	ignore = dirty
 [submodule "modules/foundation/message"]
 	path = module/foundation/message
-	url = https://github.com/IlleNilsson/xmip-core-message.git
+	url = https://github.com/xmip-io/xmip-core-message.git
 	ignore = dirty
 [submodule "modules/foundation/node"]
 	path = module/foundation/node
-	url = https://github.com/IlleNilsson/xmip-core-node.git
+	url = https://github.com/xmip-io/xmip-core-node.git
 	ignore = dirty
 [submodule "modules/operations/observe"]
 	path = module/core/operation/observe
-	url = https://github.com/IlleNilsson/xmip-core-observe.git
+	url = https://github.com/xmip-io/xmip-core-observe.git
 	ignore = dirty
 [submodule "modules/foundation/party"]
 	path = module/foundation/party
-	url = https://github.com/IlleNilsson/xmip-core-party.git
+	url = https://github.com/xmip-io/xmip-core-party.git
 	ignore = dirty
 [submodule "modules/capabilities/path"]
 	path = module/core/capability/path
-	url = https://github.com/IlleNilsson/xmip-core-path.git
+	url = https://github.com/xmip-io/xmip-core-path.git
 	ignore = dirty
 [submodule "modules/platform/persist"]
 	path = module/platform/persist
-	url = https://github.com/IlleNilsson/xmip-core-persist.git
+	url = https://github.com/xmip-io/xmip-core-persist.git
 	ignore = dirty
 [submodule "modules/operations/powershell"]
 	path = module/core/operation/powershell
-	url = https://github.com/IlleNilsson/xmip-core-powershell.git
+	url = https://github.com/xmip-io/xmip-core-powershell.git
 	ignore = dirty
 [submodule "modules/capabilities/prepare"]
 	path = module/core/capability/prepare
-	url = https://github.com/IlleNilsson/xmip-core-prepare.git
+	url = https://github.com/xmip-io/xmip-core-prepare.git
 	ignore = dirty
 [submodule "modules/capabilities/process"]
 	path = module/core/capability/process
-	url = https://github.com/IlleNilsson/xmip-core-process.git
+	url = https://github.com/xmip-io/xmip-core-process.git
 	ignore = dirty
 [submodule "modules/capabilities/promote"]
 	path = module/core/capability/promote
-	url = https://github.com/IlleNilsson/xmip-core-promote.git
+	url = https://github.com/xmip-io/xmip-core-promote.git
 	ignore = dirty
 [submodule "modules/capabilities/receive"]
 	path = module/core/capability/receive
-	url = https://github.com/IlleNilsson/xmip-core-receive.git
+	url = https://github.com/xmip-io/xmip-core-receive.git
 	ignore = dirty
 [submodule "modules/operations/report"]
 	path = module/core/operation/report
-	url = https://github.com/IlleNilsson/xmip-core-report.git
+	url = https://github.com/xmip-io/xmip-core-report.git
 	ignore = dirty
 [submodule "modules/platform/resilience"]
 	path = module/core/capability/resilience
-	url = https://github.com/IlleNilsson/xmip-core-resilience.git
+	url = https://github.com/xmip-io/xmip-core-resilience.git
 	ignore = dirty
 [submodule "modules/capabilities/retain"]
 	path = module/core/capability/retain
-	url = https://github.com/IlleNilsson/xmip-core-retain.git
+	url = https://github.com/xmip-io/xmip-core-retain.git
 	ignore = dirty
 [submodule "modules/capabilities/route"]
 	path = module/core/capability/route
-	url = https://github.com/IlleNilsson/xmip-core-route.git
+	url = https://github.com/xmip-io/xmip-core-route.git
 	ignore = dirty
 [submodule "modules/platform/runtime"]
 	path = module/platform/runtime
-	url = https://github.com/IlleNilsson/xmip-core-runtime.git
+	url = https://github.com/xmip-io/xmip-core-runtime.git
 	ignore = dirty
 [submodule "modules/capabilities/send"]
 	path = module/core/capability/send
-	url = https://github.com/IlleNilsson/xmip-core-send.git
+	url = https://github.com/xmip-io/xmip-core-send.git
 	ignore = dirty
 [submodule "modules/foundation/stream"]
 	path = module/foundation/stream
-	url = https://github.com/IlleNilsson/xmip-core-stream.git
+	url = https://github.com/xmip-io/xmip-core-stream.git
 	ignore = dirty
 [submodule "modules/capabilities/transform"]
 	path = module/core/capability/transform
-	url = https://github.com/IlleNilsson/xmip-core-transform.git
+	url = https://github.com/xmip-io/xmip-core-transform.git
 	ignore = dirty
 [submodule "modules/capabilities/transport"]
 	path = module/core/capability/transport
-	url = https://github.com/IlleNilsson/xmip-core-transport.git
+	url = https://github.com/xmip-io/xmip-core-transport.git
 	ignore = dirty
 [submodule "template/rust"]
 	path = template/rust
-	url = https://github.com/IlleNilsson/xmip-template-rust.git
+	url = https://github.com/xmip-io/xmip-template-rust.git
 	ignore = dirty
 [submodule "template/dotnet"]
 	path = template/dotnet
-	url = https://github.com/IlleNilsson/xmip-template-dotnet.git
+	url = https://github.com/xmip-io/xmip-template-dotnet.git
 	ignore = dirty
 [submodule "test/core/system-test"]
 	path = test/core/system-test
-	url = https://github.com/IlleNilsson/xmip-core-test-system-test
+	url = https://github.com/xmip-io/xmip-core-test-system-test
 	ignore = dirty
 [submodule "module/core/library/asn1"]
 	path = module/core/library/asn1
-	url = https://github.com/IlleNilsson/xmip-core-library-asn1.git
+	url = https://github.com/xmip-io/xmip-core-library-asn1.git
 [submodule "module/core/library/codec"]
 	path = module/core/library/codec
-	url = https://github.com/IlleNilsson/xmip-core-library-codec.git
+	url = https://github.com/xmip-io/xmip-core-library-codec.git
 [submodule "module/core/library/net"]
 	path = module/core/library/net
-	url = https://github.com/IlleNilsson/xmip-core-library-net.git
+	url = https://github.com/xmip-io/xmip-core-library-net.git
 [submodule "module/core/library/tls"]
 	path = module/core/library/tls
-	url = https://github.com/IlleNilsson/xmip-core-library-tls.git
+	url = https://github.com/xmip-io/xmip-core-library-tls.git
 [submodule "module/foundation/sdk"]
 	path = sdk
-	url = https://github.com/IlleNilsson/xmip-core-sdk.git
+	url = https://github.com/xmip-io/xmip-core-sdk.git
 [submodule "module/core/library/ntlm"]
 	path = module/core/library/ntlm
-	url = https://github.com/IlleNilsson/xmip-core-library-ntlm.git
+	url = https://github.com/xmip-io/xmip-core-library-ntlm.git
 [submodule "module/core/capability/secret"]
 	path = module/core/capability/secret
-	url = https://github.com/IlleNilsson/xmip-core-secret.git
+	url = https://github.com/xmip-io/xmip-core-secret.git
 [submodule "module/core/library/ssh"]
 	path = module/core/library/ssh
-	url = https://github.com/IlleNilsson/xmip-core-library-ssh.git
+	url = https://github.com/xmip-io/xmip-core-library-ssh.git
 [submodule "module/core/library/sql"]
 	path = module/core/library/sql
-	url = https://github.com/IlleNilsson/xmip-core-library-sql.git
+	url = https://github.com/xmip-io/xmip-core-library-sql.git
 [submodule "module/core/capability/provision"]
 	path = module/core/capability/provision
-	url = https://github.com/IlleNilsson/xmip-core-provision.git
+	url = https://github.com/xmip-io/xmip-core-provision.git
 [submodule "module/core/library/mariadb"]
 	path = module/core/library/mariadb
-	url = https://github.com/IlleNilsson/xmip-core-library-mariadb.git
+	url = https://github.com/xmip-io/xmip-core-library-mariadb.git
 [submodule "module/core/capability/unit"]
 	path = module/core/capability/unit
-	url = https://github.com/IlleNilsson/xmip-core-unit.git
+	url = https://github.com/xmip-io/xmip-core-unit.git
 [submodule "test/core/module"]
 	path = test/core/module
-	url = https://github.com/IlleNilsson/xmip-core-test-module
+	url = https://github.com/xmip-io/xmip-core-test-module
 	ignore = dirty
 [submodule "module/core/library/postgresql"]
 	path = module/core/library/postgresql
-	url = https://github.com/IlleNilsson/xmip-core-library-postgresql.git
+	url = https://github.com/xmip-io/xmip-core-library-postgresql.git
 [submodule "module/core/capability/schedule"]
 	path = module/core/capability/schedule
-	url = https://github.com/IlleNilsson/xmip-core-schedule.git
+	url = https://github.com/xmip-io/xmip-core-schedule.git
 [submodule "module/core/library/jose"]
 	path = module/core/library/jose
-	url = https://github.com/IlleNilsson/xmip-core-library-jose.git
+	url = https://github.com/xmip-io/xmip-core-library-jose.git
 [submodule "module/core/operation/operate"]
 	path = module/core/operation/operate
-	url = https://github.com/IlleNilsson/xmip-core-operate.git
+	url = https://github.com/xmip-io/xmip-core-operate.git
 [submodule "module/core/library/file"]
 	path = module/core/library/file
-	url = https://github.com/IlleNilsson/xmip-core-library-file.git
+	url = https://github.com/xmip-io/xmip-core-library-file.git
 	branch = main
 [submodule "module/core/operation/declaration"]
 	path = module/core/operation/declaration
-	url = https://github.com/IlleNilsson/xmip-core-declaration.git
+	url = https://github.com/xmip-io/xmip-core-declaration.git
 	branch = main
 [submodule "example/contract-c_cpp"]
 	path = example/contract-c_cpp
-	url = https://github.com/IlleNilsson/xmip-core-contract-c_cpp.git
+	url = https://github.com/xmip-io/xmip-core-contract-c_cpp.git
 [submodule "example/contract-go"]
 	path = example/contract-go
-	url = https://github.com/IlleNilsson/xmip-core-contract-go.git
+	url = https://github.com/xmip-io/xmip-core-contract-go.git
 [submodule "example/contract-java"]
 	path = example/contract-java
-	url = https://github.com/IlleNilsson/xmip-core-contract-java.git
+	url = https://github.com/xmip-io/xmip-core-contract-java.git
 [submodule "example/contract-python"]
 	path = example/contract-python
-	url = https://github.com/IlleNilsson/xmip-core-contract-python.git
+	url = https://github.com/xmip-io/xmip-core-contract-python.git
 [submodule "module/core/operation/diagnose"]
 	path = module/core/operation/diagnose
-	url = https://github.com/IlleNilsson/xmip-core-diagnose.git
+	url = https://github.com/xmip-io/xmip-core-diagnose.git
 [submodule "module/core/capability/expression"]
 	path = module/core/capability/expression
-	url = https://github.com/IlleNilsson/xmip-core-expression.git
+	url = https://github.com/xmip-io/xmip-core-expression.git
 [submodule "module/core/capability/migrate"]
 	path = module/core/capability/migrate
-	url = https://github.com/IlleNilsson/xmip-core-migrate.git
+	url = https://github.com/xmip-io/xmip-core-migrate.git

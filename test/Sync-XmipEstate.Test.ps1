@@ -18,6 +18,9 @@ BeforeAll {
 
     # Read once: every test below asks the same manifest.
     $script:Manifest = Get-XmipManifest -Path (Join-Path $script:Root 'architecture.toml')
+    # Where every repository of the estate lives on GitHub, said once.
+    [string] $script:Owner = [string] $script:Manifest.owner
+    [string] $script:OwnerUrl = 'https://github\.com/' + [regex]::Escape($script:Owner) + '/'
 
     # What the estate actually checks out, from .gitmodules rather than from
     # the manifest: the tests that compare the two would pass comparing the
@@ -356,6 +359,22 @@ Describe 'The estate is more than its modules' {
         }
     }
 
+    It 'mounts every repository from where architecture.toml''s owner keeps it' {
+        # ADR-0016, amendment 2026-12-04: Sync-XmipEstate -Compose adds each at
+        # https://github.com/<owner>/<name>.git; a .gitmodules URL naming
+        # another owner is one nothing composing the estate writes.
+        [string[]] $elsewhere = @(
+            InModuleScope Xmip -Parameters @{ Root = $script:Root } {
+                param($Root)
+                Get-XmipSubmodule -Root $Root -Recurse
+            } |
+                Where-Object { $_.Url -notmatch ('^' + $script:OwnerUrl) } |
+                ForEach-Object { "$($_.Path): $($_.Url)" }
+        )
+
+        $elsewhere | Should -BeNullOrEmpty -Because "the owner is $script:Owner"
+    }
+
     It 'gives every repository a mount point of its own' {
         # Raised on 2026-08-29: mount names are the last segment of the
         # repository name, and the estate declares `file` four times, `sql` four
@@ -611,7 +630,7 @@ Describe 'The estate is one Cargo workspace, its root holding every crate' {
     }
 
     It 'names no estate crate by a git source in any member, and patches none' {
-        [string] $source = 'git\s*=\s*"https://github\.com/IlleNilsson/'
+        [string] $source = 'git\s*=\s*"' + $script:OwnerUrl
         [string[]] $named = @(
             foreach ($folder in @('.') + @($script:Plan.Member)) {
                 [string] $path = Join-Path (Join-Path $script:Root $folder) 'Cargo.toml'
@@ -624,8 +643,25 @@ Describe 'The estate is one Cargo workspace, its root holding every crate' {
         $named | Should -BeNullOrEmpty -Because (
             "an estate crate is taken from the root's [workspace.dependencies]; $script:Run")
         Get-Content -LiteralPath $script:Manifest -Raw |
-            Should -Not -Match '(?m)^\[patch\."https://github\.com/IlleNilsson/'
+            Should -Not -Match ('(?m)^\[patch\."' + $script:OwnerUrl)
         @($script:Plan.Edge).Count | Should -Be 0 -Because $script:Run
+    }
+
+    It 'says each crate''s repository where architecture.toml''s owner keeps it' {
+        # ADR-0016, amendment 2026-12-04: a crate's own repository, which
+        # process::generate also hands the crates it writes.
+        [string] $said = '^repository\s*=\s*"(?<url>[^"]*)"'
+        [string] $owned = '^' + $script:OwnerUrl
+        [string[]] $elsewhere = @(
+            foreach ($folder in @('.') + @($script:Plan.Member)) {
+                [string] $path = Join-Path (Join-Path $script:Root $folder) 'Cargo.toml'
+                Select-String -LiteralPath $path -Pattern $said |
+                    Where-Object { $_.Matches[0].Groups['url'].Value -notmatch $owned } |
+                    ForEach-Object { "${folder}/Cargo.toml:$($_.LineNumber)" }
+            }
+        )
+
+        $elsewhere | Should -BeNullOrEmpty -Because "the owner is $script:Owner"
     }
 
     It 'holds one entry for each key members name an estate crate by, at its mount' {
@@ -686,7 +722,7 @@ Describe 'Update-XmipWorkspace turns an estate crate named by its git URL into t
     # second run writes nothing.
     BeforeAll {
         [string] $script:Estate = Join-Path $TestDrive 'converted'
-        [string] $source = 'git = "https://github.com/IlleNilsson/xmip-core-'
+        [string] $source = 'git = "https://github.com/xmip-io/xmip-core-'
         [hashtable] $files = @{
             'Cargo.toml'                     = @(
                 '[workspace]', 'members = [', ']', '', '[package]', 'name = "xmip"', '',
@@ -694,9 +730,9 @@ Describe 'Update-XmipWorkspace turns an estate crate named by its git URL into t
                 ('a = { package = "xmip-core-a", ' + $source + 'a", branch = "main", ' +
                     'default-features = false, features = ["x"] }')
                 'serde = "1"', '', '# The estate crates, patched.'
-                '[patch."https://github.com/IlleNilsson/xmip-core-a"]'
+                '[patch."https://github.com/xmip-io/xmip-core-a"]'
                 'xmip-core-a = { path = "module/foundation/a" }'
-                '[patch."https://github.com/IlleNilsson/xmip-core-b"]'
+                '[patch."https://github.com/xmip-io/xmip-core-b"]'
                 'xmip-core-b = { path = "module/foundation/b" }'
             )
             'module/foundation/a/Cargo.toml' = @('[package]', 'name = "xmip-core-a"')

@@ -103,7 +103,7 @@ reaches the same node; `--local` on the line wins over it.
 
 - The node configuration document:
   `module/platform/configure/doc/node-configuration.md` in the Xmip
-  repository, <https://github.com/IlleNilsson/Xmip>.
+  repository, <https://github.com/xmip-io/Xmip>.
 - The operator tools — the command line, the PowerShell module, the desktop
   and the web — reach the node on its local endpoint, `xmip-<node>`, which
   always starts (ADR-0014, amendments 2026-10-13).

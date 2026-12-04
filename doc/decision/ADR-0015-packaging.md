@@ -441,7 +441,7 @@ and `pkg` are REFUSED in words naming what their build needs.
   register the platform default until he names one.
 - **The names a package publishes under**: winget's `Xmip.Xmip`, the
   download address of a GitHub release, the macOS identifier
-  `io.github.illenilsson.xmip`, and the publisher `Xmip`. Nothing is
+  `io.github.xmip-io.xmip`, and the publisher `Xmip`. Nothing is
   published yet.
 - **What the local endpoint grants.** The starter lists the account that
   installs as the node's one operator, so the node is not closed to

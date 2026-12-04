@@ -80,7 +80,7 @@
         PSData = @{
             Tags         = @('xmip', 'integration', 'estate', 'devops')
             LicenseUri   = 'https://www.gnu.org/licenses/agpl-3.0.html'
-            ProjectUri   = 'https://github.com/IlleNilsson/Xmip'
+            ProjectUri   = 'https://github.com/xmip-io/Xmip'
             ReleaseNotes = 'See doc/decision for the record of what changed and why.'
         }
     }

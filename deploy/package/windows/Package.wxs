@@ -45,7 +45,7 @@
                   DowngradeErrorMessage="A newer Xmip is installed on this machine." />
     <MediaTemplate EmbedCab="yes" />
 
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/IlleNilsson/Xmip" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/xmip-io/Xmip" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="XMIP_NODE" Secure="yes" />
     <Property Id="XMIP_CLUSTER" Secure="yes" />

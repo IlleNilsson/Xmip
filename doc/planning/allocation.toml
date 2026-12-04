@@ -13,7 +13,7 @@
 # Counts at the bottom. Read [review] first; the rest is mechanical.
 
 schemaVersion = "1.0.0"
-source = "IlleNilsson/Xmip"
+source = "xmip-io/Xmip"
 sourceCommit = "a3b001e871"
 revised = "2026-08-25, after api became webapi and xmip-tracking was recognized as audit"
 generated = "2026-08-25"

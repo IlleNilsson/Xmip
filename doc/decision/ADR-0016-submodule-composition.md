@@ -20,6 +20,9 @@
   committed with the root, moved to the latest releases by every landing
   that verifies, and built with `--locked` by the root's workflow; a module
   keeps none
+- Amended: 2026-12-04, decision 3 — every repository lives in the GitHub
+  organization `xmip-io`, said once as `owner` in `architecture.toml`;
+  `xmip-local` stays private with the owner
 - Supersedes: `.gitmodules.planned`, `Invoke-SynchronizeSubmodules` in `Sync-XmipEstate.ps1`
 - Related: ADR-0010 (direction-neutral transport), ADR-0011 (naming), ADR-0015 (packaging),
   ADR-0018 (amendment 2026-11-20: the build profiles of the one workspace)
@@ -644,7 +647,7 @@ differ, the brand's copies' (`Write-XmipBrand`, which kept it as
 build: cargo finds no workspace root to take the values from.
 
 - The shared workflow every module's calls, `rust-verify.yml@v1` in
-  `IlleNilsson/.github`, builds a repository alone, and now fails at its
+  `xmip-io/.github`, builds a repository alone, and now fails at its
   first cargo step. It runs only when started by hand and lives outside
   the estate's tree; verifying a module there means checking out the
   estate and verifying the crate in it. Left to the owner.
@@ -785,7 +788,7 @@ the landed lock did not.
   resolves, and every site `Build-XmipService` builds, passes `--locked`,
   so a lock that no longer fits the manifests fails the run rather than
   being resolved again; `cargo fmt` resolves nothing. The shared workflow
-  every module's calls, `rust-verify.yml@v1` in `IlleNilsson/.github`, is
+  every module's calls, `rust-verify.yml@v1` in `xmip-io/.github`, is
   outside the estate's tree and unchanged (*What it costs*, amendment
   2026-11-27).
 - **Build output is told by what holds it.** `Test-XmipBuildOutput` read a
@@ -807,3 +810,40 @@ workspace's lock is source where a module's is build output;
 `test/TestComputer.Test.ps1`, that the lock is sent as Git holds it.
 Followed the same day: `README.md` (*Build, test, land*) and CONTRIBUTING
 (*How work lands*).
+
+## Amendment, 2026-12-04: the repositories live in the organization `xmip-io`
+
+**Provenance.** The owner, 2026-12-04, when every Xmip repository moved on
+GitHub from his personal account to the organization `xmip-io`: *Xmip has
+found its new home*. Every detail below that quotes no word of his was
+decided by the assistant while building, to be told to the owner.
+
+- **Every repository of the estate lives in `xmip-io`**: `Xmip`, every
+  module, the two templates, and `.github`, whose shared workflows every
+  module's workflow calls. `xmip-local` stays private with the owner, on
+  his own account, and is no repository of the estate.
+- **The owner is said once.** `owner` in `architecture.toml` says
+  `xmip-io`, and whatever composes, creates or names a repository reads it
+  there: `Sync-XmipEstate -Compose` mounts each at
+  `https://github.com/<owner>/<name>.git`, `-Create` and `-Configure` ask
+  GitHub's API under it, `Sync-XmipRepository` clones from it, and
+  `New-XmipWingetManifest` names the release where it keeps Xmip. The
+  crate of a Work Process that `process::generate` writes takes
+  `xmip-core-process` from the URL that crate's own `Cargo.toml` says
+  (`CARGO_PKG_REPOSITORY`).
+- **What cannot read it names it, and a test holds it there.** A
+  `.gitmodules` URL, a crate's `repository`, a workflow's `uses:`, a
+  package's or module manifest's address and the documents' links name
+  `xmip-io`. `test/Sync-XmipEstate.Test.ps1` holds every `.gitmodules` URL
+  and every crate's `repository` to `owner`, `test/Workflow.Test.ps1` each
+  template's shared workflow, and `test/Deploy.Test.ps1` the winget
+  manifest's release.
+- **The macOS package identifier follows the home**:
+  `io.github.xmip-io.xmip` (ADR-0015). Nothing is published under it yet.
+- **Open for the owner.** The VS Code extension's Marketplace `publisher`
+  still names his account: it names who publishes the extension, not where
+  a repository lives, and changes when he names the publisher Xmip's
+  extension goes out under.
+
+Followed the same day: every README's links, CONTRIBUTING (*Getting a
+working estate*) and `doc/getting-started.md`.

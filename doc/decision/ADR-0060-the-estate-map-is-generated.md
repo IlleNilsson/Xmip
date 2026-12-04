@@ -308,9 +308,9 @@ Consequences above recorded that `prepare` (20 declared technologies),
 *whether the seven uncomposed capabilities are waiting on work or on a
 decision*. They are waiting on both, and the reason is simpler than either:
 
-**None of the 76 repositories exists on GitHub.** `gh repo list IlleNilsson`
-returns 262 repositories. All 253 composed here are among them; not one of the
-76 is, and `gh repo view` on a sample of four answers *Could not resolve to a
+**None of the 76 repositories exists on GitHub.** `gh repo list` of
+architecture.toml's `owner` returns 262 repositories. All 253 composed here
+are among them; not one of the 76 is, and `gh repo view` on a sample of four answers *Could not resolve to a
 Repository*. The seventy-seventh absence, `xmip-test`, is a provider namespace
 with nothing to mount and already said `reserved` in the manifest.
 
