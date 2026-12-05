@@ -5457,6 +5457,32 @@ larger burst near the smaller one's.
 
 Size: medium, a day or two.
 
+## 330. No profile says where a Message's processor time goes, and its payload is copied along its path
+
+**At GA:** required. A 1 KB file carried through the getting-started node
+costs 0.77 ms of processor time with Storage in memory and a 100 KB file
+1.56 ms, so each byte more costs some 8 ns, about 125 MB a second for a
+core: slow enough that the payload is likely copied several times between
+its read, its seal into the Ledger and its write. The platforms Xmip was
+measured beside on 2026-12-05 spend 0.21 to 0.72 ms on a message, its
+transports included.
+
+The owner, 2026-12-05: *Can we make Xmip faster? I'm thinking .NET Span or
+what not*; *Not that I want to bring .NET into Xmip core, but the idea*;
+*Put it in the todo list, roadmap*. Span's idea in Rust is the slice: one
+buffer for a Message's payload, read once, and every step handed a view of
+it, never a copy; where a step must own it, a reference-counted buffer
+shared rather than copied. The runtime holds 62 `.to_vec()` calls to read
+for it.
+
+Needed, as one round once the demo is ready (2026-12-10): a profile of the
+node through a burst (`perf` on Linux, which `kernel.perf_event_paranoid`
+must allow, a setting the owner makes); problems 85, 328 and 329, the
+larger costs measured; then a Message's payload held to one buffer along
+its path; and a measured test holding the processor time a byte.
+
+Size: large, about five days with 85, 328 and 329.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5528,6 +5554,8 @@ C. A node runs          26   A provider other than core cannot plug in
                         328  Files waiting their turn behind a sequence
                              burn the processor
                         329  A larger burst costs more processor a file
+                        330  No profile of a Message's processor time;
+                             its payload copied along its path
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
