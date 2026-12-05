@@ -2431,6 +2431,19 @@ the directory watch's notice of the drop never reaches the receive. Xmip's
 own share of the same files holds its bound (313.938µs and 345.261µs), and
 on Windows both tests pass.
 
+*The cause, found 2026-12-05* on another Linux laptop, both tests failing
+alike in seven runs of eight: the notice does reach the receive, and the
+listing it wakes finds the file, but on Linux and macOS a file Location
+cannot ask whether a writer still holds the file (`finished` is Windows'
+alone, `module/core/capability/transport/file/src/directory.rs`), so it
+takes the file only once two listings find the same stamp (ADR-0024 clause
+5, the stability check). A lone file's second listing is the one-second
+sweep. A burst of 2,000 renamed in at once was claimed from its first file
+in 7 to 40 ms, its own notices waking the second listing. Needed: a file
+that inotify says was closed after writing or renamed in whole taken by the
+listing it wakes, as Windows takes one whose open no writer refuses, and
+kqueue's equivalent on macOS.
+
 ## 86. A post among eight senders is answered in 14 ms on Linux, beside a bound of 5 ms
 
 **At GA:** after GA. The bound of 5 ms includes the disk's own sync; whether
@@ -5397,6 +5410,53 @@ live view brought into view) and keep the page where the operator left it.
 
 Size: small, an hour or two.
 
+## 328. Files waiting their turn behind a Receive Location's sequence burn the processor
+
+**At GA:** required. A Receive Location that names no Correlation carries
+one Stream at a time end to end, as the owner's sequence has it (ADR-0024,
+amendment 2026-10-22), so a burst of files goes one after another; what is
+not by design is the work meanwhile: 39 ms of processor time a file with
+Storage on an NVMe disk and 4.8 ms with it in memory, against 1.6 ms and
+0.77 ms for the same files side by side.
+
+Found 2026-12-05 measuring Xmip beside other integration platforms on a
+Linux laptop (Intel Core i7-12700H, NVMe, ext4): the getting-started node of
+`.src/test/measured/carried.rs` (a file Receive Location, the Loopback
+Application's Subscription onward, a file Send Port, roles executing and
+storage) and 2,000 files of 1 KB renamed into its drop directory at once,
+three rounds each. In order they went at 18 a second on the disk and 480 in
+memory, whatever their size, while the node held about 0.7 of a core; with
+the Location naming a Correlation keyed by `journey:origin` the same burst
+went at 446 and 5,794 a second. Problem 93 stopped a Work Process's step
+from reading every entry behind a sequence's head and left the send step,
+which takes a Message up the same way (`sequence::may_go` after its claim),
+not looked into; this flow has no Work Process, so the send step is the
+likely place, not yet confirmed. Needed: find the step that spends it, keep
+what waits behind a head unread as the Work Process step does since
+2026-11-22, and a measured test holding an ordered burst's processor time a
+file to a side-by-side one's.
+
+Size: medium, a day or two.
+
+## 329. A larger burst costs more processor a file
+
+**At GA:** required. Dropped at once into a Receive Location going side by
+side, 20,000 files of 1 KB cost 1.02 ms of processor time a file with
+Storage in memory and 3.06 ms on an NVMe disk, against 0.77 ms and 1.57 ms
+for 2,000; in memory the rate halved, 2,427 a second against 5,794, and the
+node's peak resident memory rose from about 100 MiB to 260 in memory and 290
+on the disk. On the disk the rate held at about 480 a second, which the
+disk's own sync of some 10 ms bounds.
+
+Found 2026-12-05 with problem 328, the same node and Correlation, three
+rounds each. Something done for each file grows with what waits beside it:
+a listing of the drop directory, a Ledger queue read, or the claims and
+their turns. Needed: sample the node through a 20,000-file burst, find
+what grows, and a measured test holding the processor time a file of the
+larger burst near the smaller one's.
+
+Size: medium, a day or two.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5465,6 +5525,9 @@ C. A node runs          26   A provider other than core cannot plug in
                              LF or a NUL
                         297  An SMB or NFS send writes straight to its
                              target name
+                        328  Files waiting their turn behind a sequence
+                             burn the processor
+                        329  A larger burst costs more processor a file
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
