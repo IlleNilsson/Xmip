@@ -604,7 +604,7 @@ still a stage inside `round-trip`.
 | 2 | `xmip-core-provision-acme`: RFC 8555 — directory, nonce, an account key and JWS, order, challenge, a CSR finalized, the chain fetched, renewal before expiry — against any directory a node's configuration names | done 2026-10-13: http-01 on any port, dns-01 through a provider's `DnsWriter`; tls-alpn-01 not built |
 | 3 | `self-signed` and `internal-ca` beside it, so an offline node has a source without ACME | done 2026-10-13; `internal-ca` also serves ACME to the cluster |
 | 4 | `identity-local`: a node not online provisions by ACME and presents the result on mutual TLS | proved 2026-10-13 in `internal-ca`'s tests against its own ACME server, offline, nothing installed; the System Tests test is not built, and whether it runs step-ca (the SDK, `prerequisite.toml`) is the owner's |
-| 5 | `identity-online` on nodes that declare online, against Let's Encrypt, and relayed for nodes without internet (ADR-0034, amendment 2026-11-22) | configuration only; the relay decided, not built; open below |
+| 5 | `identity-online` on nodes that declare online, against Let's Encrypt, and relayed for nodes without internet by any one node that is online (ADR-0034, amendments 2026-11-22 and 2026-12-05) | configuration only; the relay decided, not built; open below |
 
 The owner, 2026-10-13: Let's Encrypt for Receive Locations and between nodes
 *as an option* — never required, never a default — and the validation *on any

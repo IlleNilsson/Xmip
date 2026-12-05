@@ -815,3 +815,30 @@ after open problems 92 to 98:
 
 Provenance: the owner, 2026-11-22, choosing each of the six as the
 assistant drafted them.
+
+## Amendment, 2026-12-05: any one node with internet relays, found by its switch
+
+**Provenance.** The owner, 2026-12-05: *The one arbitrary node that has
+internet access should be able to use ACME and distribute the certs
+internally.* The wording below is the assistant's, the same day, for the
+owner to strike.
+
+1. **The relay is whichever node is online.** Clause 2 of the amendment of
+   2026-11-22 put the relay on the node that serves the cluster's ACME
+   service. It is amended: the cluster's ACME service passes an order for a
+   public name to a node whose `online` switch is on (ADR-0045), found by
+   that switch and never by its name or role, and that node orders from the
+   public authority as its ACME client and hands the chain back the same
+   way. A node that is both online and the cluster's ACME service does both.
+   Where several nodes are online, any one of them serves an order; where
+   none is, the order waits, said in words, and the node's certificate in
+   use stays until it expires.
+2. **What is distributed is the signed chain.** Clause 1 of the amendment of
+   2026-11-22 stands: each node makes its own key and its own request, and
+   no private key leaves the node it was made on.
+3. **Nothing else changes.** The name is proved by DNS (clause 3), the
+   cluster's configuration says which node may hold which public name
+   (clause 2), and a node's own certificate between nodes still comes from
+   the cluster's authority (clause 6).
+
+Open problem 27, step 5, holds the work.
