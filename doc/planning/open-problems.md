@@ -5431,7 +5431,12 @@ went at 446 and 5,794 a second. Problem 93 stopped a Work Process's step
 from reading every entry behind a sequence's head and left the send step,
 which takes a Message up the same way (`sequence::may_go` after its claim),
 not looked into; this flow has no Work Process, so the send step is the
-likely place, not yet confirmed. Needed: find the step that spends it, keep
+likely place, not yet confirmed. Profiled the same evening (problem 330):
+the time is the node's own work, 4.3 ms of user time a file in order
+against 0.42 ms side by side, while its kernel time barely moves (0.45 ms
+against 0.33) and its system calls rise only from 175 to some 240 a file,
+so something loops in Xmip's own code rather than asking the system.
+Needed: find the step that spends it, keep
 what waits behind a head unread as the Work Process step does since
 2026-11-22, and a measured test holding an ordered burst's processor time a
 file to a side-by-side one's.
@@ -5480,6 +5485,33 @@ node through a burst (`perf` on Linux, which `kernel.perf_event_paranoid`
 must allow, a setting the owner makes); problems 85, 328 and 329, the
 larger costs measured; then a Message's payload held to one buffer along
 its path; and a measured test holding the processor time a byte.
+
+*Profiled 2026-12-05*, the same node on the same laptop, its system calls
+counted by `strace -f -c` (no privilege needed) and its processor time
+split from `/proc`. With Storage in memory a 1 KB file costs 420 µs of user
+time and 325 µs in the kernel, some 175 system calls a file:
+
+- **56 futex calls**, threads waking each other and waiting on locks.
+- **42 `getrandom` calls**, 27 of them a 12-byte AES-GCM nonce: each of
+  some 27 seals a Message makes asks the kernel for its nonce. A nonce per
+  data key from a counter, NIST SP 800-38D's deterministic construction,
+  would ask nothing and lift the 2^32 seals a key that random nonces allow.
+- **29 `statx` calls**, a file's stamp read again and again.
+- **17 `clock_gettime` calls** for the processor clocks Xmip's own share is
+  measured by, which the vDSO does not serve.
+- **Two syncs a file that nothing shares**: the sent file's data and its
+  directory after the rename into place
+  (`module/core/capability/transport/file`). The Ledger's syncs are shared,
+  six to eight files each; the send directory's could be shared the same
+  way, halving a burst's syncs on a disk.
+- **Four directory changes to claim a file on Linux**: the turn file
+  created, the file renamed to its claimed name, the turn file removed,
+  and the claimed file removed once sent. Windows holds the file open.
+- **A 100 KB file is written in 14 calls** of about 7 KB.
+
+On the NVMe disk the user time doubles, 855 µs a file side by side,
+waiting costing work as in problem 328. A call-level profile (`perf`)
+names the functions; it needs `kernel.perf_event_paranoid` at 1 or less.
 
 Size: large, about five days with 85, 328 and 329.
 
