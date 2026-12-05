@@ -231,6 +231,11 @@ spoken = "K-V-M"
 basis = "convention"
 
 [[term]]
+written = "DSC"
+spoken = "D-S-C"
+basis = "convention"
+
+[[term]]
 written = "Hyper-V"
 spoken = "Hyper V"
 basis = "convention"

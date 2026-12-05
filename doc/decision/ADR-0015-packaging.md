@@ -2446,3 +2446,29 @@ syslog's over the carrier their setting chose; the runtime's
 `a_receive_location_listens_over_what_its_technology_says`; the root's
 `a_udp_location_is_said_over_udp_beside_a_tcp_one_on_its_port`, built with
 `transport-udp`; and `test/SystemTestContainer.Test.ps1`.
+
+## Amendment, 2026-12-05: the material shows local processes and the environments DSC creates, every one the same to Xmip
+
+**Provenance.** The owner, 2026-12-05, while the overview and the
+Reference Environment deck were brought to the estate: *Local processes
+are the easiest, Containers, Hyper-V or VMware is the same, container or
+not. Environments are created by DSC*; *Xmip works on all*; *And any major
+OS*; and of VMware: *It should be sorted by DSC*. The wording below is the
+assistant's, the same day, for the owner to strike.
+
+- **The material no longer counts four ways.** The overview's scene and
+  the Reference Environment deck's last slide are *One plan, any
+  environment, any major OS*: local processes, the easiest, each node a
+  process on one computer; and the environments DSC creates, a container, a
+  Hyper-V or VMware machine or a physical one, all the same to Xmip, on
+  Windows, macOS and Linux. The four columns of the Reference Environment
+  deck stay as the detail. This supersedes, without editing it, *the
+  material presents four ways to run the node plan* in the amendment of
+  2026-11-24; its rule that every hypervisor and operating system stays a
+  target of its own, with its own templates, builds and tests, stands.
+- **VMware has no template yet.** `deploy/dsc/machine` holds Hyper-V's and
+  libvirt's; VMware's is open problem 326.
+
+Proved by `asset/brand/presentation/tools/prepare.ps1 -Validate`, which
+refuses the material's sections that say what Xmip will do rather than what
+it does.

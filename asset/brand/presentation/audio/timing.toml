@@ -257,150 +257,140 @@ duration = 4.2
 file = "scene-07.wav"
 
 [[scene.caption]]
-text = "Xmip assigns work by configuration."
+text = "Here is the path every message takes."
 start = 0.05
-duration = 2.7125
+duration = 2.4740385
 
 [[scene.caption]]
-text = "A node is a running Xmip program."
-start = 2.7625
-duration = 2.2125
+text = "A Party, an external system Xmip knows by its identity, sends to a receiving node."
+start = 2.5240385
+duration = 5.564904
 
 [[scene.caption]]
-text = "Its name does not decide its role."
-start = 4.975
-duration = 2.3125
+text = "A processing node does the work in between, such as a Work Process, and a sending node delivers to the Party that receives."
+start = 8.0889426
+duration = 6.9350964
 
 [[scene.caption]]
-text = "In this example, there are receiving nodes, a processing node, an executing node, and sending nodes."
-start = 7.2875
-duration = 6.4
+text = "An executing node does all three on its own, for low latency."
+start = 15.024039
+duration = 3.9423078
 
 [[scene.caption]]
-text = "The executing node can receive, process, and send."
-start = 13.6875
-duration = 3.65
+text = "A node is a running Xmip program; the Reference Environment runs three receiving and three sending nodes."
+start = 18.9663468
+duration = 5.9975963
 
 [[scene.caption]]
-text = "Each node declares its roles: receiving, processing, or sending."
-start = 17.3375
-duration = 4.35
+text = "Beneath the path, Xmip Storage keeps every hand-over between nodes, so the work belongs to the cluster, not to a node."
+start = 24.9639432
+duration = 6.7908656
 
 [[scene.caption]]
-text = "It also declares Node capabilities, which describe what its environment provides, such as access through a firewall or an installed module."
-start = 21.6875
-duration = 8.5875
+text = "If a node fails, another takes its work over when its claim expires."
+start = 31.7548088
+duration = 4.5932693
 
 [[scene.caption]]
-text = "Xmip matches those declarations to the requirements of the work."
-start = 30.275
-duration = 3.9625
+text = "The primary Storage node has a standby that follows every write."
+start = 36.3480782
+duration = 3.9283655
 
 [[scene.caption]]
-text = "With no extra requirements, any node with the right role can take it."
-start = 34.2375
-duration = 4.2875
+text = "Stopped in order, the primary hands over and waits for as long as it hears the standby working."
+start = 40.2764437
+duration = 5.4326925
 
 [[scene.caption]]
-text = "You can run all roles on one node, or distribute them as security boundaries and load require."
-start = 38.525
-duration = 5.825
+text = "If it vanishes, takeover waits the safety interval, so there are never two primaries."
+start = 45.7091362
+duration = 5.0620194
 
 [[scene]]
 file = "scene-08.wav"
 
 [[scene.caption]]
-text = "Work belongs to the cluster."
+text = "Xmip places work by configuration, never by a node's name."
 start = 0.05
-duration = 2.0052885
+duration = 4.3875
 
 [[scene.caption]]
-text = "All nodes use Xmip Storage, and the Ledger keeps track of streams, messages, and journeys."
-start = 2.0552885
-duration = 5.9855771
+text = "Each node declares its roles: receiving, processing, sending, or all three as an executing node."
+start = 4.4375
+duration = 6.3
 
 [[scene.caption]]
-text = "A claim gives a node responsibility for a piece of work for a limited time."
-start = 8.0408656
-duration = 4.6163463
+text = "It also declares Node capabilities, which describe what its environment provides, such as access through a firewall or an installed module."
+start = 10.7375
+duration = 8.4625
 
 [[scene.caption]]
-text = "If a node fails, another can take over when that claim expires."
-start = 12.657212
-duration = 4.2437501
+text = "Each piece of work says what it requires, and Xmip matches the two."
+start = 19.2
+duration = 4.225
 
 [[scene.caption]]
-text = "The primary Storage node also has standbys that follow its writes."
-start = 16.9009621
-duration = 4.1807693
+text = "Work that requires nothing goes to any node with the right role."
+start = 23.425
+duration = 3.7375
 
 [[scene.caption]]
-text = "During an orderly shutdown, it hands over to a standby."
-start = 21.0817315
-duration = 3.5697116
+text = "Work that requires something goes only to a node that declares it: here, the two Send Ports to the ERP run on the executing node, the one node that declares direct access to the ERP."
+start = 27.1625
+duration = 11.6
 
 [[scene.caption]]
-text = "If it disappears unexpectedly, takeover waits for the required safety interval."
-start = 24.6514432
-duration = 5.4225963
-
-[[scene.caption]]
-text = "Xmip does not guess and risk two active primaries."
-start = 30.0740395
-duration = 3.2197116
+text = "You can run all roles on one node, or distribute them as security boundaries and load require."
+start = 38.7625
+duration = 5.7375
 
 [[scene]]
 file = "scene-09.wav"
 
 [[scene.caption]]
-text = "The same cluster plan supports four deployment models: local processes, containers, virtual machines, and physical machines."
+text = "The same cluster file runs everywhere."
 start = 0.05
-duration = 8.025
+duration = 2.5125
 
 [[scene.caption]]
-text = "Local processes run as separate programs on one computer."
-start = 8.075
-duration = 3.9125
+text = "Local processes are the easiest: each node a program of its own on one computer."
+start = 2.5625
+duration = 5.6375
 
 [[scene.caption]]
-text = "Containers package the running environment."
-start = 11.9875
-duration = 2.9125
+text = "Beyond that, a container, a virtual machine on Hyper-V or VMware, or a physical machine is the same to Xmip."
+start = 8.2
+duration = 7.2125
 
 [[scene.caption]]
-text = "Virtual machines provide separate operating systems, while physical machines provide separate hardware."
-start = 14.9
-duration = 6.325
+text = "Xmip works on all of them, on Windows, macOS, and Linux."
+start = 15.4125
+duration = 3.95
 
 [[scene.caption]]
-text = "For virtual machines, the options include Hyper-V, KVM with libvirt, and VMware."
-start = 21.225
-duration = 6.4375
+text = "Desired State Configuration, DSC, creates the environments from templates."
+start = 19.3625
+duration = 5.525
 
 [[scene.caption]]
 text = "Placement belongs to the environment; the cluster configuration stays the same."
-start = 27.6625
-duration = 5.3625
+start = 24.8875
+duration = 5.225
 
 [[scene.caption]]
-text = "The System Tests exercise the flow as local processes."
-start = 33.025
-duration = 3.8375
+text = "Xmip's own System Tests run the same cluster file as local processes and in containers."
+start = 30.1125
+duration = 5.6375
 
 [[scene.caption]]
-text = "The Systems Tests exercise it across Windows and Linux virtual machines."
-start = 36.8625
-duration = 4.9125
-
-[[scene.caption]]
-text = "Each deployment model has its own security and operational trade-offs."
-start = 41.775
-duration = 4.55
+text = "Each environment has its own security and operational trade-offs."
+start = 35.75
+duration = 4.25
 
 [[scene.caption]]
 text = "Xmip advises; you choose."
-start = 46.325
-duration = 2.1375
+start = 40.0
+duration = 2.1
 
 [[scene]]
 file = "scene-10.wav"
@@ -439,87 +429,87 @@ duration = 2.3076923
 file = "scene-11.wav"
 
 [[scene.caption]]
-text = "Operators can use the Xmip command line, PowerShell, web, desktop, or phone."
+text = "Operators can use the Xmip command line, PowerShell, the web, the desktop app on Windows, or the phone app."
 start = 0.05
-duration = 5.1
+duration = 6.8125
 
 [[scene.caption]]
 text = "All of them read the same operator model."
-start = 5.15
-duration = 2.6375
+start = 6.8625
+duration = 2.625
+
+[[scene.caption]]
+text = "The web and the desktop app show the same ten views, Instances among them, where an operator pauses, retries, dismisses, and replays."
+start = 9.4875
+duration = 8.7625
 
 [[scene.caption]]
 text = "AI assistants can connect through MCP, the Model Context Protocol."
-start = 7.7875
-duration = 4.7375
+start = 18.25
+duration = 4.75
 
 [[scene.caption]]
 text = "It provides a standard way for an assistant to use external tools."
-start = 12.525
-duration = 4.3125
+start = 23.0
+duration = 4.275
 
 [[scene.caption]]
 text = "In Xmip, that access goes through the command line."
-start = 16.8375
-duration = 3.2125
+start = 27.275
+duration = 3.375
 
 [[scene.caption]]
 text = "Health is expressed in words: Fine, Paused, Working, Stressed, Exhausted, or Done."
-start = 20.05
-duration = 5.675
+start = 30.65
+duration = 5.6875
 
 [[scene.caption]]
 text = "If a group is Holding, it identifies the item that needs attention and shows the evidence behind that status."
-start = 25.725
-duration = 6.55
+start = 36.3375
+duration = 6.5125
 
 [[scene]]
 file = "scene-12.wav"
 
 [[scene.caption]]
-text = "Reports present the information Xmip already holds, including audit records and dead messages."
+text = "Reports present the information Xmip already holds."
 start = 0.05
-duration = 5.8514425
+duration = 3.4115385
+
+[[scene.caption]]
+text = "The Audit Report shows what every Xmip program recorded, and the Dead Messages Report shows the messages no Subscription matched."
+start = 3.4615385
+duration = 7.3677887
 
 [[scene.caption]]
 text = "Quests inspect an installation and produce reports from their findings."
-start = 5.9014425
+start = 10.8293273
 duration = 4.3990386
 
 [[scene.caption]]
-text = "The Regulation Quest takes the regulation as a parameter, starting with GDPR, the General Data Protection Regulation."
-start = 10.3004811
-duration = 7.3197118
+text = "The Regulation Quest takes the regulation as a parameter."
+start = 15.2283659
+duration = 3.6177885
 
 [[scene.caption]]
-text = "The same Quest can therefore be directed at a particular set of regulatory requirements."
-start = 17.6201929
-duration = 5.2043271
-
-[[scene.caption]]
-text = "It shows the evidence, the gaps, and the actions needed for each requirement."
-start = 22.82452
-duration = 4.8096155
+text = "Given GDPR, the General Data Protection Regulation, it shows the evidence, the gaps, and the actions needed for each requirement."
+start = 18.8461545
+duration = 7.8485579
 
 [[scene.caption]]
 text = "It does not certify compliance."
-start = 27.6341356
-duration = 2.1620193
+start = 26.6947125
+duration = 2.2120193
 
 [[scene.caption]]
 text = "That assessment remains with your organization."
-start = 29.7961549
+start = 28.9067318
 duration = 3.1004808
 
 [[scene.caption]]
-text = "Firewall, Security, Resilience, and Dependency reports appear in the same list."
-start = 32.8966358
-duration = 4.9519232
-
-[[scene.caption]]
-text = "There are eleven reports, available across the operator surfaces."
-start = 37.848559
-duration = 4.5432693
+text = "Every Report is in one list, on every operator surface."
+start = 32.0072127
+duration = 4.0144232
 
 [[scene]]
 file = "scene-13.wav"
@@ -578,6 +568,11 @@ duration = 4.5322117
 text = "The connection uses mutual TLS: both sides prove their identity, and the traffic is encrypted."
 start = 49.8927902
 duration = 6.477404
+
+[[scene.caption]]
+text = "Every sign-in mechanism, mutual TLS among them, is a module of its own, which checks an identity coming in and presents one going out."
+start = 56.3701943
+duration = 7.7884618
 
 [[scene]]
 file = "scene-14.wav"
@@ -646,14 +641,14 @@ start = 0.05
 duration = 5.4187502
 
 [[scene.caption]]
-text = "Its target is less than a millisecond."
+text = "That work stays under a millisecond."
 start = 5.4687502
-duration = 2.5740385
+duration = 2.5240385
 
 [[scene.caption]]
 text = "In the recorded test, a stream was carried into and out of one node."
-start = 8.0427887
-duration = 4.216827
+start = 7.9927887
+duration = 4.266827
 
 [[scene.caption]]
 text = "Xmip's own work took a median of four hundred and thirty microseconds across twenty runs."
@@ -666,18 +661,18 @@ start = 17.3437506
 duration = 3.3533655
 
 [[scene.caption]]
-text = "As of November twenty-eighth, the assembled service includes eighty-six of the eighty-eight declared transports."
+text = "As of December fifth, the assembled service includes eighty-six transports."
 start = 20.6971161
-duration = 6.2620194
+duration = 5.0000001
 
 [[scene.caption]]
 text = "Each has been verified carrying data through a node to its destination."
-start = 26.9591356
+start = 25.6971163
 duration = 4.0985578
 
 [[scene.caption]]
 text = "Some transports depend on Linux interfaces, so the available set depends on the operating system."
-start = 31.0576934
+start = 29.7956741
 duration = 6.0697117
 
 [[scene]]
@@ -686,39 +681,34 @@ file = "scene-16.wav"
 [[scene.caption]]
 text = "Xmip brings messaging, configuration, and operations together."
 start = 0.05
-duration = 4.35
+duration = 4.275
 
 [[scene.caption]]
 text = "Accepted messages are accounted for."
-start = 4.4
-duration = 2.6625
+start = 4.325
+duration = 2.7375
 
 [[scene.caption]]
 text = "Configuration is readable."
 start = 7.0625
-duration = 2.0875
+duration = 2.1625
 
 [[scene.caption]]
 text = "Work runs where the required capabilities are available."
-start = 9.15
-duration = 3.5875
+start = 9.225
+duration = 3.475
 
 [[scene.caption]]
 text = "Operators see the same evidence across their tools."
-start = 12.7375
-duration = 3.4
+start = 12.7
+duration = 3.3
 
 [[scene.caption]]
-text = "The getting-started guide walks you through a working integration on your own computer."
-start = 16.1375
-duration = 4.8375
-
-[[scene.caption]]
-text = "The platform is built and continues to develop toward general availability."
-start = 20.975
-duration = 4.625
+text = "The getting-started guide takes you from nothing to an Xmip node on your own computer that carries a file from one folder to another, while you watch it in the web view."
+start = 16.0
+duration = 9.05
 
 [[scene.caption]]
 text = "Thank you for watching."
-start = 25.6
-duration = 1.4875
+start = 25.05
+duration = 1.525

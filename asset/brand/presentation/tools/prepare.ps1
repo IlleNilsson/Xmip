@@ -8,8 +8,11 @@
 .DESCRIPTION
     The editorial source is story.toml; audio/timing.toml holds each section's
     voice track and its sentence timing. Every mode first refuses a story and a
-    timing whose numbers of sections differ, and a project source a section
-    cites that is not a file of the repository.
+    timing whose numbers of sections differ, a project source a section
+    cites that is not a file of the repository, and a section whose shown or
+    spoken text says what Xmip will do rather than what it does: not yet,
+    has to be, will be, planned, general availability, in development and the
+    like.
 
     With no switch, the working area .ai-interaction/presentation is made ready
     to render: build/story.json, the story as JSON transfer data; the host
@@ -62,6 +65,8 @@ $ErrorActionPreference = 'Stop'
 [string] $script:Root = (Resolve-Path -LiteralPath (Join-Path $script:Material '../../..')).Path
 [string] $script:Work = Join-Path $script:Root '.ai-interaction/presentation'
 [System.Text.Encoding] $script:Utf8 = [System.Text.UTF8Encoding]::new($false)
+[string] $script:Uncertain = '(?i)\b(not yet|(has|have|is|are) to be|(will|would|shall) be|yet to|planned|roadmap|' +
+    'general availability|not GA|in development|under development|coming soon|eventually|in the future|toward GA)\b'
 
 function Read-PresentationToml {
     # The estate's one TOML reader, in the module's own scope.
@@ -92,6 +97,14 @@ function Get-PresentationStory {
         foreach ($source in @($section['sources'])) {
             if (-not (Test-Path -LiteralPath (Join-Path $script:Root $source) -PathType Leaf)) {
                 throw "REFUSED. Missing project source: $source"
+            }
+        }
+
+        # The material says what Xmip does, never what it will do (the owner,
+        # 2026-12-05: "I want the presentation and video to be certain").
+        foreach ($field in 'headline', 'screen', 'narration', 'alt', 'note', 'accessibility_notes') {
+            if ($section.Contains($field) -and [string] $section[$field] -match $script:Uncertain) {
+                throw "REFUSED. Section '$($section['title'])' $field says '$($Matches[0])': say what Xmip does."
             }
         }
     }

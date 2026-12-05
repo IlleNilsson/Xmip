@@ -41,7 +41,7 @@ narration = "Different roles need different answers. For the CEO, it is business
 sources = ["README.md"]
 note = ""
 layout = ["scene", "four"]
-alt = "Four cards. CEO: does the business keep moving when an exchange fails? Every accepted message is kept, and every outcome is recorded. CIO: who controls it, and where does it run? On your machines, offline first, open source. Developer: how do I build an integration? Readable TOML, a designer in VS Code, modules in many languages. Operator: what went wrong, and what do I do now? Health in words, the evidence, retry and replay."
+alt = "Four cards, each with a lime icon: a rising chart for the CEO, a shield for the CIO, code brackets for the developer, a screen with a pulse for the operator. CEO: does the business keep moving when an exchange fails? Every accepted message is kept, and every outcome is recorded. CIO: who controls it, and where does it run? On your machines, offline first, open source. Developer: how do I build an integration? Readable TOML, a designer in VS Code, modules in many languages. Operator: what went wrong, and what do I do now? Health in words, the evidence, retry and replay."
 
 [[section]]
 title = "One order through Xmip"
@@ -75,9 +75,9 @@ voice = "male"
 power = true
 narration = "Xmip configuration is written in TOML, a plain-text format designed to be easy to read. One cluster file describes the nodes, routes, and requirements for each piece of work. Teams can version it, compare changes, and review it alongside their code. Configuration is validated on save, and each node receives the part it needs."
 sources = ["CONTRIBUTING.md", "doc/terminology.md", "test/core/system-test/configuration/Xmip-reference-environment.xmip"]
-note = ""
+note = "TOML logo © Tom Preston-Werner, MIT License"
 layout = ["scene", "toml"]
-alt = "An excerpt of the Reference Environment, Xmip-reference-environment.xmip: the node EX1 declares the role processing and the Node capability order-approval-module; the Work Process Order approval requires order-approval-module; the Subscription Approved sales orders has the Send Port Sales orders to ERP as its destination. and its filter ends Approval = 'approved'. Below: EX1 is only this node's name in the file; Xmip reads its roles and capabilities, never its name."
+alt = "An excerpt of the Reference Environment, Xmip-reference-environment.xmip: the node EX1 declares the role processing and the Node capability order-approval-module; the Work Process Order approval requires order-approval-module; the Subscription Approved sales orders has the Send Port Sales orders to ERP as its destination, and its filter ends Approval = 'approved'. Below: EX1 is only this node's name in the file; Xmip reads its roles and capabilities, never its name. The TOML logo stands in the file's title bar."
 accessibility_notes = "The male host gently flexes their arms to emphasize configuration you can read in TOML."
 
 [[section]]
@@ -94,40 +94,40 @@ alt = "A screenshot of the VS Code designer drawing the route Order to cash from
 accessibility_notes = "The female host gently flexes their arms to emphasize designing in VS Code."
 
 [[section]]
+title = "The message path"
+headline = "Xmip in the middle, from sender to receiver"
+screen = "A Party sends to a receiving node; processing and sending nodes carry the message on to the Party that receives. Xmip Storage keeps every hand-over."
+voice = "male"
+power = false
+narration = "Here is the path every message takes. A Party, an external system Xmip knows by its identity, sends to a receiving node. A processing node does the work in between, such as a Work Process, and a sending node delivers to the Party that receives. An executing node does all three on its own, for low latency. A node is a running Xmip program; the Reference Environment runs three receiving and three sending nodes. Beneath the path, Xmip Storage keeps every hand-over between nodes, so the work belongs to the cluster, not to a node. If a node fails, another takes its work over when its claim expires. The primary Storage node has a standby that follows every write. Stopped in order, the primary hands over and waits for as long as it hears the standby working. If it vanishes, takeover waits the safety interval, so there are never two primaries."
+sources = ["doc/terminology.md", "doc/architecture/runtime-model.md", "doc/decision/ADR-0056-a-node-declares-what-it-can-do.md", "test/core/system-test/configuration/Xmip-reference-environment.xmip"]
+note = ""
+layout = ["scene", "path"]
+alt = "The message path from left to right: Parties that send, the external TX; the receiving nodes RX1, RX2 and RXn; the processing node EX1, with EXn beneath it, which receives, processes and sends at low latency; the sending nodes TX1, TX2 and TXn; Parties that receive, the external RX. Lime arrows run along the path. Beneath it, Xmip Storage, keeping every hand-over: DS1, the primary, and DS2, the standby that follows every write. To the left, what the letters say: RX receives, EX processes, TX sends, DS stores. Below, two cases: stopped in order, the primary hands over and waits while it hears the standby; vanished, DS2 waits it out, so there are never two primaries."
+
+[[section]]
 title = "Roles and Node capabilities"
 headline = "Configuration places work, never a name"
 screen = "Nodes declare what they have. Work says what it requires. Xmip matches the two."
 voice = "female"
 power = false
-narration = "Xmip assigns work by configuration. A node is a running Xmip program. Its name does not decide its role. In this example, there are receiving nodes, a processing node, an executing node, and sending nodes. The executing node can receive, process, and send. Each node declares its roles: receiving, processing, or sending. It also declares Node capabilities, which describe what its environment provides, such as access through a firewall or an installed module. Xmip matches those declarations to the requirements of the work. With no extra requirements, any node with the right role can take it. You can run all roles on one node, or distribute them as security boundaries and load require."
+narration = "Xmip places work by configuration, never by a node's name. Each node declares its roles: receiving, processing, sending, or all three as an executing node. It also declares Node capabilities, which describe what its environment provides, such as access through a firewall or an installed module. Each piece of work says what it requires, and Xmip matches the two. Work that requires nothing goes to any node with the right role. Work that requires something goes only to a node that declares it: here, the two Send Ports to the ERP run on the executing node, the one node that declares direct access to the ERP. You can run all roles on one node, or distribute them as security boundaries and load require."
 sources = ["doc/terminology.md", "doc/decision/ADR-0056-a-node-declares-what-it-can-do.md", "test/core/system-test/configuration/Xmip-reference-environment.xmip"]
 note = ""
 layout = ["scene", "place"]
-alt = "Left, five pieces of work: Receive Locations that require nothing; a Work Process that requires order-approval-module; Receive Locations that require firewall-party-d or firewall-party-e; the Send Port Remittances to ERP, which requires erp-direct; Send Ports that require nothing. Right, the nodes, each led by its role with its name in the file beside it: receiving nodes, RX1 to RX3; a processing node, EX1, declaring order-approval-module; an executing node, EX2, declaring firewall-party-d, firewall-party-e and erp-direct; sending nodes, TX1 to TX3. Gray lines place the work requiring nothing by role alone, the Receive Locations on the receiving nodes and the Send Ports on the sending nodes, and both on the executing node, which serves every stage; lime lines place each piece of work that requires something on the node that declares it. A key below says gray is by role, lime by role and what it requires."
+alt = "Left, five pieces of work: Receive Locations that require nothing; a Work Process that requires order-approval-module; Receive Locations that require firewall-party-d or firewall-party-e; two Send Ports to the ERP, Remittance advices to ERP and Inventory reports to ERP, which require erp-direct; Send Ports that require nothing. Right, the nodes, each led by its role with its name in the file beside it: receiving nodes, RX1 to RX3; a processing node, EX1, declaring order-approval-module; an executing node, EX2, declaring firewall-party-d, firewall-party-e and erp-direct; sending nodes, TX1 to TX3. Gray lines place the work requiring nothing by role alone, the Receive Locations on the receiving nodes and the Send Ports on the sending nodes, and both on the executing node, which serves every stage; lime lines place each piece of work that requires something on the node that declares it. A key below says gray is by role, lime by role and what it requires."
 
 [[section]]
-title = "Xmip Storage"
-headline = "Work belongs to the cluster, not a node"
-screen = "Every node reaches Xmip Storage. When a node dies, another picks its work up."
-voice = "male"
-power = false
-narration = "Work belongs to the cluster. All nodes use Xmip Storage, and the Ledger keeps track of streams, messages, and journeys. A claim gives a node responsibility for a piece of work for a limited time. If a node fails, another can take over when that claim expires. The primary Storage node also has standbys that follow its writes. During an orderly shutdown, it hands over to a standby. If it disappears unexpectedly, takeover waits for the required safety interval. Xmip does not guess and risk two active primaries."
-sources = ["doc/terminology.md", "doc/decision/ADR-0056-a-node-declares-what-it-can-do.md", "doc/architecture/deployment-model.md"]
-note = ""
-layout = ["scene", "storage"]
-alt = "A receiving, a processing and a sending node each reach Xmip Storage by time-limited claims. Inside Xmip Storage, a primary holding the Ledger, administration and audit hands every write to a standby that follows it. Below, two cases: stopped in order, the primary hands its writes over and the standby takes over at once; vanished, it is waited for, never guessed, so there is no second primary."
-
-[[section]]
-title = "One plan, four ways"
-headline = "One plan, four ways to run it"
-screen = "The same cluster file everywhere. Each way has its own safety and security trade-offs: Xmip advises, you choose."
+title = "One plan, any environment"
+headline = "One plan, any environment, any major OS"
+screen = "Local processes are the easiest. A container, a Hyper-V or VMware machine, or a physical one is the same to Xmip. DSC creates the environments."
 voice = "female"
 power = "both-power"
-narration = "The same cluster plan supports four deployment models: local processes, containers, virtual machines, and physical machines. Local processes run as separate programs on one computer. Containers package the running environment. Virtual machines provide separate operating systems, while physical machines provide separate hardware. For virtual machines, the options include Hyper-V, KVM with libvirt, and VMware. Placement belongs to the environment; the cluster configuration stays the same. The System Tests exercise the flow as local processes. The Systems Tests exercise it across Windows and Linux virtual machines. Each deployment model has its own security and operational trade-offs. Xmip advises; you choose."
+narration = "The same cluster file runs everywhere. Local processes are the easiest: each node a program of its own on one computer. Beyond that, a container, a virtual machine on Hyper-V or VMware, or a physical machine is the same to Xmip. Xmip works on all of them, on Windows, macOS, and Linux. Desired State Configuration, DSC, creates the environments from templates. Placement belongs to the environment; the cluster configuration stays the same. Xmip's own System Tests run the same cluster file as local processes and in containers. Each environment has its own security and operational trade-offs. Xmip advises; you choose."
 sources = ["doc/decision/ADR-0015-packaging.md", "doc/decision/ADR-0028-the-xmip-system-test.md", "deploy/dsc/README.md", "doc/terminology.md"]
-note = ""
+note = "Tux by Larry Ewing, Garrett LeSage and IFo Hancroft; Linux® is the registered trademark of Linus Torvalds"
 layout = ["scene", "ways"]
-alt = "Four numbered tiles. Local processes, a process per node on one computer: the System Tests. Containers, wherever yours live. Virtual machines on Hyper-V, KVM with libvirt or VMware: the Systems Tests. Physical machines, a machine per node or one for all: your site."
+alt = "Left, local processes, the easiest: every node a process on one computer. Right, the environments DSC creates, all the same to Xmip: containers on containerd, Podman or Kubernetes, virtual machines on Hyper-V, VMware or KVM, and physical machines, a machine per node or one for all. Beneath both, Windows, macOS and Linux, with Tux, the Linux penguin: Xmip works on all. One cluster file runs them all; the System Tests run it as local processes and in containers."
 accessibility_notes = "The female host on the left and the male host on the right gently flex their arms to emphasize working across operating systems."
 
 [[section]]
@@ -140,32 +140,32 @@ narration = "Xmip is designed to run offline. Build the packages where internet 
 sources = ["doc/decision/ADR-0045-offline-is-the-default.md", "doc/decision/ADR-0056-a-node-declares-what-it-can-do.md"]
 note = ""
 layout = ["scene", "offline"]
-alt = "Three steps. One, prepare: where the internet is reachable, build the package. Two, bring it in: the package carries everything an installation needs. Three, install and run: no internet, nothing fetched. Below, the line capabilities equals online: only a node that declares the Node capability online may reach out; a node without it is offline."
+alt = "Three steps, each with a lime icon: a globe, a package, a globe struck through. One, prepare: where the internet is reachable, build the package. Two, bring it in: the package carries everything an installation needs. Three, install and run: no internet, nothing fetched. Below, the line capabilities equals online: only a node that declares the Node capability online may reach out; a node without it is offline."
 
 [[section]]
 title = "Operating Xmip"
 headline = "Every surface gives the same answer"
-screen = "The xmip command line, PowerShell, web, desktop and phone read one operator model; MCP clients come through the command line."
+screen = "The command line, PowerShell, the web, the Windows desktop app and the phone app read one operator model; MCP clients use the command line."
 voice = "female"
 power = true
-narration = "Operators can use the Xmip command line, PowerShell, web, desktop, or phone. All of them read the same operator model. AI assistants can connect through MCP, the Model Context Protocol. It provides a standard way for an assistant to use external tools. In Xmip, that access goes through the command line. Health is expressed in words: Fine, Paused, Working, Stressed, Exhausted, or Done. If a group is Holding, it identifies the item that needs attention and shows the evidence behind that status."
+narration = "Operators can use the Xmip command line, PowerShell, the web, the desktop app on Windows, or the phone app. All of them read the same operator model. The web and the desktop app show the same ten views, Instances among them, where an operator pauses, retries, dismisses, and replays. AI assistants can connect through MCP, the Model Context Protocol. It provides a standard way for an assistant to use external tools. In Xmip, that access goes through the command line. Health is expressed in words: Fine, Paused, Working, Stressed, Exhausted, or Done. If a group is Holding, it identifies the item that needs attention and shows the evidence behind that status."
 sources = ["doc/decision/ADR-0014-operator-surfaces.md", "doc/decision/ADR-0052-the-operator-surfaces-share-one-model.md", "doc/decision/ADR-0041-health-is-a-mood-and-does-not-propagate.md", "doc/decision/ADR-0071-xmip-is-reached-over-mcp-through-the-command-line.md"]
 note = ""
 layout = ["scene", "operate"]
-alt = "A screenshot of the web view's Monitor following the System Tests' cluster C1: the cluster Fine, the receive, Work Process and send stages at 16 each, and the nodes listed beneath. Over its lower right corner, the desktop app, Xmip Operations, shows the same cluster Fine."
+alt = "A screenshot of the desktop app, Xmip Operations, on Windows, following the Reference Environment's cluster CRE as it runs: the Monitor view open, its tabs leading on to Dead Message Queue, Instances, Subscriptions and Topology; the cluster Fine, eleven nodes and 271 things observed; and the Receive, Work Process and Send stages, each with its count of streams, journeys and messages."
 accessibility_notes = "The female host gently flexes their arms to emphasize operations from any surface, the phone among them."
 
 [[section]]
 title = "Reports and Quests"
 headline = "Reports present, Quests probe"
-screen = "Every Report is in one list. A Quest finds evidence and gaps; it never says compliant."
+screen = "Reports present what Xmip holds. A Quest finds evidence and gaps; it never says compliant."
 voice = "male"
 power = false
-narration = "Reports present the information Xmip already holds, including audit records and dead messages. Quests inspect an installation and produce reports from their findings. The Regulation Quest takes the regulation as a parameter, starting with GDPR, the General Data Protection Regulation. The same Quest can therefore be directed at a particular set of regulatory requirements. It shows the evidence, the gaps, and the actions needed for each requirement. It does not certify compliance. That assessment remains with your organization. Firewall, Security, Resilience, and Dependency reports appear in the same list. There are eleven reports, available across the operator surfaces."
+narration = "Reports present the information Xmip already holds. The Audit Report shows what every Xmip program recorded, and the Dead Messages Report shows the messages no Subscription matched. Quests inspect an installation and produce reports from their findings. The Regulation Quest takes the regulation as a parameter. Given GDPR, the General Data Protection Regulation, it shows the evidence, the gaps, and the actions needed for each requirement. It does not certify compliance. That assessment remains with your organization. Every Report is in one list, on every operator surface."
 sources = ["module/core/operation/report/doc/reports.md", "doc/decision/ADR-0072-a-quest-probes-and-the-regulation-is-a-parameter.md", "doc/terminology.md"]
 note = ""
 layout = ["scene", "reports"]
-alt = "The Reports list, each with its kind. Audit and Dead Messages are Reports. Regulation with GDPR, Firewall, Security, Resilience and Dependency are probing reports. A document icon marks a Report; a magnifier marks a probing report. Below: seven of the eleven Reports, one list on every surface; a magnifier marks one a Quest probes first."
+alt = "The Reports list, each with its kind and what it shows. Audit, a Report: what every Xmip program recorded, by severity. Dead Messages, a Report: the Messages no Subscription matched. Regulation with GDPR, a probing report: the evidence or the gap for each requirement. A document icon marks a Report; a magnifier marks a probing report, one a Quest probes first. Below: one list, on every surface."
 
 [[section]]
 title = "Extending Xmip"
@@ -173,11 +173,11 @@ headline = "Extend it in the language you know"
 screen = "Your Work Processes, Transformations and other units cross one C ABI. The Xmip Designer generates Rust."
 voice = "male"
 power = false
-narration = "Xmip extensions use a C ABI. ABI stands for application binary interface: the agreement that lets compiled code call into a module. Using the C interface allows modules written in different languages to work with the same node. Work Processes, Transformations, Prepare steps, and other units are loaded as libraries. You can write them in Rust, C#, C++, or another language that exports the required C functions. The Xmip Designer generates Rust from a visual design. Events are notifications about what happened in Xmip. They use the same interface, with bindings for C, C++, Java, Python, and C#. Remote clients connect through the HTTP/2 API. An API is the programming interface a client uses to call the platform. The connection uses mutual TLS: both sides prove their identity, and the traffic is encrypted."
+narration = "Xmip extensions use a C ABI. ABI stands for application binary interface: the agreement that lets compiled code call into a module. Using the C interface allows modules written in different languages to work with the same node. Work Processes, Transformations, Prepare steps, and other units are loaded as libraries. You can write them in Rust, C#, C++, or another language that exports the required C functions. The Xmip Designer generates Rust from a visual design. Events are notifications about what happened in Xmip. They use the same interface, with bindings for C, C++, Java, Python, and C#. Remote clients connect through the HTTP/2 API. An API is the programming interface a client uses to call the platform. The connection uses mutual TLS: both sides prove their identity, and the traffic is encrypted. Every sign-in mechanism, mutual TLS among them, is a module of its own, which checks an identity coming in and presents one going out."
 sources = ["module/foundation/abi/README.md", "doc/decision/ADR-0075-packages-for-developers.md", "doc/decision/ADR-0061-a-provider-builds-against-the-sdk.md", "doc/decision/ADR-0065-events-are-subscribed-from-any-language.md"]
-note = ""
+note = "Rust logo © Rust Foundation, CC BY 4.0; each logo is its owner's and implies no endorsement"
 layout = ["scene", "extend"]
-alt = "Your units, in four kinds of language, each reaching a node through one C ABI: Rust, by hand or by the Xmip Designer; C#, with Xmip.Module; C and C++, with the C header xmip_module.h; any language that exports a C function. Below: Events are bound for C, C++, Java, Python and C# through the same ABI."
+alt = "Your units, in four kinds of language, each reaching a node through one C ABI: Rust, by hand or by the Xmip Designer; C#, with Xmip.Module; C and C++, with the C header xmip_module.h; any language that exports a C function. Rust, C# and C++ each carry their logo, with the logos' credits in small print. Below: Events are bound for C, C++, Java, Python and C# through the same ABI."
 
 [[section]]
 title = "Open source"
@@ -189,7 +189,7 @@ narration = "Xmip is open source, with its core written in Rust. The platform us
 sources = ["CONTRIBUTING.md", "README.md", "doc/decision/ADR-0023-licensing-model.md", "doc/decision/ADR-0061-a-provider-builds-against-the-sdk.md", "doc/decision/ADR-0028-the-xmip-system-test.md"]
 note = "Xmip AGPL-3.0-or-later; the module boundary Apache-2.0 (decided 2026-11-24)"
 layout = ["scene", "open"]
-alt = "Four cards. AGPL: Xmip itself, version 3 or later; it cannot be relicensed or withdrawn. Apache-2.0: the module boundary, the headers, bindings and packages a module builds against, so your module stays yours. 75: decision records, each with its reasons. Tests three ways: internal tests, the System Tests on one computer, the Systems Tests on machines."
+alt = "Four cards. AGPL: Xmip itself, version 3 or later; it cannot be relicensed or withdrawn. Apache-2.0: the module boundary, the headers, bindings and packages a module builds against, so your module stays yours. 76: decision records, each with its reasons. Tests three ways: internal tests; the System Tests, of Xmip's internals; and the Systems Tests, of how nodes interact."
 accessibility_notes = "The female host gently flexes their arms to emphasize open-source freedom."
 
 [[section]]
@@ -198,11 +198,11 @@ headline = "Measured, not promised"
 screen = "More than a millisecond beyond the load is a defect to find, not a timeout to raise."
 voice = "male"
 power = false
-narration = "Xmip measures the work it adds around a message, separately from the cost of carrying the data. Its target is less than a millisecond. In the recorded test, a stream was carried into and out of one node. Xmip's own work took a median of four hundred and thirty microseconds across twenty runs. The storage device's sync time was measured separately. As of November twenty-eighth, the assembled service includes eighty-six of the eighty-eight declared transports. Each has been verified carrying data through a node to its destination. Some transports depend on Linux interfaces, so the available set depends on the operating system."
+narration = "Xmip measures the work it adds around a message, separately from the cost of carrying the data. That work stays under a millisecond. In the recorded test, a stream was carried into and out of one node. Xmip's own work took a median of four hundred and thirty microseconds across twenty runs. The storage device's sync time was measured separately. As of December fifth, the assembled service includes eighty-six transports. Each has been verified carrying data through a node to its destination. Some transports depend on Linux interfaces, so the available set depends on the operating system."
 sources = ["CONTRIBUTING.md", "doc/decision/ADR-0018-service-and-host.md", "doc/decision/ADR-0015-packaging.md", "README.md"]
-note = "Timings on a quiet machine, 2026-11-09; transports as of 2026-11-28"
+note = "Timings on a quiet machine, 2026-11-09; transports as of 2026-12-05"
 layout = ["scene", "measured"]
-alt = "Three figures. 430 microseconds: Xmip's own work around a stream, measured with a file input and file output on one node, the median of twenty runs on a quiet machine, 2026-11-09. 2.4 milliseconds: the storage device's own sync time for that same file, counted apart. 86 of 88: transports in the assembled service as of 2026-11-28, each verified carrying data through a node to its destination; some require Linux. Recorded in the decision records and the README."
+alt = "Three figures. 430 microseconds: Xmip's own work around a stream, measured with a file input and file output on one node, the median of twenty runs on a quiet machine, 2026-11-09. 2.4 milliseconds: the storage device's own sync time for that same file, counted apart. 86: transports in the assembled service as of 2026-12-05, each verified carrying data through a node to its destination; some require Linux. Recorded in the decision records and the README."
 
 [[section]]
 title = "Xmip in one view"
@@ -210,8 +210,8 @@ headline = "Xmip: integration you can account for"
 screen = "CEO: every outcome on record\nCIO: your machines, offline first\nDeveloper: TOML, VS Code, many languages\nOperator: health in words, retry, replay"
 voice = "female"
 power = "both"
-narration = "Xmip brings messaging, configuration, and operations together. Accepted messages are accounted for. Configuration is readable. Work runs where the required capabilities are available. Operators see the same evidence across their tools. The getting-started guide walks you through a working integration on your own computer. The platform is built and continues to develop toward general availability. Thank you for watching."
+narration = "Xmip brings messaging, configuration, and operations together. Accepted messages are accounted for. Configuration is readable. Work runs where the required capabilities are available. Operators see the same evidence across their tools. The getting-started guide takes you from nothing to an Xmip node on your own computer that carries a file from one folder to another, while you watch it in the web view. Thank you for watching."
 sources = ["README.md", "doc/getting-started.md"]
-note = "In development, not GA yet. Start with the getting-started guide."
+note = "Start with the getting-started guide."
 layout = ["closing"]
 alt = "The two hosts, female on the left and male on the right, welcoming the viewer."

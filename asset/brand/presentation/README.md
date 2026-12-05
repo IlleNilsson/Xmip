@@ -56,6 +56,87 @@ The owner subsequently selected Microsoft Emma and Brian, approving their natura
 pitch and Brian at four percent faster. These replace the earlier voices and pitch
 processing. Both hosts have matched loudness; Emma speaks first.
 
+On 2026-12-05 both formats and the Reference Environment deck were brought to
+the estate's state of that day (the owner, 2026-12-05: *The presentation and
+video have to be updated to current status.*). A primary of Xmip Storage
+stopped in order hands over and waits for as long as it hears its standby
+working (ADR-0056); the System Tests and the Systems Tests each run as local
+processes, in containers and on virtual machines; the web and the desktop
+show the same ten views, Instances among them; Audit, Dead Messages and
+Regulation are the Reports available; every sign-in mechanism is a module of
+its own that checks an identity coming in and presents one going out
+(ADR-0019, ADR-0068); the decision records number 76; the two Send Ports to
+the ERP require the executing node's erp-direct; and the getting-started
+guide ends with a file carried from one folder to another while the web view
+watches. The Reference Environment deck names the cluster CRE, every machine
+`XMIP-<name>` with its system and its most memory, the developer machines
+XMIP-DEV01 and XMIP-DEV02, the operator machine XMIP-OP1 running the node OP1
+and XMIP-DC01 as the way out for RX1 and TX3, as its file does. Scenes 8, 9,
+11, 12, 13, 15 and 16 were voiced again with the same service, voices and
+rates; the other nine tracks were kept as they were.
+
+Later on 2026-12-05 the overview was made certain (the owner, 2026-12-05:
+*I want the presentation and video to be certain. No more 'has to be built'
+or 'has to be designed'*). The Reports scene shows the three Reports Xmip
+has, Audit, Dead Messages and Regulation with GDPR, each with what it shows,
+and no longer the ones not built; *Measured* counts the 86 transports in the
+service, not 86 of 88; the closing drops its general-availability sentence
+and its *not GA yet*. Scenes 12, 15 and 16 were voiced again with the same
+service, voices and rates. `tools/prepare.ps1` refuses, in every mode, a
+section whose shown or spoken text says what Xmip will do rather than what it
+does.
+
+That evening both decks were brought to the estate and to each other (the
+owner, 2026-12-05: *Both presentations are lagging and are not equivalent.
+Read up and redo*; *Make the presentation and video more graphical, use
+logos and what not*). The overview takes the Reference Environment map as
+its model: a new scene 7, *Xmip in the middle, from sender to receiver*,
+draws the message path as the map does, Parties sending to RX nodes, EX1
+between, TX nodes delivering to the Parties that receive, EXn doing all
+three at low latency, and Xmip Storage beneath keeping every hand-over; it
+takes the place of the Storage scene, and *Configuration places work* moves
+to scene 8. Scene 9 and the deck's last slide say the ways to run as the
+owner said them: local processes the easiest, a container, a Hyper-V or
+VMware machine or a physical one the same to Xmip, DSC creating the
+environments, on Windows, macOS and Linux (ADR-0015, amendment 2026-12-05).
+The operator scene shows the Windows desktop app over the Reference
+Environment's running roll, cluster CRE, its status bar cropped off; the
+decision records number 76. The Reference Environment deck's functions
+slide lists the functions Xmip has, Events, Audit, Reports and Quests and
+Retention, with no State column. Figures gained drawn icons and the logos
+their owners allow: Rust, C# and C++ in scene 13, TOML in scene 5 and Tux in
+scene 9. Windows, macOS, Hyper-V, VMware, the container engines and most
+transports' owners allow no logo in a product's material without their
+written permission, so they stay words. Scenes 7, 8, 9 and 11 were voiced
+again.
+
+A fresh reader then checked both decks against the estate and each other.
+The Reference Environment runs three receiving and three sending nodes, not
+three of each; the System Tests' runs on record are local processes and
+containers; the phone app is Android's; external systems are Parties in both
+decks; the message path spells out RX, EX, TX and DS, and the inner EXn of
+the map became *More EX*, so EXn names the low-latency node alone. Scenes 7
+and 9 were voiced again.
+
+### Logo credits
+
+Each logo is unmodified, its owner's, and implies no endorsement of Xmip.
+
+- **Rust**: the Rust logo by the Rust Foundation, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), its white
+  outline variant from the Rust artwork repository.
+- **C#**: the .NET language icon from the .NET brand repository, provided to
+  represent the .NET languages.
+- **C++**: the Standard C++ Foundation's logo, used as its terms of use
+  allow.
+- **TOML**: the TOML logo, Copyright (c) Tom Preston-Werner, MIT License.
+- **Tux**: by Larry Ewing (<lewing@isc.tamu.edu>) with The GIMP, vector by
+  Garrett LeSage and IFo Hancroft. Linux® is the registered trademark of
+  Linus Torvalds in the U.S. and other countries.
+
+The figures of scenes 5, 9 and 13 carry their logos' credits in small print,
+so the video shows them too; the slide notes repeat them.
+
 ## Edit
 
 `story.toml` is the shared editorial source, in TOML. Each section is one
@@ -90,6 +171,12 @@ The logo stays in [the brand directory](../README.md).
   and cross-operating-system working. Do not turn these into exclusivity claims.
 - Keep architecture, working capabilities and validation milestones accurate,
   while concentrating on what Xmip offers its audience.
+- Be certain: say what Xmip does today. Nothing that has to be built or has to
+  be designed, nothing not yet available, no plan and no general-availability
+  date; what Xmip lacks is left out. `tools/prepare.ps1` refuses such words.
+- Show a logo only where its owner's terms allow it in a product's material,
+  unmodified and credited as those terms ask, on the slide and in
+  [the logo credits](#logo-credits); otherwise write the name.
 - Keep flex poses modest, with visible rounded biceps and restrained shoulders.
 - Keep flex poses visual. Do not announce a "flex moment" in narration.
   Describe the poses in each affected slide's notes for accessibility; keep
@@ -131,6 +218,20 @@ carries no fallback for viewers without SVG support. On 2026-11-23 the same
 recipes ran on VS Code's own Node.js (`ELECTRON_RUN_AS_NODE`), with
 playwright-core installed into the working area driving the installed
 Microsoft Edge, never a downloaded browser.
+
+Since 2026-12-05 the recipes are PowerShell 7 alone, with no JavaScript (the
+owner, 2026-12-05: *PowerShell then, we do not use JavaScript.*). The
+narration is requested from Microsoft Edge's online Read Aloud service, the
+protocol the edge-tts package speaks, over .NET's own WebSocket client, a
+scene at a time with its sentence boundaries. A figure is drawn from its SVG
+to a PNG by the installed Microsoft Edge's own command line, headless. The
+deck is brought to the story through PowerPoint's COM automation. The video is
+drawn by ffmpeg filter graphs over the deck's exported slides: the hosts
+overlaid where the slide places them, swaying and turning to their flex pose,
+each scene fading in and out, the captions drawn from the sentence timing and
+the progress bar beneath them; each scene is drawn losslessly and the whole
+encoded once, H.264 High at CRF 30 in BT.709, with AAC at 128 kb/s, 48 kHz
+stereo.
 
 The preparation helper is PowerShell 7, reading the TOML through the estate
 module's one reader. From the root:

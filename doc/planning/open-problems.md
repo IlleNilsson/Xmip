@@ -5366,6 +5366,37 @@ file family's sequence (`transport::claim::Claimant::place`) in their own
 words — SMB2's rename by `SET_INFO` with `FileRenameInformation` and
 `ReplaceIfExists`, NFS's `RENAME`, which replaces — with a test each.
 
+## 326. DSC creates no VMware machines
+
+**At GA:** required. The owner, 2026-12-05: *Local processes are the
+easiest, Containers, Hyper-V or VMware is the same, container or not.
+Environments are created by DSC*; *VMware ... It should be sorted by DSC*.
+A VMware machine is the same to Xmip as a Hyper-V one, but
+`Deploy-XmipEnvironment` takes `-Hypervisor hyperv` or `libvirt` alone, and
+`deploy/dsc/machine` holds `hyperv` and `libvirt` templates, none for VMware.
+
+Found 2026-12-05 bringing the presentations to the estate. Needed: VMware
+Workstation Pro (free for every use) on a Windows host, `deploy/dsc/machine/vmware`
+beside the other two, driven by its `vmrun` command line, `-Hypervisor vmware`,
+and the Systems Tests run once on it. The install is the owner's, with
+elevation.
+
+Size: medium, two to three days once VMware Workstation Pro is installed.
+
+## 327. The Desktop's Monitor scrolls itself sideways while it settles
+
+**At GA:** required. A window narrower than the tabs opens the Monitor
+scrolled by about a tab's width some seconds after it starts, cutting off
+the logo, the filter's label and the health line's left edge.
+
+Found 2026-12-05 taking the overview's screenshot: the Desktop app over the
+Reference Environment's roll, its window 1600 pixels wide at 150 percent,
+drawn after 8 seconds unscrolled and after 20 or 30 seconds scrolled, twice
+by a different amount. Needed: find what scrolls the page (a tab or the
+live view brought into view) and keep the page where the operator left it.
+
+Size: small, an hour or two.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5450,6 +5481,9 @@ D. What a buyer checks  19   Tracking and message search
                         279  EDI neither acknowledged nor agreed per Party
                         280  No release signed as a whole or with an SBOM
                         281  A stored record failing its tag is not audited
+                        326  DSC creates no VMware machines
+                        327  The Desktop's Monitor scrolls itself sideways
+                             while it settles
 ```
 
 After GA, recorded 2026-12-03: 282, `Start-XmipTest` tests the estate of
