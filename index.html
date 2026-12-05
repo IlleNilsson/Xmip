@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Xmip Video</title>
+<style>
+  :root { font: 16px/1.5 system-ui, sans-serif; color: #242424; background: #f5f3ee; }
+  body { max-width: 1200px; margin: auto; padding: 24px; }
+  header { display: flex; align-items: baseline; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 24px; margin: 0; }
+  a { color: #346019; text-underline-offset: .2em; }
+  a:focus-visible { outline: 3px solid #75c93b; outline-offset: 4px; }
+  video { display: block; width: 100%; aspect-ratio: 16/9; background: #111;
+    border-radius: 6px; }
+  footer { margin-top: 16px; font-size: 14px; }
+  @media (prefers-color-scheme: dark) {
+    :root { color: #f5f3ee; background: #202020; }
+    a { color: #a7df7d; }
+  }
+</style>
+<header>
+  <h1>Xmip Video</h1>
+  <a href="https://github.com/xmip-io/Xmip">Xmip on GitHub</a>
+</header>
+<main>
+  <video controls autoplay playsinline preload="metadata" aria-label="Xmip project overview">
+    <source
+      src="https://media.githubusercontent.com/media/xmip-io/Xmip/fe1d9c8c793496e9573367b9ab6f14642e8cc436/asset/brand/presentation/Xmip-overview.mp4"
+      type="video/mp4">
+    Your browser does not support this video player.
+  </video>
+</main>
+<footer>Press Play if playback does not start automatically. Use the player controls for full screen.</footer>
+</html>
