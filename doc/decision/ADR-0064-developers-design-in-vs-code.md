@@ -1141,3 +1141,25 @@ the runtime library carrying every technology's declaration. Provenance:
 the ruling is the owner's, 2026-12-04; the first five bullets are the
 assistant's drafting from the way of working the amendment of 2026-11-07
 described, for the owner to overrule.
+
+## Amendment, 2026-12-05: the designers are Floating Predictable Designers
+
+The owner, 2026-12-05: *We need a new term, as I said I hate, strong word,
+wizard. I prefer Floating Predictable Designers, FPDs*; and, told that FPD
+is no public acronym, *Write it out if you want to, everyone is just going
+to say FPD*.
+
+- **The name.** The designers of the amendment of 2026-12-04 are Floating
+  Predictable Designers, in the terminology, the documents and every
+  surface that names them; said FPD, written out.
+- **Floating**: a designer comes to where the developer works — on the
+  sample, beside the text, at the place in the path — and never opens a
+  dialog or a page of its own.
+- **Predictable**: at each place it offers only what fits what comes before
+  it, the same gesture always does the same, and each gesture is the
+  design's text at once, so nothing it does is hidden or surprising.
+- **Wizard is retired**, in the terminology's retired terms, so a word for
+  a step-by-step way through does not come back.
+
+Provenance: the name is the owner's, 2026-12-05; the reading of its two
+words is the assistant's, offered to him the same day and not overruled.
