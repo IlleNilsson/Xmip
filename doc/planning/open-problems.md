@@ -5483,6 +5483,28 @@ its path; and a measured test holding the processor time a byte.
 
 Size: large, about five days with 85, 328 and 329.
 
+## 331. Speed against resource usage is no choice an operator makes
+
+**At GA:** required. The owner, 2026-12-05: *Speed vs resource usage, put
+it in the list, roadmap.* A node trades one for the other in many of its
+54 `[tuning]` keys (`module/platform/runtime/src/tuning.rs`): threads per
+hardware thread for receive, send and work, chunks per thread, the large
+pool, byte budgets, scans and polls. Each is set apart, none says what it
+costs, and no one setting says which a node should favor. Measured
+2026-12-05 on one laptop: 2,000 files at once went at 5,794 a second with
+about 4.4 cores busy and 102 MiB at peak; 20,000 at 2,427 a second with
+about 2.5 cores and 260 MiB.
+
+Options: (a) one setting per node and per cluster naming what it favors,
+speed or resources, which moves only the defaults of the `[tuning]` keys,
+any key set by hand still winning; (b) each key documented with what it
+costs and gains, measured, and no setting above them; (c) both.
+Recommended: (c), a node's figures under Pressure (ADR-0076) saying which
+way the setting would move it. Needed: the owner's choice, then both ends
+measured by the speed round's tests (330).
+
+Size: medium, two days after 330.
+
 # Suggested order
 
 Rewritten 2026-12-03 (the owner, 2026-12-03: *For the rest do as you
@@ -5556,6 +5578,8 @@ C. A node runs          26   A provider other than core cannot plug in
                         329  A larger burst costs more processor a file
                         330  No profile of a Message's processor time;
                              its payload copied along its path
+                        331  Speed against resource usage is no choice an
+                             operator makes
 D. What a buyer checks  19   Tracking and message search
                         21   Packaging for surfaces with native libraries
                         28   No node runs under a group Managed Service
