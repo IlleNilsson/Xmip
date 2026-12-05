@@ -5532,8 +5532,9 @@ speed or resources, which moves only the defaults of the `[tuning]` keys,
 any key set by hand still winning; (b) each key documented with what it
 costs and gains, measured, and no setting above them; (c) both.
 Recommended: (c), a node's figures under Pressure (ADR-0076) saying which
-way the setting would move it. Needed: the owner's choice, then both ends
-measured by the speed round's tests (330).
+way the setting would move it. Decided 2026-12-05: (c), both (the owner,
+asked which, said *Do it*); both ends measured by the speed round's tests
+(330).
 
 Size: medium, two days after 330.
 
